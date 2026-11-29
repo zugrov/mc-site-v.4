@@ -23,3 +23,6 @@ server/data/
 
 __pycache__/
 *.pyc
+
+# Сборка блога: каталог создаёт blog-app при деплое и локальном npm run build
+/blog/

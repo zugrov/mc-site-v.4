@@ -66,7 +66,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             <a href="tel:+79808488480">+7 980 848-84-80</a>
             <a href="https://t.me/maxima_com">@maxima_com</a>
             <a href="https://vk.com/maxima_consulting">VK</a>
-            <a href="https://m.tenchat.ru/u/eei8UmQE">TenChat</a>
+            <a href="https://tenchat.ru/maxima_CFO">TenChat</a>
           </div>
           <div className="footer-col">
             <span className="footer-label">Каналы</span>
