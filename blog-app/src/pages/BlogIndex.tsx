@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { PostCard } from "@/components/blog/PostCard";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { postsSnapshot } from "@/lib/blog-data";
@@ -47,14 +47,10 @@ export default function BlogIndex({
   }, [category, page, initialPosts]);
 
   const safePage = Math.min(page, totalPages);
-  const [isList, setIsList] = useState(false);
 
   return (
     <SiteLayout>
-      <h1
-        className="blog-title text-4xl md:text-6xl font-medium font-[family-name:var(--font-display)] mb-3"
-        style={{ fontSize: "2.75rem", lineHeight: 1.05, fontWeight: 500 }}
-      >
+      <h1 className="text-4xl font-bold font-[family-name:var(--font-display)] mb-3">
         Статьи
       </h1>
       <p className="text-[#898e87] max-w-2xl mb-8">
@@ -77,11 +73,7 @@ export default function BlogIndex({
           </a>
         ))}
       </div>
-      <div className="view-toggle" data-view-toggle=".blog-grid">
-        <button type="button" data-view="grid" aria-pressed={!isList} onClick={() => setIsList(false)}>Сетка</button>
-        <button type="button" data-view="list" aria-pressed={isList} onClick={() => setIsList(true)}>Список</button>
-      </div>
-      <div className={isList ? "blog-grid grid gap-6 is-list" : "blog-grid grid gap-6 md:grid-cols-2 lg:grid-cols-3"}>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {items.map((p) => (
           <PostCard key={p.slug} post={p} />
         ))}
@@ -96,7 +88,7 @@ export default function BlogIndex({
               ← Назад
             </a>
           )}
-          <span className="text-[#a8a59c]">
+          <span className="text-[#6b7280]">
             {safePage} / {totalPages}
           </span>
           {safePage < totalPages && (
