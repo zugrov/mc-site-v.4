@@ -29,8 +29,8 @@ pull request. Не мержите pull request в `main`, пока страни�
 | `server/` | Lead API: формы сайта → Bitrix24 и Telegram |
 | `deploy/` | nginx и `deploy/deploy.sh` |
 | `assets/` | Стили, скрипты, медиа |
-| `preview-*.html`, `variant-*.html` | Черновики. В `<head>` стоит `noindex, nofollow` |
-| `robots.txt` | Правила для публичного сайта. Черновики им не закрываются |
+| `variant-b.html` | Черновик. В `<head>` стоит `noindex, nofollow` |
+| `robots.txt` | Правила для публичного сайта. Закрывает `variant-b.html` |
 | `docs/BLOG-CONTENT.md` | Как добавлять статьи |
 
 ## Локально
