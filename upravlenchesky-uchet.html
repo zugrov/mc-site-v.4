@@ -702,6 +702,7 @@ html.js-reveal .process-row.reveal { transition-delay: var(--row-delay, 0ms); }
   #request .full-width { grid-column: auto; }
 }
 
+  #example.case-section { padding: 72px 0 84px; }
   </style>
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Service", "name": "Постановка управленческого учёта", "description": "P&L, cash flow, управленческий баланс и KPI-дашборд за 8 недель. Собственник получает достоверный отчёт за 24 часа. От 60 000 ₽.", "provider": {"@type": "Organization", "name": "maxima consulting", "url": "https://maxima-consulting.ru/"}, "areaServed": "RU", "url": "https://maxima-consulting.ru/upravlenchesky-uchet", "offers": {"@type": "Offer", "priceCurrency": "RUB", "description": "от 60 000 ₽"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://maxima-consulting.ru/"}, {"@type": "ListItem", "position": 2, "name": "Услуги", "item": "https://maxima-consulting.ru/uslugi"}, {"@type": "ListItem", "position": 3, "name": "Управленческий учёт", "item": "https://maxima-consulting.ru/upravlenchesky-uchet"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чем отличается от бухгалтерии?", "acceptedAnswer": {"@type": "Answer", "text": "Бухгалтерия — для государства, управленческий учёт — для решений собственника."}}, {"@type": "Question", "name": "Всё в Excel — можно?", "acceptedAnswer": {"@type": "Answer", "text": "Да, начнём с того, что есть, и доведём до регламента."}}, {"@type": "Question", "name": "Что после внедрения?", "acceptedAnswer": {"@type": "Answer", "text": "Можно перейти на CFO-light для регулярной интерпретации цифр."}}]}]</script>
 
@@ -820,6 +821,23 @@ html.js-reveal .process-row.reveal { transition-delay: var(--row-delay, 0ms); }
         </div>
       </section>
 
+      <section class="section process-section" id="work"><div class="container"><div class="section-intro reveal"><span class="section-index">ход</span><h2>Как проходит и <em>что на руках</em></h2></div><div class="process-list"><article class="process-row reveal"><div class="process-row__day"><span>шаг</span><strong>01</strong></div><div class="process-row__body"><h3>Данные на входе</h3><p>Банк, 1С или таблицы, список направлений и ответственные сотрудники.</p></div></article><article class="process-row reveal"><div class="process-row__day"><span>шаг</span><strong>02</strong></div><div class="process-row__body"><h3>4–8 недель</h3><p>Сначала аудит и учётная политика, затем первый ОПиУ, ДДС, баланс, дашборд и регламент закрытия.</p></div></article><article class="process-row reveal"><div class="process-row__day"><span>шаг</span><strong>03</strong></div><div class="process-row__body"><h3>Документ на выходе</h3><p>ОПиУ, ДДС, управленческий баланс, KPI-дашборд, схема потоков и регламент: месяц закрывается до 5-го числа.</p></div></article><article class="process-row reveal"><div class="process-row__day"><span>шаг</span><strong>04</strong></div><div class="process-row__body"><h3>Чего здесь нет</h3><p>Доработки кода 1С и найма штатного финансиста.</p></div></article></div></div></section>
+      <section class="section case-section" id="example">
+        <div class="container">
+          <div class="case-box reveal">
+            <div class="case-box__side"><span class="section-index">пример</span><div class="case-tag">обезличенные данные</div><p>Digital-агентство, 16 человек, 44 млн ₽, УСН 6% и НДС 5%</p></div>
+            <div class="case-box__main">
+              <div class="case-number">19%<span>маржа</span></div>
+              <h2>Учёт жил в разных таблицах</h2>
+              <p>За 5 недель собрали позаказный ОПиУ с распределением фонда оплаты по часам, ДДС на 13 недель и регламент закрытия месяца до 5-го числа. После закрытия трёх убыточных проектов операционная маржа выросла с 11% до 19%.</p>
+              <div class="case-outcome"><span><strong>11% → 19%</strong> маржа</span><span><strong>13 недель</strong> прогноз кассы</span><span><strong>5-е число</strong> закрытие</span></div>
+            </div>
+          </div>
+          <div class="legal-note">Обезличенный пример. Сумма относится к этим вводным и не обещает тот же результат на другом бизнесе.</div>
+          <button class="button button--lime" type="button" data-scroll="request" style="margin-top:28px">Обсудить учёт <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button>
+        </div>
+      </section>
+
       <section class="section faq-section" id="faq">
         <div class="container faq-layout">
           <div class="faq-heading reveal"><span class="section-index">faq</span><h2>Частые <em>вопросы</em></h2></div>
@@ -883,7 +901,7 @@ html.js-reveal .process-row.reveal { transition-delay: var(--row-delay, 0ms); }
           <a class="brand" href="https://maxima-consulting.ru/"><img class="brand-logo" src="assets/logo-maxima.png" alt="" width="28" height="28" /><span class="brand-wordmark">maxima<span>consulting</span></span></a>
           <p>Финансовый партнёр<br />для МСБ</p>
           <div class="footer-social"><span>Соцсети</span><div class="social-icons"><a class="social-icon" href="https://t.me/maxima_cfo" data-tg-source="uchet_s1" target="_blank" rel="noopener noreferrer" aria-label="Telegram-канал @maxima-cfo"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></a><a class="social-icon" href="https://max.ru/se14042176_biz" target="_blank" rel="noopener noreferrer" aria-label="Канал maxima consulting в MAX"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="12" y="15.2" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" font-family="system-ui,sans-serif">MAX</text></svg></a></div><a href="https://t.me/maxima_com" data-tg-source="uchet_s1" target="_blank" rel="noopener noreferrer">Контакт @maxima_com</a><a href="https://vk.com/maxima_consulting" target="_blank" rel="noopener noreferrer">VK</a><a href="https://tenchat.ru/maxima_CFO" target="_blank" rel="noopener noreferrer">TenChat</a></div>
-          <div class="footer-services"><span>Услуги</span><a href="/uslugi">Все услуги</a><a href="/financial-diagnostics">Финансовая диагностика</a><a href="/nds-2026">НДС-аудит 2026</a><a href="/upravlenchesky-uchet">Управленческий учёт</a><a href="/finansovaya-model">Финансовая модель</a><a href="/nalogovaya-optimizatsiya">Налоговая оптимизация</a><a href="/cfo-light">CFO-light</a><a href="/advisory-dlya-sobstvennika">Advisory</a></div>
+          <div class="footer-services"><span>Услуги</span><a href="/uslugi">Все услуги</a><a href="/gde-biznes-teryaet-dengi">Где бизнес теряет деньги</a><a href="/financial-diagnostics">Финансовая диагностика</a><a href="/nds-2026">НДС-аудит 2026</a><a href="/nds-2026-podgotovka">НДС-2026: полная подготовка</a><a href="/upravlenchesky-uchet">Управленческий учёт</a><a href="/finansovaya-model">Финансовая модель</a><a href="/nalogovaya-optimizatsiya">Налоговая оптимизация</a><a href="/cfo-light">CFO-light</a><a href="/advisory-dlya-sobstvennika">Advisory</a></div>
         </div>
         <div class="container footer-bottom"><span>© 2026 maxima consulting</span><div><a href="nda.html">NDA</a><a href="privacy.html">Политика ПД</a></div><span>Обновлено: сентябрь 2026</span></div>
         <div class="container"><p class="price-note" style="margin:14px 0 0;padding:0;font-size:11px;line-height:1.45;letter-spacing:0;text-transform:none;font-weight:400;color:#6a716a">Указанные цены не являются офертой и носят ознакомительный характер.</p></div>
