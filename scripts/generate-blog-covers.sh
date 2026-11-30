@@ -50,6 +50,8 @@ SLUGS=(
   perevozki-stavki-i-pribyl
   okved-podtverzhdenie-2026-2027
   perevody-fizlic-kontrol-cb-fns
+  torgovyy-sbor-obshchepit-bytovye-uslugi-2027
+  koeffitsienty-deflyatory-2027
 )
 
 SOURCES=(
@@ -87,6 +89,8 @@ SOURCES=(
   fish.jpg
   "i (1).jpeg"
   subsidii-malomu-predpriyatiyu.jpg
+  i.jpeg
+  analytics_maturity_model.jpg
 )
 
 make_thumb() {

@@ -139,6 +139,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://maxima-consulting.ru/blog/koeffitsienty-deflyatory-2027/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://maxima-consulting.ru/blog/kosvennye-nalogi-import-sebestoimost/</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -243,6 +249,12 @@
   <url>
     <loc>https://maxima-consulting.ru/blog/tamozhnya-oformlenie-import-iz-kitaya-2026/</loc>
     <lastmod>2026-09-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://maxima-consulting.ru/blog/torgovyy-sbor-obshchepit-bytovye-uslugi-2027/</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
