@@ -279,7 +279,7 @@ def render_product(page: dict) -> str:
   <meta charset="UTF-8" />
   {REVEAL_BOOT_SCRIPT}
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.ico?v=20261130" sizes="48x48" />
   <link rel="canonical" href="{url}" />
   <title>{page["title"]}</title>
   <meta name="description" content="{page["meta_description"]}" />
