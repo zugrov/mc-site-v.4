@@ -19,7 +19,7 @@ from site_contacts import (
 SITE_HOME = "https://maxima-consulting.ru/"
 
 BRAND_INNER = (
-    '<img class="brand-logo" src="assets/logo-maxima.png" alt="" width="28" height="28" />'
+    '<img class="brand-logo" src="assets/logo-maxima.png?v=20261130" alt="" width="28" height="28" />'
     '<span class="brand-wordmark">maxima<span>consulting</span></span>'
 )
 

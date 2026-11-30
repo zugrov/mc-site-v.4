@@ -7,7 +7,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
           <a href="https://maxima-consulting.ru/" className="flex items-center gap-2 text-sm">
             <img
-              src="https://maxima-consulting.ru/assets/logo-maxima.png"
+              src="https://maxima-consulting.ru/assets/logo-maxima.png?v=20261130"
               alt=""
               width={28}
               height={28}
