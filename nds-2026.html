@@ -168,6 +168,22 @@ h1 em, h2 em { color: #d9f96b; font-style: normal; }
 .card-arrow { transition: transform .24s cubic-bezier(.23,1,.32,1), background .2s ease, color .2s ease, border-color .2s ease; }
 .scenario-card:hover .card-arrow { transform: translate(2px, -2px); color: #11140f; border-color: var(--card-color); background: var(--card-color); }
 
+.accent-violet { --card-glow: #b7a6ff; --card-color: #c4b5fd; }
+.scenario-art { position: relative; z-index: 1; height: 168px; color: var(--card-color, #d9f96b); }
+.scenario-art svg { width: 100%; height: 100%; display: block; }
+.scenario-art .art-move {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-float 3.6s ease-in-out infinite;
+}
+@keyframes art-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@media (min-width: 761px) {
+  #pain .scenario-card:nth-child(4) { grid-column: 2; }
+}
+
 
 /* Scroll reveal and floating conversion action */
 .reveal { opacity: 1; transform: none; animation: none; }
@@ -283,10 +299,10 @@ html.js-reveal .reveal.is-visible { animation: reveal-in .72s cubic-bezier(.23,1
       <section id="pain" class="section-pad">
         <div class="section-intro reveal"><div class="section-kicker">БОЛИ</div><div><h2>Четыре типовых <em>ситуации</em></h2></div></div>
         <div class="scenario-grid">
-          <article class="scenario-card accent-lime reveal"><div class="scenario-content"><h3>Не знаю ставку</h3><p>22% с вычетом или 5%/7% без — на ваших закупках.</p></div></article>
-          <article class="scenario-card accent-blue reveal"><div class="scenario-content"><h3>Порог 20 млн ₽</h3><p>Когда наступит обязанность и что с договорами.</p></div></article>
-          <article class="scenario-card accent-orange reveal"><div class="scenario-content"><h3>Клиенты без НДС</h3><p>Как не потерять маржу при переходе.</p></div></article>
-          <article class="scenario-card accent-violet reveal"><div class="scenario-content"><h3>Авансы и остатки</h3><p>Переходные операции и счета-фактуры.</p></div></article>
+          <article class="scenario-card accent-lime reveal"><div class="scenario-art" aria-hidden="true"><svg viewBox="0 0 160 120"><path d="M28 96h104" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"/><rect x="36" y="58" width="22" height="38" fill="none" stroke="currentColor" stroke-width="1.5"/><rect class="art-move" x="69" y="34" width="22" height="62" fill="currentColor" opacity=".85"/><rect x="102" y="70" width="22" height="26" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div><div class="scenario-content"><h3>Не знаю ставку</h3><p>22% с вычетом или 5%/7% без — на ваших закупках.</p></div></article>
+          <article class="scenario-card accent-blue reveal"><div class="scenario-art" aria-hidden="true"><svg viewBox="0 0 160 120"><path d="M24 88h112" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"/><path d="M32 88c18-8 28-28 46-34 16-6 28 4 50 2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle class="art-move" cx="108" cy="54" r="6" fill="currentColor"/></svg></div><div class="scenario-content"><h3>Порог 20 млн ₽</h3><p>Когда наступит обязанность и что с договорами.</p></div></article>
+          <article class="scenario-card accent-orange reveal"><div class="scenario-art" aria-hidden="true"><svg viewBox="0 0 160 120"><circle cx="48" cy="52" r="7" fill="currentColor"/><circle cx="68" cy="46" r="7" fill="currentColor" opacity=".55"/><circle cx="58" cy="68" r="7" fill="currentColor" opacity=".75"/><circle class="art-move" cx="108" cy="58" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M104 58h8M108 54v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div><div class="scenario-content"><h3>Клиенты без НДС</h3><p>Как не потерять маржу при переходе.</p></div></article>
+          <article class="scenario-card accent-violet reveal"><div class="scenario-art" aria-hidden="true"><svg viewBox="0 0 160 120"><path d="M46 28h46l16 16v48H46V28z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M92 28v16h16" fill="currentColor" opacity=".8"/><path d="M56 58h36M56 70h28" fill="none" stroke="currentColor" stroke-width="1.5"/><rect class="art-move" x="78" y="78" width="36" height="10" fill="currentColor" opacity=".9"/></svg></div><div class="scenario-content"><h3>Авансы и остатки</h3><p>Переходные операции и счета-фактуры.</p></div></article>
         </div>
       </section>
       <section id="scenarios" class="section-pad scenarios-section">
