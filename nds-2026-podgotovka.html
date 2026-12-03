@@ -763,6 +763,7 @@ html.js-reveal .process-row.reveal { transition-delay: var(--row-delay, 0ms); }
   <!-- Аналитика и рекламные пиксели — только после согласия -->
   <script src="/assets/cookie-consent.js?v=20261020"></script>
 
+  <link rel="stylesheet" href="/assets/nds-profit-calc.css?v=20261203" />
 </head>
 <body>
   <div class="site-shell">
@@ -831,6 +832,53 @@ html.js-reveal .process-row.reveal { transition-delay: var(--row-delay, 0ms); }
         </div>
       </section>
 <section class="section" id="pricing"><div class="container reveal"><span class="section-index">pricing</span><h2>Цена и <em>формат</em></h2><div class="pricing-grid"><article class="pricing-card pricing-card--featured"><h3>Типовой контур</h3><div class="price">50 000 – 70 000 ₽</div><p style="font-size:13px;color:#9aa19a">3–4 недели</p><ul><li>Один канал продаж</li><li>Типовые договоры</li><li>Матрица, шаблоны, календарь</li></ul></article><article class="pricing-card"><h3>Сложный переход</h3><div class="price">80 000 – 120 000 ₽</div><p style="font-size:13px;color:#9aa19a">5–6 недель</p><ul><li>Большая номенклатура или маркетплейсы</li><li>Сложные авансы и остатки</li><li>Вход — аудит или те же исходные данные</li></ul></article></div></div></section><section class="section faq-section" id="faq"><div class="container faq-layout"><div class="faq-heading reveal"><span class="section-index">faq</span><h2>Частые <em>вопросы</em></h2></div><div class="faq-list reveal reveal--delay-1"><div class="faq-item faq-item--open" data-faq><button type="button" aria-expanded="true"><span><small>01</small>Чем полная подготовка отличается от НДС-аудита?</span><svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button><div class="faq-answer"><p>Аудит за 3–5 дней сравнивает ставки и риски. Подготовка за 3–6 недель перестраивает цены, договоры, авансы и календарь платежей.</p></div></div><div class="faq-item" data-faq><button type="button" aria-expanded="false"><span><small>02</small>Кто сдаёт декларацию и правит договоры юридически?</span><svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button><div class="faq-answer"><p>Юридическую экспертизу нестандартных договоров и сдачу деклараций делают юрист и бухгалтер компании. Мы готовим матрицу цен, шаблоны, регламент и календарь.</p></div></div><div class="faq-item" data-faq><button type="button" aria-expanded="false"><span><small>03</small>Что нужно на входе?</span><svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button><div class="faq-answer"><p>Готовый НДС-аудит или те же исходные данные: выручка, закупки, клиенты, прайс, договоры, авансы и остатки.</p></div></div><div class="faq-item" data-faq><button type="button" aria-expanded="false"><span><small>04</small>От чего зависит цена внутри вилки?</span><svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button><div class="faq-answer"><p>50 000–70 000 ₽ — типовые договоры и один канал продаж, 3–4 недели. 80 000–120 000 ₽ — большая номенклатура, маркетплейсы или сложные переходные остатки, 5–6 недель.</p></div></div></div></div></section>
+      <section class="section nds-calc" id="nds-calculator">
+        <div class="container" data-nds-calc>
+
+        <div class="nds-calc__head">
+          <p class="nds-calc__kicker">Расчёт</p>
+          <h2>Калькулятор НДС и прибыли</h2>
+          <p>Сравните УСН «Доходы» + НДС 5%/7%, ОСНО и УСН с вычетами при одной цене для покупателя. Модель для ООО, параметры 2026 года. Это не декларация.</p>
+        </div>
+        <div class="nds-calc__panel">
+          <div class="nds-calc__grid">
+            <label>Продажи, включая НДС, ₽<input id="sales" type="number" min="0" step="100000" value="100000000"></label>
+            <label>Закупки и расходы с НДС, ₽<input id="purchases" type="number" min="0" step="100000" value="50000000"></label>
+            <label>Ставка НДС поставщиков, %<select id="inputRate"><option value="22">22%</option><option value="10">10%</option></select></label>
+            <label>Доля входного НДС к вычету, %<input id="deductible" type="number" min="0" max="100" step="1" value="100"></label>
+            <label>Прочие расходы без НДС, ₽<input id="other" type="number" min="0" step="100000" value="20000000"></label>
+            <label>НДС на УСН без вычетов, %<select id="special"><option value="5">5%</option><option value="7">7%</option></select></label>
+            <label>Налог УСН «Доходы», %<input id="usnRate" type="number" min="0" max="100" step="0.1" value="6"></label>
+            <label>Уменьшение налога УСН на взносы, ₽<input id="reduction" type="number" min="0" step="1000" value="0"></label>
+            <label>НДС с вычетами, %<select id="standard"><option value="22">22%</option><option value="10">10%</option></select></label>
+            <label>Налог на прибыль ООО, %<input id="profitRate" type="number" min="0" max="100" step="0.1" value="25"></label>
+          </div>
+          <div class="nds-calc__actions">
+            <button class="nds-calc__btn" id="reset" type="button">Вернуть пример</button>
+            <button class="nds-calc__btn nds-calc__btn--ghost" id="csv" type="button">Скачать CSV</button>
+            <button class="nds-calc__btn nds-calc__btn--ghost" type="button" onclick="window.print()">Печать</button>
+          </div>
+          <div id="error" hidden></div>
+          <div id="summary" aria-live="polite"></div>
+          <section class="cards" id="cards"></section>
+          <div class="nds-calc__table-wrap">
+            <table>
+              <thead><tr><th>Показатель за год</th><th id="head0"></th><th>ОСНО</th><th id="head2"></th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <h3 class="nds-calc__kicker">Цена на ОСНО</h3>
+          <div id="price"></div>
+          <ul class="nds-calc__limits">
+            <li>Сравнение годовой экономики, не расчёт перехода по кварталам.</li>
+            <li>Не учитываются авансы, остатки, переходные вычеты и убытки прошлых лет.</li>
+            <li>Прибыль не равна свободным деньгам. Для ИП на ОСНО модель не подходит.</li>
+            <li>Отрицательное сальдо НДС не означает автоматический возврат на счёт.</li>
+          </ul>
+          <p class="nds-calc__more"><a href="/guides/kalkulyator-nds-i-pribyli/">Формулы и источники — в гайде</a></p>
+        </div>
+        </div>
+      </section>
 <section id="request" class="request-section">
         <div class="request-glow"></div>
         <div class="container request-layout">
@@ -961,6 +1009,7 @@ html.js-reveal .process-row.reveal { transition-delay: var(--row-delay, 0ms); }
   });
 })();
 </script>
+  <script src="/assets/nds-profit-calc.js?v=20261203"></script>
   <script src="assets/lead-form.js?v=20261020"></script>
 </body>
 </html>
