@@ -197,6 +197,7 @@ html = f"""<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/nds-profit-calc.css?v=20261203" />
   <style>
 {CSS}
   </style>
@@ -325,6 +326,51 @@ html = f"""<!DOCTYPE html>
           <div class="faq-list reveal reveal-delay-2">{faq_list()}</div>
         </div>
       </section>
+      <section class="section-pad nds-calc" id="nds-calculator" data-nds-calc>
+
+        <div class="nds-calc__head">
+          <p class="nds-calc__kicker">Расчёт</p>
+          <h2>Калькулятор НДС и прибыли</h2>
+          <p>Сравните УСН «Доходы» + НДС 5%/7%, ОСНО и УСН с вычетами при одной цене для покупателя. Модель для ООО, параметры 2026 года. Это не декларация.</p>
+        </div>
+        <div class="nds-calc__panel">
+          <div class="nds-calc__grid">
+            <label>Продажи, включая НДС, ₽<input id="sales" type="number" min="0" step="100000" value="100000000"></label>
+            <label>Закупки и расходы с НДС, ₽<input id="purchases" type="number" min="0" step="100000" value="50000000"></label>
+            <label>Ставка НДС поставщиков, %<select id="inputRate"><option value="22">22%</option><option value="10">10%</option></select></label>
+            <label>Доля входного НДС к вычету, %<input id="deductible" type="number" min="0" max="100" step="1" value="100"></label>
+            <label>Прочие расходы без НДС, ₽<input id="other" type="number" min="0" step="100000" value="20000000"></label>
+            <label>НДС на УСН без вычетов, %<select id="special"><option value="5">5%</option><option value="7">7%</option></select></label>
+            <label>Налог УСН «Доходы», %<input id="usnRate" type="number" min="0" max="100" step="0.1" value="6"></label>
+            <label>Уменьшение налога УСН на взносы, ₽<input id="reduction" type="number" min="0" step="1000" value="0"></label>
+            <label>НДС с вычетами, %<select id="standard"><option value="22">22%</option><option value="10">10%</option></select></label>
+            <label>Налог на прибыль ООО, %<input id="profitRate" type="number" min="0" max="100" step="0.1" value="25"></label>
+          </div>
+          <div class="nds-calc__actions">
+            <button class="nds-calc__btn" id="reset" type="button">Вернуть пример</button>
+            <button class="nds-calc__btn nds-calc__btn--ghost" id="csv" type="button">Скачать CSV</button>
+            <button class="nds-calc__btn nds-calc__btn--ghost" type="button" onclick="window.print()">Печать</button>
+          </div>
+          <div id="error" hidden></div>
+          <div id="summary" aria-live="polite"></div>
+          <section class="cards" id="cards"></section>
+          <div class="nds-calc__table-wrap">
+            <table>
+              <thead><tr><th>Показатель за год</th><th id="head0"></th><th>ОСНО</th><th id="head2"></th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <h3 class="nds-calc__kicker">Цена на ОСНО</h3>
+          <div id="price"></div>
+          <ul class="nds-calc__limits">
+            <li>Сравнение годовой экономики, не расчёт перехода по кварталам.</li>
+            <li>Не учитываются авансы, остатки, переходные вычеты и убытки прошлых лет.</li>
+            <li>Прибыль не равна свободным деньгам. Для ИП на ОСНО модель не подходит.</li>
+            <li>Отрицательное сальдо НДС не означает автоматический возврат на счёт.</li>
+          </ul>
+          <p class="nds-calc__more"><a href="/guides/kalkulyator-nds-i-pribyli/">Формулы и источники — в гайде</a></p>
+        </div>
+      </section>
       <section id="request" class="request-section section-pad">
         <div class="request-glow"></div>
         <div class="request-layout">
@@ -369,6 +415,7 @@ html = f"""<!DOCTYPE html>
     </button>
   </div>
   <script>{JS}</script>
+  <script src="/assets/nds-profit-calc.js?v=20261203"></script>
   {LEAD_FORM_SCRIPT}
 </body>
 </html>

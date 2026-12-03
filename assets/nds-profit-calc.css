@@ -1,0 +1,222 @@
+.nds-calc {
+  background: #15191a;
+  border-top: 1px solid rgba(226, 236, 214, 0.08);
+  color: var(--foreground, #f0f2eb);
+}
+
+.nds-calc__kicker {
+  margin: 0 0 14px;
+  color: var(--primary, #d9f96b);
+  font: 11px "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.nds-calc__head h2 {
+  margin: 0;
+  font-size: clamp(36px, 4vw, 58px);
+  line-height: 0.98;
+  letter-spacing: -0.06em;
+}
+
+.nds-calc__head p,
+.nds-calc__limits {
+  max-width: 720px;
+  margin: 18px 0 0;
+  color: var(--muted, #89918b);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.nds-calc__limits {
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.nds-calc__panel {
+  margin-top: 36px;
+  padding: 28px;
+  border: 1px solid rgba(226, 236, 214, 0.14);
+  border-radius: 16px;
+  background: var(--card, #161a1b);
+}
+
+.nds-calc__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
+}
+
+.nds-calc label {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  color: #8d978d;
+  font: 10px "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.03em;
+}
+
+.nds-calc input,
+.nds-calc select {
+  width: 100%;
+  color: #eef3ea;
+  background: #101311;
+  border: 1px solid rgba(226, 236, 214, 0.14);
+  border-radius: 8px;
+  outline: none;
+  padding: 12px 13px;
+  font: 14px "Manrope", Arial, sans-serif;
+}
+
+.nds-calc select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #89918b 50%),
+    linear-gradient(135deg, #89918b 50%, transparent 50%);
+  background-position: calc(100% - 17px) 18px, calc(100% - 12px) 18px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 32px;
+}
+
+.nds-calc input:focus,
+.nds-calc select:focus {
+  border-color: var(--primary, #d9f96b);
+  box-shadow: 0 0 0 3px rgba(217, 249, 107, 0.08);
+}
+
+.nds-calc__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.nds-calc__btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: var(--primary, #d9f96b);
+  color: #11140f;
+  font: 700 13px "Manrope", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.nds-calc__btn--ghost {
+  background: transparent;
+  color: var(--foreground, #f0f2eb);
+  border: 1px solid rgba(226, 236, 214, 0.2);
+}
+
+.nds-calc #error {
+  margin: 16px 0 0;
+  color: #ffb4a8;
+  font-size: 13px;
+}
+
+.nds-calc #summary {
+  margin: 16px 0 0;
+  color: #d5ddd3;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.nds-calc .cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.nds-calc .card {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid rgba(226, 236, 214, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.nds-calc .card h3,
+.nds-calc .card p,
+.nds-calc .card small {
+  margin: 8px 0 0;
+  color: #89918b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.nds-calc .card h3 {
+  margin-top: 0;
+  font: 11px "JetBrains Mono", ui-monospace, monospace;
+}
+
+.nds-calc .amount {
+  color: var(--primary, #d9f96b);
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.nds-calc__table-wrap {
+  overflow-x: auto;
+  margin-top: 22px;
+}
+
+.nds-calc table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+}
+
+.nds-calc th,
+.nds-calc td {
+  padding: 12px 10px;
+  text-align: right;
+  border-bottom: 1px solid rgba(226, 236, 214, 0.1);
+  color: #c0c7bf;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.nds-calc td:first-child,
+.nds-calc th:first-child {
+  text-align: left;
+}
+
+.nds-calc thead th {
+  color: #6d786f;
+  font: 10px "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nds-calc #price {
+  margin: 18px 0 0;
+  color: var(--foreground, #f0f2eb);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.nds-calc__more {
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+
+.nds-calc__more a {
+  color: var(--primary, #d9f96b);
+}
+
+@media (max-width: 760px) {
+  .nds-calc__grid,
+  .nds-calc .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .nds-calc__panel {
+    padding: 18px 14px;
+  }
+
+  .nds-calc .amount {
+    font-size: 22px;
+  }
+}
