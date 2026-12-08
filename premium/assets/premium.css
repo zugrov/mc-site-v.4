@@ -226,6 +226,20 @@ h1 em, h2 em, blockquote em {
   opacity: .18;
   pointer-events: none;
 }
+.cursor-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(98, 227, 195, .16), transparent 68%);
+  transform: translate(-160px, -160px);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
 #scrollProgress { position: fixed; top: 0; left: 0; z-index: 1200; height: 2px; width: 0; background: var(--accent); }
 
 .hero { position: relative; z-index: 1; min-height: 100svh; display: flex; align-items: center; padding: calc(var(--nav-h) + 36px) 0 64px; }
@@ -688,7 +702,7 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
   #burger { display: flex; }
 }
 @media (max-width: 900px) {
-  .grain, .lens { display: none !important; }
+  .grain, .lens, .cursor-glow { display: none !important; }
   .ipad { width: min(440px, 92vw); }
   .ipad-screen { aspect-ratio: 1640 / 2360; }
   .ipad-split { grid-template-columns: 1fr; }

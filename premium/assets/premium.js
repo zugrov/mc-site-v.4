@@ -485,8 +485,20 @@
     });
   }
 
+  function initCursorGlow() {
+    var glow = document.getElementById('cursorGlow');
+    if (!glow || !fine || !isDesktop()) return;
+    glow.style.opacity = '1';
+    window.addEventListener('pointermove', function (event) {
+      var x = event.clientX - 160;
+      var y = event.clientY - 160;
+      glow.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+    }, { passive: true });
+  }
+
   function initCursor() {
     if (!fine || !isDesktop()) return;
+    initCursorGlow();
     var lens = document.getElementById('lens');
     lens.style.display = 'grid';
     var xTo = window.gsap.quickTo(lens, 'x', { duration: 0.35, ease: 'power3.out' });
@@ -568,6 +580,7 @@
   initLoader(function () {
     if (reduced) {
       if (window.PremiumIpad) window.PremiumIpad.enterFree();
+      initCursorGlow();
       return;
     }
     bootMotion();
