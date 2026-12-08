@@ -267,6 +267,10 @@
         </div>
         <p class="ipad-caption">Распознавание счетов и ответы на вопросы — с помощью ИИ на обезличенных данных</p>
         <p class="prod-note">Демо-данные обезличены и вымышлены. В работе — ваши выгрузки под NDA, серверы в РФ.</p>
+        <div class="mid-cta">
+          <a href="#contact" class="button magnetic" data-offer="Пилот">Хочу такой дайджест по своей сети</a>
+          <a class="button button-ghost magnetic" href="https://t.me/maxima_com?start=premium" data-tg-source="premium" target="_blank" rel="noopener">Написать в Telegram</a>
+        </div>
       </div>
     </section>
 
@@ -279,7 +283,7 @@
       </div>
       <div class="v-window">
         <div class="v-track" id="vTrack">
-          <article class="v-card v-card-best spot">
+          <article class="v-card v-card-best spot" data-industry="local_services">
             <h3>Сети клиник и HoReCa</h3>
             <p class="v-tag">от 3–5 точек</p>
             <p>Много мелких платежей, высокий ФОТ и аренда. Ежедневный P&amp;L по точке нужен утром, а не когда сойдётся Excel.</p>
@@ -292,7 +296,7 @@
             </ul>
             <p class="v-spark">Деньги в бизнесе • 12 нед</p>
           </article>
-          <article class="v-card spot">
+          <article class="v-card spot" data-industry="ecommerce">
             <h3>Селлеры на МП</h3>
             <p class="v-tag">от 150 млн ₽/год</p>
             <p>Реальная маржинальность по SKU тонет в логистике, штрафах, рекламе и выкупах. Закупка уходит сегодня, товар приедет через 60 дней.</p>
@@ -303,7 +307,7 @@
               <li><span>Кассовые разрывы</span><b>перед закупкой</b></li>
             </ul>
           </article>
-          <article class="v-card spot">
+          <article class="v-card spot" data-industry="construction">
             <h3>Стройка и B2B-подряды</h3>
             <p class="v-tag">пообъектный учёт</p>
             <p>Прибыль одного объекта молча съедается убытком другого. Счета от прорабов прилетают фотографиями в чаты — лимиты смет никто не сверяет.</p>
@@ -314,7 +318,7 @@
               <li><span>Лимиты смет</span><b>автоконтроль</b></li>
             </ul>
           </article>
-          <article class="v-card spot">
+          <article class="v-card spot" data-industry="trade">
             <h3>Опт и дистрибуция</h3>
             <p class="v-tag">оборотный капитал</p>
             <p>Дебиторка, остатки и отсрочки замораживают оборотку. Просроченные оплаты клиентов видно не в конце квартала, а каждое утро.</p>
@@ -537,6 +541,9 @@
             </tr>
           </tbody>
         </table>
+        <p class="mid-cta">
+          <a href="#contact" class="button magnetic" data-offer="Экспресс-аудит">Начать с экспресс-аудита за 48 часов</a>
+        </p>
       </div>
     </section>
 
@@ -637,11 +644,23 @@
             <input type="hidden" name="referrer">
             <input type="hidden" name="client_id_missing">
             <input type="hidden" name="product" value="premium">
-            <div class="form-group"><label>Ваше имя <input type="text" id="name" name="name" placeholder="Как к вам обращаться?" required></label></div>
-            <div class="form-group"><label>Телефон или Telegram <input type="text" id="contact" name="contact" placeholder="+7 или @username" required></label></div>
-            <div class="form-row">
-              <div class="form-group"><label>Роль в компании
-                <select id="role" name="role" required>
+            <p class="form-progress" id="formProgress">1 / 2</p>
+            <div data-form-step="1">
+              <div class="form-group"><label>Ваше имя <input type="text" id="name" name="name" placeholder="Как к вам обращаться?" required></label></div>
+              <div class="form-group"><label>Телефон или Telegram <input type="text" id="leadContact" name="contact" placeholder="+7 или @username" required></label></div>
+              <button class="button button--form" type="button" id="formNext">Дальше</button>
+            </div>
+            <div data-form-step="2" hidden>
+              <div class="form-group">
+                <p class="chip-label">Роль в компании</p>
+                <div class="choice-chips" data-chip-for="role">
+                  <button type="button" data-value="owner" aria-pressed="false">Собственник</button>
+                  <button type="button" data-value="ceo" aria-pressed="false">Генеральный директор</button>
+                  <button type="button" data-value="cfo" aria-pressed="false">Финансовый директор</button>
+                  <button type="button" data-value="coo" aria-pressed="false">Операционный директор</button>
+                  <button type="button" data-value="other" aria-pressed="false">Другое</button>
+                </div>
+                <select id="role" name="role" class="visually-hidden" required>
                   <option value="">Выберите</option>
                   <option value="owner">Собственник</option>
                   <option value="ceo">Генеральный директор</option>
@@ -649,9 +668,19 @@
                   <option value="coo">Операционный директор</option>
                   <option value="other">Другое</option>
                 </select>
-              </label></div>
-              <div class="form-group"><label>Отрасль
-                <select id="industry" name="industry" required>
+              </div>
+              <div class="form-group">
+                <p class="chip-label">Отрасль</p>
+                <div class="choice-chips" data-chip-for="industry">
+                  <button type="button" data-value="trade" aria-pressed="false">Торговля и опт</button>
+                  <button type="button" data-value="ecommerce" aria-pressed="false">Маркетплейсы</button>
+                  <button type="button" data-value="production" aria-pressed="false">Производство</button>
+                  <button type="button" data-value="services" aria-pressed="false">Услуги</button>
+                  <button type="button" data-value="local_services" aria-pressed="false">Клиники и HoReCa</button>
+                  <button type="button" data-value="construction" aria-pressed="false">Строительство</button>
+                  <button type="button" data-value="other" aria-pressed="false">Другое</button>
+                </div>
+                <select id="industry" name="industry" class="visually-hidden" required>
                   <option value="">Выберите</option>
                   <option value="trade">Торговля/опт-розница</option>
                   <option value="ecommerce">E-commerce/маркетплейсы</option>
@@ -661,11 +690,18 @@
                   <option value="construction">Строительство</option>
                   <option value="other">Другое</option>
                 </select>
-              </label></div>
-            </div>
-            <div class="form-row">
-              <div class="form-group"><label>Диапазон выручки
-                <select id="revenue" name="revenue" required>
+              </div>
+              <div class="form-group">
+                <p class="chip-label">Диапазон выручки</p>
+                <div class="choice-chips" data-chip-for="revenue">
+                  <button type="button" data-value="under_20" aria-pressed="false">до 20 млн</button>
+                  <button type="button" data-value="20_60" aria-pressed="false">20–60 млн</button>
+                  <button type="button" data-value="60_150" aria-pressed="false">60–150 млн</button>
+                  <button type="button" data-value="150_500" aria-pressed="false">150–500 млн</button>
+                  <button type="button" data-value="over_500" aria-pressed="false">свыше 500 млн</button>
+                  <button type="button" data-value="unknown" aria-pressed="false">пока не знаю</button>
+                </div>
+                <select id="revenue" name="revenue" class="visually-hidden" required>
                   <option value="">Выберите</option>
                   <option value="under_20">до 20 млн ₽</option>
                   <option value="20_60">20–60 млн ₽</option>
@@ -674,20 +710,36 @@
                   <option value="over_500">свыше 500 млн ₽</option>
                   <option value="unknown">затрудняюсь ответить</option>
                 </select>
-              </label></div>
-              <div class="form-group"><label>Срочность
-                <select id="urgency" name="urgency" required>
+              </div>
+              <div class="form-group">
+                <p class="chip-label">Срочность</p>
+                <div class="choice-chips" data-chip-for="urgency">
+                  <button type="button" data-value="urgent" aria-pressed="false">На этой неделе</button>
+                  <button type="button" data-value="month" aria-pressed="false">В течение месяца</button>
+                  <button type="button" data-value="not_urgent" aria-pressed="false">Не срочно</button>
+                  <button type="button" data-value="researching" aria-pressed="false">Изучаю рынок</button>
+                </div>
+                <select id="urgency" name="urgency" class="visually-hidden" required>
                   <option value="">Выберите</option>
                   <option value="urgent">Срочно (нужно решение на этой неделе)</option>
                   <option value="month">В течение месяца</option>
                   <option value="not_urgent">Не срочно</option>
                   <option value="researching">Изучаю рынок</option>
                 </select>
-              </label></div>
+              </div>
+              <div class="form-group">
+                <p class="chip-label">Главный вопрос</p>
+                <div class="choice-chips" data-chip-for="question">
+                  <button type="button" data-value="Хочу видеть минус точки в то же утро" aria-pressed="false">Минус точки</button>
+                  <button type="button" data-value="Хочу знать кассовый разрыв на 14 дней" aria-pressed="false">Разрыв на 14 дней</button>
+                  <button type="button" data-value="Хочу утренний дайджест по своей сети" aria-pressed="false">Дайджест по сети</button>
+                </div>
+                <label class="visually-hidden" for="question">Главный вопрос</label>
+                <textarea id="question" name="question" placeholder="Сколько точек, какие системы учёта и что беспокоит в деньгах?" rows="3" required></textarea>
+              </div>
+              <label class="checkbox-label form-checkbox"><input type="checkbox" name="consent_pdn" required><span>Согласен(на) на обработку персональных данных в соответствии с <a href="/privacy.html" target="_blank" rel="noopener">Политикой обработки персональных данных</a> *</span></label>
+              <button class="button button--form" type="submit">Записаться в Премиум <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button>
             </div>
-            <div class="form-group"><label>Главный вопрос <textarea id="question" name="question" placeholder="Сколько точек, какие системы учёта и что беспокоит в деньгах?" rows="3" required></textarea></label></div>
-            <label class="checkbox-label form-checkbox"><input type="checkbox" name="consent_pdn" required><span>Согласен(на) на обработку персональных данных в соответствии с <a href="/privacy.html" target="_blank" rel="noopener">Политикой обработки персональных данных</a> *</span></label>
-            <button class="button button--form" type="submit" disabled>Записаться в Премиум <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button>
             <small class="form-note">Не продаём данные. Не спамим. Ответим в течение рабочего дня.</small>
             <p class="form-note">Или напишите: <a href="tel:+79808488480">+7 980 848-84-80</a> · <a href="https://t.me/maxima_com?start=premium" data-tg-source="premium" target="_blank" rel="noopener">@maxima_com</a></p>
           </form>
@@ -748,6 +800,10 @@
   <p id="live" class="visually-hidden" aria-live="polite"></p>
   <div class="lens" id="lens" aria-hidden="true"><i></i><span>Нажмите</span></div>
 
+  <div class="sticky-cta" id="stickyCta">
+    <a href="#contact" class="button">Записаться</a>
+    <a class="sticky-tg" href="https://t.me/maxima_com?start=premium" data-tg-source="premium" target="_blank" rel="noopener" aria-label="Написать в Telegram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></a>
+  </div>
   <script src="/premium/assets/vendor/gsap.min.js"></script>
   <script src="/premium/assets/vendor/ScrollTrigger.min.js"></script>
   <script src="/premium/assets/vendor/SplitText.min.js"></script>
@@ -757,7 +813,7 @@
   <script src="/premium/assets/vendor/lenis.min.js"></script>
   <script src="/premium/assets/ipad-sim.js"></script>
   <script src="/premium/assets/premium.js"></script>
-  <script src="/assets/lead-form.js?v=20261208"></script>
+  <script src="/assets/lead-form.js?v=20261208b"></script>
   <noscript><style>#loader{display:none}</style></noscript>
 </body>
 </html>

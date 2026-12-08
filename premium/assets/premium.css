@@ -144,6 +144,60 @@ h1 em, h2 em, blockquote em {
 .sec-light .button-ghost { color: var(--ink); border-color: rgba(10, 11, 11, .22); }
 .button-s { min-height: 40px; padding: 0 14px; font-size: 12px; }
 .button--form { width: 100%; margin-top: 6px; border: 0; }
+.form-progress { margin-bottom: 14px; color: #9da29b; font-size: 12px; letter-spacing: .12em; }
+.chip-label {
+  margin-bottom: 8px;
+  color: #838b82;
+  font-size: 10px;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+.choice-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice-chips button {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--paper);
+  font-size: 13px;
+}
+.choice-chips button.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.checkbox-label:has(input.is-invalid) {
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(231, 178, 172, .12);
+  outline: 1px solid #e7b2ac;
+}
+.mid-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
+.v-card[data-industry] { cursor: pointer; }
+.sticky-cta { display: none; }
+@media (max-width: 900px) {
+  .sticky-cta.is-on {
+    position: fixed;
+    z-index: 70;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 56px;
+    padding: 0 8px 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #111313;
+  }
+  .sticky-cta .button { flex: 1; min-height: 40px; }
+  .sticky-tg {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--paper);
+  }
+  body:has(.sticky-cta.is-on) { padding-bottom: 76px; }
+}
 
 .logo { display: inline-flex; gap: 10px; align-items: center; letter-spacing: -.03em; font-size: 15px; white-space: nowrap; }
 .logo b { color: var(--muted-2); font-weight: 400; }
