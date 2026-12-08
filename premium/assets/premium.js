@@ -420,25 +420,32 @@
     });
   }
 
+  function verticalDistance(track) {
+    var frame = track.parentElement;
+    return Math.max(0, track.scrollWidth - frame.clientWidth);
+  }
+
   function initVerticals() {
+    var section = document.getElementById('verticals');
     var track = document.getElementById('vTrack');
     var index = document.getElementById('vIndex');
-    if (!isDesktop()) return;
+    var bar = document.querySelector('#vProgress i');
+    if (!isDesktop() || !section || !track) return;
     window.ScrollTrigger.create({
       id: 'verticalsPin',
-      trigger: '.v-window',
-      start: 'center center',
-      end: function () {
-        return '+=' + Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
-      },
+      trigger: section,
+      start: 'top top',
+      end: function () { return '+=' + verticalDistance(track); },
       pin: true,
       scrub: true,
       anticipatePin: 1,
+      invalidateOnRefresh: true,
       onUpdate: function (self) {
-        var distance = Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
+        var distance = verticalDistance(track);
         window.gsap.set(track, { x: -distance * self.progress });
         var step = Math.min(4, Math.floor(self.progress * 3.999) + 1);
-        index.textContent = String(step).padStart(2, '0') + ' / 04';
+        if (index) index.textContent = String(step).padStart(2, '0') + ' / 04';
+        if (bar) bar.style.setProperty('--p', (self.progress * 100) + '%');
       },
     });
   }
@@ -455,11 +462,13 @@
       scrub: true,
       onUpdate: function (self) {
         var enter = Math.min(1, self.progress / 0.1);
+        var tilt = 24 * (1 - enter);
         window.gsap.set(device, {
-          rotateX: 24 * (1 - enter),
+          rotateX: tilt,
           scale: 0.86 + 0.14 * enter,
           y: 80 * (1 - enter),
         });
+        device.style.setProperty('--gy', (18 + tilt * 1.6) + '%');
         var ipad = window.PremiumIpad;
         if (!ipad.isFree() && !ipad.isPlaying()) ipad.setProgress(self.progress);
       },
@@ -475,12 +484,17 @@
         var rect = node.getBoundingClientRect();
         var px = (event.clientX - rect.left) / rect.width - 0.5;
         var py = (event.clientY - rect.top) / rect.height - 0.5;
+        // px и py в диапазоне −0.5…0.5, на краю карточки наклон ровно 4°.
         rotY(px * 8);
         rotX(py * -8);
+        node.style.setProperty('--gx', ((px + 0.5) * 100) + '%');
+        node.style.setProperty('--gy', ((py + 0.5) * 100) + '%');
       });
       node.addEventListener('pointerleave', function () {
         rotY(0);
         rotX(0);
+        node.style.removeProperty('--gx');
+        node.style.removeProperty('--gy');
       });
     });
   }
@@ -569,6 +583,16 @@
     } else if (window.PremiumIpad) {
       window.PremiumIpad.enterFree();
     }
+    var refreshTimer;
+    function refreshMotion() {
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(function () {
+        if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+      }, 120);
+    }
+    window.addEventListener('load', refreshMotion);
+    window.addEventListener('resize', refreshMotion);
+    refreshMotion();
   }
 
   initNav();

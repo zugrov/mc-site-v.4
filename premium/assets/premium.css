@@ -25,7 +25,6 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: var(--ink); scroll-behavior: auto; }
 body {
-  overflow-x: clip;
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.6;
@@ -357,8 +356,13 @@ h1 em, h2 em, blockquote em {
 .ipad-shine {
   position: absolute;
   inset: 2.6%;
+  z-index: 5;
   border-radius: inherit;
-  background: linear-gradient(115deg, rgba(255, 255, 255, .07), transparent 40%);
+  background: radial-gradient(
+    55% 70% at var(--gx, 28%) var(--gy, 18%),
+    rgba(255, 255, 255, .28),
+    transparent 62%
+  );
   pointer-events: none;
 }
 .ipad-lock, .ipad-os { position: absolute; inset: 0; }
@@ -456,7 +460,13 @@ h1 em, h2 em, blockquote em {
 
 .v-progress { display: flex; align-items: center; gap: 12px; margin-top: 28px; color: var(--dim); font-variant-numeric: tabular-nums; }
 .v-progress i { flex: 1; height: 2px; background: var(--line); position: relative; }
-.v-progress i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 8%; background: var(--accent); }
+.v-progress i::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p, 0%);
+  background: var(--accent);
+}
 .v-window { overflow: hidden; margin-top: 22px; }
 .v-track { display: flex; gap: 16px; width: max-content; padding: 0 28px 8px; }
 .v-card {
@@ -550,6 +560,19 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
   transform-style: preserve-3d;
 }
 .pric-hot { border-color: var(--accent); }
+.pric::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    180px circle at var(--gx, 30%) var(--gy, 12%),
+    rgba(255, 255, 255, .7),
+    transparent 68%
+  );
+  opacity: .45;
+}
 .pric-badge { position: absolute; top: -12px; left: 20px; padding: 5px 10px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .p-sub, .p-extra, .p-old { margin-top: 6px; color: #626860; font-size: 13px; }
 .p-price { margin-top: 16px; font-size: clamp(28px, 3vw, 40px); font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -652,6 +675,7 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 .footer-bottom { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; color: #6f766e; font-size: 12px; }
 
 .spot { position: relative; }
+.pcard.spot { position: sticky; }
 .spot::after {
   content: "";
   position: absolute;
@@ -689,6 +713,13 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 .odo-col { height: 1em; overflow: hidden; }
 .odo-strip { display: flex; flex-direction: column; }
 .odo-strip span { height: 1em; line-height: 1; }
+
+@media (min-width: 901px) {
+  #verticals {
+    padding-top: calc(var(--nav-h) + 28px);
+    padding-bottom: 36px;
+  }
+}
 
 @media (max-width: 1100px) {
   .hero-grid, .prob-grid, .bank-grid, .case-proof, .contact-grid, .pipe { grid-template-columns: 1fr; }
