@@ -91,7 +91,18 @@ function buildComments(payload, leadId) {
     `client_id: ${payload.client_id || ''}`,
   ];
 
+  if (payload.product === 'premium') {
+    lines.push('product: premium');
+  }
+
   return lines.join('\n');
+}
+
+function buildLeadTitle(payload, leadId) {
+  if (payload.product === 'premium') {
+    return `Премиум ${leadId.slice(0, 8)} — ${payload.name}`;
+  }
+  return `Заявка ${leadId.slice(0, 8)} — ${payload.name}`;
 }
 
 function buildCommentsForStore(payload, leadId) {
@@ -124,7 +135,7 @@ function applyMappedFields(fields, payload, leadId, fieldCodes) {
 
 function buildLeadFields(payload, leadId) {
   const { phone, telegram } = splitContact(payload.contact);
-  const title = `Заявка ${leadId.slice(0, 8)} — ${payload.name}`;
+  const title = buildLeadTitle(payload, leadId);
 
   const fields = {
     TITLE: title,
@@ -311,4 +322,5 @@ module.exports = {
   createTelegramDialogLead,
   getLeadComments,
   buildCommentsForStore,
+  buildLeadTitle,
 };

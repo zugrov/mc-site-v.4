@@ -315,7 +315,7 @@ async function sendLeadNotifyEmail(payload, leadId, crmStatus) {
   const to = getLeadNotifyTo();
   const from = getFromAddress();
   const text = buildLeadMessage(payload, leadId, crmStatus);
-  const subject = `Заявка с сайта [${leadId}]`;
+  const subject = buildLeadEmailSubject(payload, leadId);
   return deliverEmail({ to, from, subject, text });
 }
 
@@ -341,9 +341,17 @@ function deliverEmail(message) {
   return sendViaBrevo(message);
 }
 
+function buildLeadEmailSubject(payload, leadId) {
+  if (payload.product === 'premium') {
+    return `Заявка Премиум [${leadId}]`;
+  }
+  return `Заявка с сайта [${leadId}]`;
+}
+
 module.exports = {
   DEFAULT_NOTIFY_TO,
   isLeadEmailConfigured,
+  buildLeadEmailSubject,
   sendLeadNotifyEmail,
   sendEnrichNotifyEmail,
 };

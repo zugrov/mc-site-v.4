@@ -7,6 +7,9 @@ function buildSourceLabel(payload) {
 }
 
 function buildTaskTitle(payload, leadId) {
+  if (payload.product === 'premium') {
+    return `Первый контакт · Премиум · ${payload.name} [${leadId.slice(0, 8)}]`;
+  }
   return `Первый контакт с лидом ${payload.name} [${leadId.slice(0, 8)}]`;
 }
 
@@ -59,6 +62,7 @@ function isTaskCompleted(statusInfo) {
 }
 
 module.exports = {
+  buildTaskTitle,
   createFirstContactTask,
   getTaskStatus,
   isTaskCompleted,

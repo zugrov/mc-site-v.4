@@ -71,6 +71,7 @@ const trackingSchema = z.object({
   client_id_missing: z.boolean().optional(),
   user_agent: z.string().max(500).optional(),
   fast_submit: z.boolean().optional(),
+  product: z.enum(['premium']).optional(),
 });
 
 const leadStep1Schema = trackingSchema.extend({

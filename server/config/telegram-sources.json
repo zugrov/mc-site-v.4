@@ -29,6 +29,12 @@
     "utm_campaign": "",
     "page_label": "сайта"
   },
+  "premium": {
+    "utm_source": "premium",
+    "utm_medium": "landing",
+    "utm_campaign": "",
+    "page_label": "страницы maxima premium"
+  },
   "direct_unknown": {
     "utm_source": "telegram",
     "utm_medium": "direct",
