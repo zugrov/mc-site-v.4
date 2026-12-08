@@ -136,6 +136,21 @@
     }
 
     setRatio(0.56);
+    var switcher = document.querySelector('.compare-switch');
+    if (switcher) {
+      switcher.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-side]');
+        if (!button) return;
+        var side = button.getAttribute('data-side');
+        root.classList.toggle('is-after', side === 'after');
+        switcher.querySelectorAll('[data-side]').forEach(function (item) {
+          var on = item === button;
+          item.classList.toggle('is-on', on);
+          item.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      });
+    }
+    if (window.matchMedia('(max-width: 767px)').matches) return;
     root.addEventListener('keydown', function (event) {
       var current = Number(root.getAttribute('aria-valuenow')) / 100;
       if (event.key === 'ArrowRight') setRatio(current + 0.05);
@@ -187,12 +202,14 @@
         if (!/\d/.test(char)) {
           var sep = document.createElement('span');
           sep.className = 'odo-sep';
+          sep.setAttribute('aria-hidden', 'true');
           sep.textContent = char;
           el.appendChild(sep);
           return;
         }
         var col = document.createElement('span');
         col.className = 'odo-col';
+        col.setAttribute('aria-hidden', 'true');
         var strip = document.createElement('span');
         strip.className = 'odo-strip';
         for (var digit = 0; digit <= 9; digit += 1) {
@@ -457,7 +474,7 @@
       id: 'productPin',
       trigger: '#ipadStage',
       start: 'center center',
-      end: '+=300%',
+      end: '+=180%',
       pin: true,
       scrub: true,
       onUpdate: function (self) {
@@ -533,10 +550,11 @@
     function move(link) {
       if (!link || !bar || !window.Flip) return;
       var state = window.Flip.getState(bar);
+      bar.classList.remove('is-idle');
       link.appendChild(bar);
       window.Flip.from(state, { duration: 0.45, ease: 'power3.out' });
     }
-    if (links[0]) links[0].appendChild(bar);
+    if (bar) bar.classList.add('is-idle');
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
@@ -571,18 +589,19 @@
     initMarquee(document.getElementById('footTrack'));
     initMagnetic();
     initSpotlight();
-    initClip();
-    initStack();
-    initWordmark();
     initActiveNav();
     if (isDesktop()) {
-      initVerticals();
       initProductPin();
+      initVerticals();
       initTilt();
       initCursor();
     } else if (window.PremiumIpad) {
       window.PremiumIpad.enterFree();
     }
+    initClip();
+    initStack();
+    initWordmark();
+    if (window.ScrollTrigger) window.ScrollTrigger.sort();
     var refreshTimer;
     function refreshMotion() {
       window.clearTimeout(refreshTimer);

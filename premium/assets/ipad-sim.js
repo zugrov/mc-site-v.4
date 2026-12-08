@@ -265,6 +265,43 @@
     $('ipadOs').hidden = on;
   }
 
+  // Токен отбрасывает завершение старой анимации, если сцену уже сменили.
+  var bannerToken = 0;
+
+  function setBanner(visible) {
+    var banner = $('ipadBanner');
+    if (!banner) return;
+    bannerToken += 1;
+    var token = bannerToken;
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!window.gsap || reduceMotion) {
+      banner.hidden = !visible;
+      return;
+    }
+    window.gsap.killTweensOf(banner);
+    if (visible) {
+      banner.hidden = false;
+      window.gsap.fromTo(banner, { y: '-120%', opacity: 0 }, {
+        y: '0%',
+        opacity: 1,
+        duration: 0.35,
+        overwrite: true,
+      });
+      return;
+    }
+    if (banner.hidden) return;
+    window.gsap.to(banner, {
+      y: '-120%',
+      opacity: 0,
+      duration: 0.35,
+      overwrite: true,
+      onComplete: function () {
+        if (token !== bannerToken) return;
+        banner.hidden = true;
+      },
+    });
+  }
+
   function bubble(html, who) {
     return '<div class="msg ' + (who || 'bot') + '"><div class="bubble">' + html + '</div></div>';
   }
@@ -277,7 +314,7 @@
 
   function renderStage(next) {
     stage = next;
-    $('ipadBanner').hidden = next !== 1;
+    setBanner(next === 1);
     $('ipadUnread').hidden = next < 1;
     $('ipadFinale').hidden = next < 5;
     if (next <= 1) {
@@ -328,7 +365,7 @@
     stopPlay();
     releasePin();
     showLock(false);
-    $('ipadBanner').hidden = true;
+    setBanner(false);
     $('ipadUnread').hidden = false;
     $('ipadFinale').hidden = true;
     setClock('09:00');
