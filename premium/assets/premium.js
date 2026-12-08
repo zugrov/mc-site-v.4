@@ -294,6 +294,7 @@
       var formatted = new Intl.NumberFormat('ru-RU').format(Number(raw));
       el.textContent = '';
       el.classList.add('odo');
+      var pending = formatted.split('').filter(function (char) { return /\d/.test(char); }).length;
       formatted.split('').forEach(function (char, index) {
         if (!/\d/.test(char)) {
           var sep = document.createElement('span');
@@ -320,6 +321,12 @@
           duration: 1.1,
           delay: index * 0.05,
           ease: 'power3.out',
+          onComplete: function () {
+            pending -= 1;
+            if (pending > 0) return;
+            el.classList.remove('odo');
+            el.textContent = formatted;
+          },
         });
       });
     });
@@ -523,13 +530,19 @@
   function initWordmark() {
     if (!window.SplitText) return;
     var block = document.querySelector('.wordmark-lines');
-    var split = new window.SplitText(block, { type: 'lines', mask: 'lines' });
-    window.gsap.from(split.lines, {
+    if (!block) return;
+    var split = new window.SplitText(block, { type: 'chars' });
+    window.gsap.from(split.chars, {
       yPercent: 110,
-      stagger: 0.08,
-      duration: 1.1,
-      ease: 'expo.out',
-      scrollTrigger: { trigger: '.wordmark', start: 'top 92%' },
+      opacity: 0,
+      ease: 'none',
+      stagger: 0.02,
+      scrollTrigger: {
+        trigger: '.wordmark',
+        start: 'top 96%',
+        end: 'top 60%',
+        scrub: true,
+      },
     });
   }
 
@@ -551,11 +564,17 @@
       end: function () { return '+=' + verticalDistance(track); },
       pin: true,
       scrub: true,
-      anticipatePin: 1,
+      anticipatePin: 0,
       invalidateOnRefresh: true,
       onUpdate: function (self) {
         var distance = verticalDistance(track);
         window.gsap.set(track, { x: -distance * self.progress });
+        // 0.15 хода ленты — цифры медленнее карточки. Потолок 32px, иначе
+        // длинный пин выносит суммы за край карточки.
+        var shift = Math.min(32, distance * self.progress * 0.15);
+        track.querySelectorAll('.v-card b').forEach(function (node) {
+          window.gsap.set(node, { x: shift });
+        });
         var step = Math.min(4, Math.floor(self.progress * 3.999) + 1);
         if (index) index.textContent = String(step).padStart(2, '0') + ' / 04';
         if (bar) bar.style.setProperty('--p', (self.progress * 100) + '%');
@@ -563,27 +582,36 @@
     });
   }
 
+  function featureIndex(progress) {
+    if (progress < 0.18) return -1;
+    if (progress < 0.36) return 0;
+    if (progress < 0.52) return 1;
+    if (progress < 0.68) return 2;
+    if (progress < 0.84) return 3;
+    return 4;
+  }
+
+  function markFeature(index) {
+    document.querySelectorAll('.feat-list .feat').forEach(function (feat, featIndex) {
+      feat.classList.toggle('active', featIndex === index);
+    });
+  }
+
   function initProductPin() {
     if (!isDesktop() || !window.PremiumIpad) return;
-    var device = document.getElementById('ipad');
     window.ScrollTrigger.create({
       id: 'productPin',
-      trigger: '#ipadStage',
-      start: 'center center',
+      trigger: '#product',
+      start: 'top top',
       end: '+=180%',
       pin: true,
       scrub: true,
+      anticipatePin: 0,
+      invalidateOnRefresh: true,
       onUpdate: function (self) {
-        var enter = Math.min(1, self.progress / 0.1);
-        var tilt = 24 * (1 - enter);
-        window.gsap.set(device, {
-          rotateX: tilt,
-          scale: 0.86 + 0.14 * enter,
-          y: 80 * (1 - enter),
-        });
-        device.style.setProperty('--gy', (18 + tilt * 1.6) + '%');
         var ipad = window.PremiumIpad;
         if (!ipad.isFree() && !ipad.isPlaying()) ipad.setProgress(self.progress);
+        markFeature(featureIndex(self.progress));
       },
     });
   }
@@ -666,26 +694,62 @@
     });
   }
 
-  function bootMotion() {
-    if (!window.gsap || !window.ScrollTrigger) return;
+  var EXTRA_PLUGINS = [
+    '/premium/assets/vendor/SplitText.min.js',
+    '/premium/assets/vendor/ScrambleTextPlugin.min.js',
+    '/premium/assets/vendor/Flip.min.js',
+    '/premium/assets/vendor/Draggable.min.js',
+  ];
+
+  function loadScript(src) {
+    return new Promise(function (resolve) {
+      var el = document.createElement('script');
+      el.src = src;
+      el.onload = function () { resolve(true); };
+      el.onerror = function () { resolve(false); };
+      document.body.appendChild(el);
+    });
+  }
+
+  function bootExtra() {
+    if (!window.gsap) return;
     var plugins = [
-      window.ScrollTrigger,
       window.SplitText,
       window.ScrambleTextPlugin,
       window.Flip,
       window.Draggable,
     ].filter(Boolean);
-    window.gsap.registerPlugin.apply(window.gsap, plugins);
-    initLenis();
+    if (plugins.length) window.gsap.registerPlugin.apply(window.gsap, plugins);
     initHeadlines();
     initScrub();
     initScramble();
+    initWordmark();
+    if (window.ScrollTrigger) {
+      window.ScrollTrigger.sort();
+      window.ScrollTrigger.refresh();
+    }
+  }
+
+  function scheduleExtra() {
+    function start() {
+      Promise.all(EXTRA_PLUGINS.map(loadScript)).then(bootExtra);
+    }
+    if (window.requestIdleCallback) {
+      window.requestIdleCallback(start, { timeout: 1200 });
+    } else {
+      window.setTimeout(start, 300);
+    }
+  }
+
+  function bootMotion() {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    window.gsap.registerPlugin(window.ScrollTrigger);
+    initLenis();
     initOdometerPrices();
     initMarquee(document.getElementById('tickerTrack'));
     initMarquee(document.getElementById('footTrack'));
     initMagnetic();
     initSpotlight();
-    initActiveNav();
     if (isDesktop()) {
       initProductPin();
       initVerticals();
@@ -696,7 +760,7 @@
     }
     initClip();
     initStack();
-    initWordmark();
+    initActiveNav();
     if (window.ScrollTrigger) window.ScrollTrigger.sort();
     var refreshTimer;
     function refreshMotion() {
@@ -708,6 +772,7 @@
     window.addEventListener('load', refreshMotion);
     window.addEventListener('resize', refreshMotion);
     refreshMotion();
+    scheduleExtra();
   }
 
   initNav();

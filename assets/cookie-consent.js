@@ -139,7 +139,7 @@
     }
     var style = document.createElement('style');
     style.id = 'mc-cookie-consent-style';
-    style.textContent = [
+    var rules = [
       bannerRule(),
       '#mc-cookie-banner p{margin:0}',
       '#mc-cookie-banner a{color:#ccfbf1;text-decoration:underline}',
@@ -153,7 +153,16 @@
       '#mc-cookie-banner [data-consent="declined"]{background:transparent;',
       'color:#eeeae1;border:1px solid rgba(238,234,225,.28)}',
       '@media print{#mc-cookie-banner{display:none!important}}',
-    ].join('');
+    ];
+    if (window.location.pathname.indexOf('/premium') === 0) {
+      rules.push(
+        '#mc-cookie-banner{display:flex;align-items:center;gap:8px;padding:8px 10px}',
+        '#mc-cookie-banner p{flex:1;font-size:12px;line-height:1.25}',
+        '#mc-cookie-banner__actions{flex:none;margin-top:0;gap:6px}',
+        '#mc-cookie-banner button{min-height:28px;padding:0 8px;font-size:12px}'
+      );
+    }
+    style.textContent = rules.join('');
     document.head.appendChild(style);
   }
 
@@ -166,9 +175,13 @@
     banner.id = 'mc-cookie-banner';
     banner.setAttribute('role', 'dialog');
     banner.setAttribute('aria-label', 'Согласие на аналитику и cookies');
+    var premiumPage = window.location.pathname.indexOf('/premium') === 0;
+    var consentText = premiumPage
+      ? 'Аналитика — после согласия. '
+      : 'Яндекс Метрика и рекламные пиксели включаются только после '
+        + 'согласия. Выбор запоминается на этом устройстве. ';
     banner.innerHTML = ''
-      + '<p>Яндекс Метрика и рекламные пиксели включаются только после '
-      + 'согласия. Выбор запоминается на этом устройстве. '
+      + '<p>' + consentText
       + '<a href="/privacy">Политика обработки персональных данных</a>.</p>'
       + '<div id="mc-cookie-banner__actions">'
       + '<button type="button" data-consent="accepted">Принять</button>'

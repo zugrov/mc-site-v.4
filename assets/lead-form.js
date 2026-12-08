@@ -370,10 +370,18 @@
       ? '<li><a href="' + TELEGRAM_LINK + '?start=premium" data-tg-source="premium" target="_blank" rel="noopener">написать в Telegram</a></li>'
       : '<li>посмотреть <a href="' + MEMO_LINK + '">пример итогового memo</a>;</li>'
         + '<li>написать нам в <a href="' + TELEGRAM_LINK + '?start=site_organic" data-tg-source="site_organic" target="_blank" rel="noopener">Telegram</a>, если что-то захочется уточнить раньше.</li>';
+    var mark = isPremium
+      ? '<div class="lead-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"></circle><path d="M14 27 l8 8 16-16"></path></svg></div>'
+      : '';
+    var digestNote = isPremium
+      ? '<p class="lead-thankyou__text">Дайджест-пример придёт в Telegram.</p>'
+      : '';
     container.innerHTML =
       '<div class="lead-thankyou">' +
+      mark +
       '<h3 class="lead-thankyou__title">' + title + '</h3>' +
       '<p class="lead-thankyou__text">' + text + '</p>' +
+      digestNote +
       '<p class="lead-thankyou__id">Номер вашей заявки: <strong>' + leadId + '</strong></p>' +
       (isPremium ? '' : '<p class="lead-thankyou__text">Пока ждёте звонка, вы можете:</p>') +
       '<ul class="lead-thankyou__list">' + extra + '</ul>' +
