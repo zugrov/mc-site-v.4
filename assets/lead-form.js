@@ -300,6 +300,11 @@
         return;
       }
       if (field.name) {
+        if (field.name === 'product') {
+          var product = field.value.trim();
+          if (product) data.product = product;
+          return;
+        }
         data[field.name] = field.value.trim();
       }
     });
@@ -352,17 +357,22 @@
     });
   }
 
-  function renderThankYou(container, leadId) {
+  function renderThankYou(container, leadId, isPremium) {
+    var title = isPremium ? 'Заявка в Премиум принята' : 'Заявка принята';
+    var text = isPremium
+      ? 'Спасибо! Свяжемся в течение рабочего дня и пришлём NDA. Демо на ваших цифрах — через 48 часов после выгрузок.'
+      : 'Спасибо! Мы получили вашу заявку и свяжемся с вами в течение рабочего дня — обычно быстрее.';
+    var extra = isPremium
+      ? '<li><a href="' + TELEGRAM_LINK + '?start=premium" data-tg-source="premium" target="_blank" rel="noopener">написать в Telegram</a></li>'
+      : '<li>посмотреть <a href="' + MEMO_LINK + '">пример итогового memo</a>;</li>'
+        + '<li>написать нам в <a href="' + TELEGRAM_LINK + '?start=site_organic" data-tg-source="site_organic" target="_blank" rel="noopener">Telegram</a>, если что-то захочется уточнить раньше.</li>';
     container.innerHTML =
       '<div class="lead-thankyou">' +
-      '<h3 class="lead-thankyou__title">Заявка принята</h3>' +
-      '<p class="lead-thankyou__text">Спасибо! Мы получили вашу заявку и свяжемся с вами в течение рабочего дня — обычно быстрее.</p>' +
+      '<h3 class="lead-thankyou__title">' + title + '</h3>' +
+      '<p class="lead-thankyou__text">' + text + '</p>' +
       '<p class="lead-thankyou__id">Номер вашей заявки: <strong>' + leadId + '</strong></p>' +
-      '<p class="lead-thankyou__text">Пока ждёте звонка, вы можете:</p>' +
-      '<ul class="lead-thankyou__list">' +
-      '<li>посмотреть <a href="' + MEMO_LINK + '">пример итогового memo</a>;</li>' +
-      '<li>написать нам в <a href="' + TELEGRAM_LINK + '?start=site_organic" data-tg-source="site_organic" target="_blank" rel="noopener">Telegram</a>, если что-то захочется уточнить раньше.</li>' +
-      '</ul>' +
+      (isPremium ? '' : '<p class="lead-thankyou__text">Пока ждёте звонка, вы можете:</p>') +
+      '<ul class="lead-thankyou__list">' + extra + '</ul>' +
       '<div class="lead-step2" data-step2></div>' +
       '</div>';
 
@@ -512,8 +522,10 @@
 
           reachGoal('lead_submit');
           reachVkGoal('lead_submit');
+          var isPremium = form.dataset.product === 'premium';
+          if (isPremium) reachGoal('premium_lead_submit');
           var wrap = form.closest('.cta-form__form-wrap') || form.parentElement;
-          renderThankYou(wrap, result.data.lead_id);
+          renderThankYou(wrap, result.data.lead_id, isPremium);
         })
         .catch(function (error) {
           reachGoal('form_error');
@@ -541,6 +553,9 @@
   }
 
   function buildTelegramDeepLink(sourceCampaign, clickId) {
+    if (sourceCampaign === 'premium') {
+      return TELEGRAM_LINK + '?start=premium-' + clickId;
+    }
     return TELEGRAM_LINK;
   }
 

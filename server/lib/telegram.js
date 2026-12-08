@@ -44,8 +44,10 @@ function buildLeadMessage(payload, leadId, crmStatus) {
       ? '↻ дубль контакта'
       : '⚠ ошибка записи — завести вручную';
 
-  return [
-    `Новая заявка [lead_id: ${leadId}]`,
+  const lines = [
+    payload.product === 'premium'
+      ? `ПРЕМИУМ · Новая заявка [lead_id: ${leadId}]`
+      : `Новая заявка [lead_id: ${leadId}]`,
     `Имя: ${payload.name}`,
     `Контакт: ${payload.contact}`,
     `Роль: ${label('role', payload.role)}`,
@@ -58,7 +60,13 @@ function buildLeadMessage(payload, leadId, crmStatus) {
     `Страница: ${payload.landing_url || '—'}`,
     `Время: ${new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' })}`,
     `Статус CRM: ${statusLine}`,
-  ].join('\n');
+  ];
+
+  if (payload.product === 'premium') {
+    lines.splice(1, 0, 'Продукт: maxima premium');
+  }
+
+  return lines.join('\n');
 }
 
 async function sendLeadMessage(payload, leadId, crmStatus) {
@@ -199,7 +207,16 @@ async function notifySlaEscalation(task) {
   return sendToChat(chatId, text);
 }
 
-function buildWelcomeMessage(pageLabel) {
+function buildWelcomeMessage(pageLabel, sourceCampaign) {
+  if (sourceCampaign === 'premium') {
+    return [
+      'Здравствуйте! Это maxima premium.',
+      'Вы перешли со страницы Премиум.',
+      '',
+      'Напишите в двух словах: сколько у вас точек, какие системы учёта и что беспокоит в деньгах. Я договорюсь с вами о закрытой встрече на 30 минут под NDA.',
+    ].join('\n');
+  }
+
   return [
     'Здравствуйте! Это Maxima Consulting.',
     `Вы перешли по ссылке с ${pageLabel}.`,
@@ -210,8 +227,8 @@ function buildWelcomeMessage(pageLabel) {
   ].join('\n');
 }
 
-async function sendWelcomeMessage(chatId, pageLabel) {
-  const text = buildWelcomeMessage(pageLabel);
+async function sendWelcomeMessage(chatId, pageLabel, sourceCampaign) {
+  const text = buildWelcomeMessage(pageLabel, sourceCampaign);
   return telegramRequest('sendMessage', {
     chat_id: chatId,
     text,
@@ -226,7 +243,9 @@ function buildDialogNotification(payload, leadId, crmStatus) {
       : '⚠ ошибка записи — завести вручную';
 
   return [
-    `Новый Telegram-диалог [lead_id: ${leadId}]`,
+    payload.source_campaign === 'premium'
+      ? `ПРЕМИУМ · Новый Telegram-диалог [lead_id: ${leadId}]`
+      : `Новый Telegram-диалог [lead_id: ${leadId}]`,
     `Имя: ${payload.name || '—'}`,
     `Telegram: ${payload.telegram || payload.contact || '—'}`,
     `source_campaign: ${payload.source_campaign || 'direct_unknown'}`,
@@ -251,6 +270,8 @@ async function notifyManagerNewDialog(payload, leadId, crmStatus) {
 
 module.exports = {
   buildLeadMessage,
+  buildWelcomeMessage,
+  buildDialogNotification,
   sendLeadMessage,
   editMessageMarkCrmOk,
   sendEnrichMessage,

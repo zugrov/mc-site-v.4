@@ -1,5 +1,7 @@
 # --- Локальное / не для production ---
-Visual/
+# Visual не деплоится. В git только материалы лендинга premium.
+Visual/*
+!Visual/premium/
 .DS_Store
 
 # --- Infisical: локальные секреты не коммитим ---

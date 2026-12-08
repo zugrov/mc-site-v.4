@@ -156,7 +156,7 @@ async function handleTelegramDialog(message, options) {
   }
 
   try {
-    await sendWelcomeMessage(chatId, payload.page_label);
+    await sendWelcomeMessage(chatId, payload.page_label, payload.source_campaign);
   } catch (error) {
     telegramError = error.message;
   }
