@@ -268,6 +268,10 @@
     if (!submitBtn) {
       return;
     }
+    if (form.dataset.product === 'premium') {
+      submitBtn.disabled = false;
+      return;
+    }
 
     var requiredOk = true;
     form.querySelectorAll('[required]').forEach(function (field) {

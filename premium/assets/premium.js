@@ -85,6 +85,100 @@
     node.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   }
 
+  var DEMO_INDUSTRY = {
+    clinics: 'local_services',
+    horeca: 'local_services',
+    retail: 'ecommerce',
+  };
+
+  function reachPremiumGoal(goalId) {
+    var counterId = window.MC_METRIKA_ID || 112291401;
+    if (typeof window.ym !== 'function') return;
+    window.ym(counterId, 'reachGoal', goalId);
+  }
+
+  function markChips(fieldId, value) {
+    var group = document.querySelector('[data-chip-for="' + fieldId + '"]');
+    if (!group) return;
+    group.querySelectorAll('button').forEach(function (button) {
+      var on = button.getAttribute('data-value') === value;
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function setFieldValue(fieldId, value) {
+    var field = document.getElementById(fieldId);
+    if (!field || !value) return;
+    field.value = value;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+    markChips(fieldId, value);
+  }
+
+  function initFormSteps() {
+    var next = document.getElementById('formNext');
+    var progress = document.getElementById('formProgress');
+    var step1 = document.querySelector('[data-form-step="1"]');
+    var step2 = document.querySelector('[data-form-step="2"]');
+    if (!next || !step1 || !step2) return;
+    next.addEventListener('click', function () {
+      var form = document.getElementById('contact-form');
+      var name = form.querySelector('[name="name"]');
+      var contact = form.querySelector('[name="contact"]');
+      name.dispatchEvent(new Event('blur'));
+      contact.dispatchEvent(new Event('blur'));
+      if (name.classList.contains('is-invalid') || contact.classList.contains('is-invalid')) {
+        return;
+      }
+      if (name.value.trim().length < 2 || !contact.value.trim()) return;
+      step1.hidden = true;
+      step2.hidden = false;
+      if (progress) progress.textContent = '2 / 2';
+    });
+    document.querySelectorAll('.choice-chips').forEach(function (group) {
+      group.addEventListener('click', function (event) {
+        var button = event.target.closest('button');
+        if (!button) return;
+        setFieldValue(group.getAttribute('data-chip-for'), button.getAttribute('data-value'));
+      });
+    });
+  }
+
+  function initIndustryPrefill() {
+    document.querySelectorAll('[data-industry]').forEach(function (node) {
+      node.addEventListener('click', function () {
+        var key = node.getAttribute('data-industry');
+        if (node.matches('.industry button')) reachPremiumGoal('scenario_switch');
+        setFieldValue('industry', DEMO_INDUSTRY[key] || key);
+      });
+    });
+  }
+
+  function initStickyCta() {
+    var bar = document.getElementById('stickyCta');
+    var hero = document.getElementById('top');
+    var form = document.getElementById('contact');
+    if (!bar || !hero || !form) return;
+    var narrow = window.matchMedia('(max-width: 900px)');
+    function update() {
+      if (!narrow.matches) {
+        bar.classList.remove('is-on');
+        return;
+      }
+      var pastHero = hero.getBoundingClientRect().bottom < 0;
+      var formVisible = form.getBoundingClientRect().top < window.innerHeight - 8;
+      bar.classList.toggle('is-on', pastHero && !formVisible);
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('load', function () {
+      if (window.lenis) window.lenis.on('scroll', update);
+      update();
+    });
+    update();
+  }
+
   function initOffers() {
     document.querySelectorAll('a[href^="#"]').forEach(function (link) {
       link.addEventListener('click', function (event) {
@@ -94,6 +188,7 @@
         if (!node) return;
         event.preventDefault();
         if (link.dataset.offer) {
+          reachPremiumGoal('premium_tariff');
           var field = document.getElementById('question');
           var text = offerText(link.dataset.offer);
           if (field && text) {
@@ -102,6 +197,7 @@
           }
         }
         if (link.id === 'heroTour' && window.PremiumIpad) {
+          reachPremiumGoal('ipad_play');
           scrollTo('#product');
           window.setTimeout(function () { window.PremiumIpad.playMorning(); }, 400);
           return;
@@ -617,6 +713,15 @@
   initNav();
   initFaq();
   initOffers();
+  initFormSteps();
+  initIndustryPrefill();
+  initStickyCta();
+  var tourButton = document.getElementById('tourBtn');
+  if (tourButton) {
+    tourButton.addEventListener('click', function () {
+      reachPremiumGoal('ipad_play');
+    });
+  }
   initCopy();
   initCompare();
 
