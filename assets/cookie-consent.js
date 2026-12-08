@@ -6,6 +6,12 @@
   var VK_PIXEL_ID = '';
   var METRIKA_ID = 112291401;
   var STORAGE_KEY = 'mc_cookie_consent';
+
+  // Только сама страница /premium и /premium/ (не /premium-*), с завершающим слэшем или без.
+  function isPremiumPath() {
+    var path = window.location.pathname.replace(/\/index\.html$/, '');
+    return path === '/premium' || path === '/premium/';
+  }
   var MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
   window.MC_VK_PIXEL_ID = VK_PIXEL_ID;
@@ -122,7 +128,7 @@
     var shared = 'border-radius:14px;background:#111313;color:#eeeae1;'
       + 'border:1px solid rgba(238,234,225,.14);'
       + 'box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:inherit;';
-    if (window.location.pathname.indexOf('/premium') === 0) {
+    if (isPremiumPath()) {
       return '#mc-cookie-banner{position:fixed;z-index:80;left:auto;right:16px;'
         + 'bottom:16px;width:min(360px,calc(100% - 32px));max-width:360px;'
         + 'margin:0;padding:14px 14px 12px;' + shared
@@ -139,7 +145,7 @@
     }
     var style = document.createElement('style');
     style.id = 'mc-cookie-consent-style';
-    style.textContent = [
+    var rules = [
       bannerRule(),
       '#mc-cookie-banner p{margin:0}',
       '#mc-cookie-banner a{color:#ccfbf1;text-decoration:underline}',
@@ -153,7 +159,16 @@
       '#mc-cookie-banner [data-consent="declined"]{background:transparent;',
       'color:#eeeae1;border:1px solid rgba(238,234,225,.28)}',
       '@media print{#mc-cookie-banner{display:none!important}}',
-    ].join('');
+    ];
+    if (isPremiumPath()) {
+      rules.push(
+        '#mc-cookie-banner{display:flex;align-items:center;gap:8px;padding:8px 10px}',
+        '#mc-cookie-banner p{flex:1;font-size:12px;line-height:1.25}',
+        '#mc-cookie-banner__actions{flex:none;margin-top:0;gap:6px}',
+        '#mc-cookie-banner button{min-height:28px;padding:0 8px;font-size:12px}'
+      );
+    }
+    style.textContent = rules.join('');
     document.head.appendChild(style);
   }
 
@@ -166,9 +181,13 @@
     banner.id = 'mc-cookie-banner';
     banner.setAttribute('role', 'dialog');
     banner.setAttribute('aria-label', 'Согласие на аналитику и cookies');
+    var premiumPage = isPremiumPath();
+    var consentText = premiumPage
+      ? 'Аналитика — после согласия. '
+      : 'Яндекс Метрика и рекламные пиксели включаются только после '
+        + 'согласия. Выбор запоминается на этом устройстве. ';
     banner.innerHTML = ''
-      + '<p>Яндекс Метрика и рекламные пиксели включаются только после '
-      + 'согласия. Выбор запоминается на этом устройстве. '
+      + '<p>' + consentText
       + '<a href="/privacy">Политика обработки персональных данных</a>.</p>'
       + '<div id="mc-cookie-banner__actions">'
       + '<button type="button" data-consent="accepted">Принять</button>'

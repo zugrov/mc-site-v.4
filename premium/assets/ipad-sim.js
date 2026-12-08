@@ -68,6 +68,7 @@
   var mode = 'story';
   var stage = -1;
   var playTween = null;
+  var paintToken = 0;
   var openPay = null;
 
   function money(value) {
@@ -167,7 +168,7 @@
   function digestHtml() {
     var gap = minForecast();
     var risk = gap < 0
-      ? '<div class="b-risk bad">Разрыв ' + nf.format(-gap) + ' ₽ · пик через 6 дн.</div>'
+      ? '<div class="b-risk bad flash-neg">Разрыв ' + nf.format(-gap) + ' ₽ · пик через 6 дн.</div>'
       : '<div class="b-risk ok">Разрыв закрыт · запас ' + nf.format(gap) + ' ₽</div>';
     return '<div class="b-title">Утренний дайджест · 5 точек</div>'
       + '<div class="b-row"><span>Выручка за вчера</span><b class="odo-host" data-odo="612400">612 400 ₽</b></div>'
@@ -260,9 +261,63 @@
     $('lockTime').textContent = time;
   }
 
+  function prefersReduced() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
   function showLock(on) {
-    $('ipadLock').hidden = !on;
-    $('ipadOs').hidden = on;
+    var lock = $('ipadLock');
+    var os = $('ipadOs');
+    if (!lock || !os) return;
+    if (on) {
+      if (window.gsap) window.gsap.killTweensOf(lock);
+      lock.hidden = false;
+      os.hidden = true;
+      if (window.gsap) window.gsap.set(lock, { yPercent: 0, filter: 'none' });
+      return;
+    }
+    os.hidden = false;
+    if (lock.hidden) return;
+    if (!window.gsap || prefersReduced()) {
+      lock.hidden = true;
+      return;
+    }
+    window.gsap.to(lock, {
+      yPercent: -100,
+      filter: 'blur(8px)',
+      duration: 0.55,
+      ease: 'power3.inOut',
+      overwrite: true,
+      onComplete: function () {
+        lock.hidden = true;
+        window.gsap.set(lock, { yPercent: 0, filter: 'none' });
+      },
+    });
+  }
+
+  function dismissBannerInto(target) {
+    var banner = $('ipadBanner');
+    if (!banner || banner.hidden) return;
+    if (!target || !window.Flip || prefersReduced()) {
+      setBanner(false);
+      return;
+    }
+    var state = window.Flip.getState(banner);
+    banner.hidden = true;
+    window.Flip.from(state, {
+      targets: target,
+      duration: 0.55,
+      ease: 'power2.inOut',
+      absolute: true,
+    });
+  }
+
+  function flashGap() {
+    var node = document.querySelector('#hudGap span');
+    if (!node) return;
+    node.classList.remove('flash-neg');
+    void node.offsetWidth;
+    node.classList.add('flash-neg');
   }
 
   // Токен отбрасывает завершение старой анимации, если сцену уже сменили.
@@ -306,23 +361,59 @@
     return '<div class="msg ' + (who || 'bot') + '"><div class="bubble">' + html + '</div></div>';
   }
 
-  function paint(html) {
+  function writeChat(html) {
     $('botChat').innerHTML = html;
     var host = window.PremiumFx;
     if (host && host.rollOdometers) host.rollOdometers($('botChat'));
   }
 
+  function paint(html) {
+    paintToken += 1;
+    writeChat(html);
+  }
+
+  function paintTyped(html) {
+    var token = paintToken + 1;
+    paintToken = token;
+    writeChat(html);
+    if (prefersReduced() || !window.gsap) return;
+    var last = $('botChat').querySelector('.msg.bot:last-child');
+    if (!last) return;
+    var saved = last.innerHTML;
+    last.innerHTML = '<div class="bubble typing"><i></i><i></i><i></i>'
+      + '<span class="visually-hidden">бот печатает</span></div>';
+    window.setTimeout(function () {
+      if (token !== paintToken) return;
+      last.innerHTML = saved;
+      var bubbleEl = last.querySelector('.bubble');
+      if (!bubbleEl) return;
+      window.gsap.fromTo(bubbleEl, { scale: 0.96 }, { scale: 1, duration: 0.35, ease: 'power2.out' });
+      if (bubbleEl.children.length) {
+        window.gsap.from(bubbleEl.children, {
+          y: 6,
+          opacity: 0,
+          stagger: 0.05,
+          duration: 0.28,
+        });
+      }
+    }, 600);
+  }
+
   function renderStage(next) {
+    var previous = stage;
     stage = next;
-    setBanner(next === 1);
+    var opening = previous < 2 && next >= 2;
     $('ipadUnread').hidden = next < 1;
-    $('ipadFinale').hidden = next < 5;
+    $('ipadFinale').hidden = next < 6;
     if (next <= 1) {
+      setBanner(next === 1);
       showLock(true);
       setClock(next === 0 ? '08:58' : '09:00');
+      syncHud();
       return;
     }
     showLock(false);
+    if (!opening) setBanner(false);
     if (next === 2) {
       setClock('09:00');
       paint(bubble(digestHtml()));
@@ -331,18 +422,29 @@
       paint(bubble(digestHtml()) + bubble(pointsHtml()));
     } else if (next === 4) {
       setClock('09:02');
+      paint(bubble(alertsHtml()));
+    } else if (next === 5) {
+      setClock('09:02');
       paint(bubble(alertsHtml()) + bubble('Почему №3 в минусе?', 'user') + bubble(whyHtml()));
     } else {
       setClock('09:03');
       paint(bubble(paymentsHtml()));
     }
+    if (opening) dismissBannerInto($('botChat').querySelector('.msg'));
+    flashGap();
     syncHud();
   }
 
   function setProgress(progress) {
     if (mode === 'free') return;
     var value = Math.max(0, Math.min(1, progress));
-    var next = value < 0.1 ? 0 : value < 0.2 ? 1 : value < 0.4 ? 2 : value < 0.6 ? 3 : value < 0.8 ? 4 : 5;
+    var next = value < 0.1 ? 0
+      : value < 0.18 ? 1
+      : value < 0.36 ? 2
+      : value < 0.52 ? 3
+      : value < 0.68 ? 4
+      : value < 0.84 ? 5
+      : 6;
     if (next !== stage) renderStage(next);
   }
 
@@ -420,31 +522,31 @@
     var arg = parts[1];
     if (kind === 'tab') {
       var map = { digest: digestHtml, points: pointsHtml, payments: paymentsHtml, alerts: alertsHtml };
-      paint($('botChat').innerHTML + bubble((map[arg] || digestHtml)()));
+      paintTyped($('botChat').innerHTML + bubble((map[arg] || digestHtml)()));
       return;
     }
     if (kind === 'ask') {
       var asks = { gap: ['Где кассовый разрыв?', gapHtml], why3: ['Почему №3 в минусе?', whyHtml], bal: ['Остатки на счетах', balanceHtml], money: ['Деньги в бизнесе', moneyHtml] };
       var pair = asks[arg] || asks.money;
-      paint($('botChat').innerHTML + bubble(esc(pair[0]), 'user') + bubble(pair[1]()));
+      paintTyped($('botChat').innerHTML + bubble(esc(pair[0]), 'user') + bubble(pair[1]()));
       return;
     }
     if (kind === 'more') {
       openPay = openPay === Number(arg) ? null : Number(arg);
-      paint(bubble(paymentsHtml()));
+      paintTyped(bubble(paymentsHtml()));
       return;
     }
     if (kind === 'askpay') {
       var item = PAYMENTS.find(function (pay) { return pay.id === Number(arg); });
       var question = 'Что с платежом #' + (item ? item.id : arg) + '?';
-      paint($('botChat').innerHTML + bubble(esc(question), 'user') + bubble(payCard(item) + '<p>Это карточка для просмотра. Платёж проводится в вашем банке.</p>'));
+      paintTyped($('botChat').innerHTML + bubble(esc(question), 'user') + bubble(payCard(item) + '<p>Это карточка для просмотра. Платёж проводится в вашем банке.</p>'));
       return;
     }
     if (kind === 'lever') {
       if (arg === 'purchase' && !state.purchaseMoved) state.purchaseMoved = true;
       if (arg === 'debit' && !state.debitBoost) state.debitBoost = 310000;
       syncHud();
-      paint($('botChat').innerHTML + bubble(gapHtml()));
+      paintTyped($('botChat').innerHTML + bubble(gapHtml()));
       return;
     }
     if (kind === 'chat') {
@@ -460,15 +562,17 @@
   }
 
   function bind() {
-    document.querySelectorAll('[data-industry]').forEach(function (button) {
+    document.querySelectorAll('.industry [data-industry]').forEach(function (button) {
       button.addEventListener('click', function () {
         profileKey = button.getAttribute('data-industry');
-        document.querySelectorAll('[data-industry]').forEach(function (item) {
+        document.querySelectorAll('.industry [data-industry]').forEach(function (item) {
           item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
         });
         resetDemo();
       });
     });
+    var replay = $('finaleReplay');
+    if (replay) replay.addEventListener('click', playMorning);
     $('tourBtn').addEventListener('click', playMorning);
     $('resetBtn').addEventListener('click', resetDemo);
     $('botForm').addEventListener('submit', function (event) {
@@ -478,11 +582,17 @@
       if (!text) return;
       if (mode !== 'free') enterFree();
       input.value = '';
-      paint($('botChat').innerHTML + bubble(esc(text), 'user') + bubble(route(text)));
+      paintTyped($('botChat').innerHTML + bubble(esc(text), 'user') + bubble(route(text)));
     });
     document.getElementById('product').addEventListener('click', function (event) {
       var button = event.target.closest('[data-action]');
       if (!button) return;
+      var feat = button.closest('.feat');
+      if (feat) {
+        document.querySelectorAll('.feat').forEach(function (item) {
+          item.classList.toggle('active', item === feat);
+        });
+      }
       onAction(button.getAttribute('data-action'));
     });
     $('chatsBack').addEventListener('click', function () {

@@ -294,6 +294,7 @@
       var formatted = new Intl.NumberFormat('ru-RU').format(Number(raw));
       el.textContent = '';
       el.classList.add('odo');
+      var pending = formatted.split('').filter(function (char) { return /\d/.test(char); }).length;
       formatted.split('').forEach(function (char, index) {
         if (!/\d/.test(char)) {
           var sep = document.createElement('span');
@@ -320,6 +321,12 @@
           duration: 1.1,
           delay: index * 0.05,
           ease: 'power3.out',
+          onComplete: function () {
+            pending -= 1;
+            if (pending > 0) return;
+            el.classList.remove('odo');
+            el.textContent = formatted;
+          },
         });
       });
     });
@@ -523,19 +530,43 @@
   function initWordmark() {
     if (!window.SplitText) return;
     var block = document.querySelector('.wordmark-lines');
-    var split = new window.SplitText(block, { type: 'lines', mask: 'lines' });
-    window.gsap.from(split.lines, {
+    if (!block) return;
+    var split = new window.SplitText(block, { type: 'chars' });
+    window.gsap.from(split.chars, {
       yPercent: 110,
-      stagger: 0.08,
-      duration: 1.1,
-      ease: 'expo.out',
-      scrollTrigger: { trigger: '.wordmark', start: 'top 92%' },
+      opacity: 0,
+      ease: 'none',
+      stagger: 0.02,
+      scrollTrigger: {
+        trigger: '.wordmark',
+        start: 'top 96%',
+        end: 'top 60%',
+        scrub: true,
+      },
     });
   }
 
   function verticalDistance(track) {
     var frame = track.parentElement;
     return Math.max(0, track.scrollWidth - frame.clientWidth);
+  }
+
+  // Минимальный запас от правого края .v-card b до внутренней границы рамки карточки.
+  // offsetLeft/offsetWidth не зависят от transform, поэтому сдвиг не искажает замер.
+  function verticalValueRoom(track) {
+    var room = Infinity;
+    track.querySelectorAll('.v-card').forEach(function (card) {
+      card.querySelectorAll('li b').forEach(function (node) {
+        var left = node.offsetLeft;
+        var parent = node.offsetParent;
+        while (parent && parent !== card) {
+          left += parent.offsetLeft + (parseFloat(window.getComputedStyle(parent).borderLeftWidth) || 0);
+          parent = parent.offsetParent;
+        }
+        room = Math.min(room, card.clientWidth - (left + node.offsetWidth));
+      });
+    });
+    return isFinite(room) ? Math.max(0, room - 8) : 0;
   }
 
   function initVerticals() {
@@ -551,11 +582,17 @@
       end: function () { return '+=' + verticalDistance(track); },
       pin: true,
       scrub: true,
-      anticipatePin: 1,
+      anticipatePin: 0,
       invalidateOnRefresh: true,
       onUpdate: function (self) {
         var distance = verticalDistance(track);
         window.gsap.set(track, { x: -distance * self.progress });
+        // 0.15 хода ленты — цифры медленнее карточки. Потолок — запас справа
+        // внутри карточки минус 8px, иначе цифры выходят за край карточки.
+        var shift = Math.min(verticalValueRoom(track), distance * self.progress * 0.15);
+        track.querySelectorAll('.v-card b').forEach(function (node) {
+          window.gsap.set(node, { x: shift });
+        });
         var step = Math.min(4, Math.floor(self.progress * 3.999) + 1);
         if (index) index.textContent = String(step).padStart(2, '0') + ' / 04';
         if (bar) bar.style.setProperty('--p', (self.progress * 100) + '%');
@@ -563,9 +600,23 @@
     });
   }
 
+  function featureIndex(progress) {
+    if (progress < 0.18) return -1;
+    if (progress < 0.36) return 0;
+    if (progress < 0.52) return 1;
+    if (progress < 0.68) return 2;
+    if (progress < 0.84) return 3;
+    return 4;
+  }
+
+  function markFeature(index) {
+    document.querySelectorAll('.feat-list .feat').forEach(function (feat, featIndex) {
+      feat.classList.toggle('active', featIndex === index);
+    });
+  }
+
   function initProductPin() {
     if (!isDesktop() || !window.PremiumIpad) return;
-    var device = document.getElementById('ipad');
     window.ScrollTrigger.create({
       id: 'productPin',
       trigger: '#ipadStage',
@@ -573,17 +624,12 @@
       end: '+=180%',
       pin: true,
       scrub: true,
+      anticipatePin: 0,
+      invalidateOnRefresh: true,
       onUpdate: function (self) {
-        var enter = Math.min(1, self.progress / 0.1);
-        var tilt = 24 * (1 - enter);
-        window.gsap.set(device, {
-          rotateX: tilt,
-          scale: 0.86 + 0.14 * enter,
-          y: 80 * (1 - enter),
-        });
-        device.style.setProperty('--gy', (18 + tilt * 1.6) + '%');
         var ipad = window.PremiumIpad;
         if (!ipad.isFree() && !ipad.isPlaying()) ipad.setProgress(self.progress);
+        markFeature(featureIndex(self.progress));
       },
     });
   }
@@ -651,41 +697,107 @@
       window.Flip.from(state, { duration: 0.45, ease: 'power3.out' });
     }
     if (bar) bar.classList.add('is-idle');
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        links.forEach(function (link) {
-          var on = link.getAttribute('href') === '#' + entry.target.id;
-          link.classList.toggle('active', on);
-          if (on) move(link);
-        });
+    function setActive(id) {
+      links.forEach(function (link) {
+        var on = !!id && link.getAttribute('href') === '#' + id;
+        link.classList.toggle('active', on);
+        if (on) move(link);
       });
+      if (!id && bar) bar.classList.add('is-idle');
+    }
+    // Зона наблюдения та же, что у rootMargin ниже: 40–50% высоты экрана.
+    // Секции выше #product (hero и «Проблема») в меню не представлены: пока
+    // середина экрана над #product, подсветки нет — в том числе после возврата наверх.
+    var product = document.getElementById('product');
+    function beforeProduct() {
+      return !!product && product.getBoundingClientRect().top > window.innerHeight * 0.5;
+    }
+    function syncBeforeProduct() {
+      if (beforeProduct()) setActive(null);
+    }
+    // Записи entries не используются: активная секция пересчитывается по геометрии,
+    // поэтому результат не зависит от того, какая секция попала в callback.
+    var observer = new IntersectionObserver(function () {
+      if (beforeProduct()) {
+        setActive(null);
+        return;
+      }
+      var bandTop = window.innerHeight * 0.4;
+      var bandBottom = window.innerHeight * 0.5;
+      var current = null;
+      ['product', 'verticals', 'stack', 'case', 'pricing', 'faq'].forEach(function (id) {
+        var section = document.getElementById(id);
+        if (!section) return;
+        var rect = section.getBoundingClientRect();
+        if (rect.top < bandBottom && rect.bottom > bandTop) current = id;
+      });
+      // Ниже последней секции меню (подвал) прежняя подсветка сохраняется, как раньше.
+      if (current) setActive(current);
     }, { rootMargin: '-40% 0px -50% 0px' });
-    document.querySelectorAll('#product, #verticals, #stack, #case, #pricing, #faq').forEach(function (section) {
+    document.querySelectorAll('#top, #problem, #product, #verticals, #stack, #case, #pricing, #faq').forEach(function (section) {
       observer.observe(section);
+    });
+    window.addEventListener('scroll', syncBeforeProduct, { passive: true });
+    window.addEventListener('resize', syncBeforeProduct);
+    syncBeforeProduct();
+  }
+
+  var EXTRA_PLUGINS = [
+    '/premium/assets/vendor/SplitText.min.js',
+    '/premium/assets/vendor/ScrambleTextPlugin.min.js',
+    '/premium/assets/vendor/Flip.min.js',
+    '/premium/assets/vendor/Draggable.min.js',
+  ];
+
+  function loadScript(src) {
+    return new Promise(function (resolve) {
+      var el = document.createElement('script');
+      el.src = src;
+      el.onload = function () { resolve(true); };
+      el.onerror = function () { resolve(false); };
+      document.body.appendChild(el);
     });
   }
 
-  function bootMotion() {
-    if (!window.gsap || !window.ScrollTrigger) return;
+  function bootExtra() {
+    if (!window.gsap) return;
     var plugins = [
-      window.ScrollTrigger,
       window.SplitText,
       window.ScrambleTextPlugin,
       window.Flip,
       window.Draggable,
     ].filter(Boolean);
-    window.gsap.registerPlugin.apply(window.gsap, plugins);
-    initLenis();
+    if (plugins.length) window.gsap.registerPlugin.apply(window.gsap, plugins);
     initHeadlines();
     initScrub();
     initScramble();
+    initWordmark();
+    if (window.ScrollTrigger) {
+      window.ScrollTrigger.sort();
+      window.ScrollTrigger.refresh();
+    }
+  }
+
+  function scheduleExtra() {
+    function start() {
+      Promise.all(EXTRA_PLUGINS.map(loadScript)).then(bootExtra);
+    }
+    if (window.requestIdleCallback) {
+      window.requestIdleCallback(start, { timeout: 1200 });
+    } else {
+      window.setTimeout(start, 300);
+    }
+  }
+
+  function bootMotion() {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    window.gsap.registerPlugin(window.ScrollTrigger);
+    initLenis();
     initOdometerPrices();
     initMarquee(document.getElementById('tickerTrack'));
     initMarquee(document.getElementById('footTrack'));
     initMagnetic();
     initSpotlight();
-    initActiveNav();
     if (isDesktop()) {
       initProductPin();
       initVerticals();
@@ -696,7 +808,7 @@
     }
     initClip();
     initStack();
-    initWordmark();
+    initActiveNav();
     if (window.ScrollTrigger) window.ScrollTrigger.sort();
     var refreshTimer;
     function refreshMotion() {
@@ -708,6 +820,7 @@
     window.addEventListener('load', refreshMotion);
     window.addEventListener('resize', refreshMotion);
     refreshMotion();
+    scheduleExtra();
   }
 
   initNav();
