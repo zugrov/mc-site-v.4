@@ -551,6 +551,24 @@
     return Math.max(0, track.scrollWidth - frame.clientWidth);
   }
 
+  // Минимальный запас от правого края .v-card b до внутренней границы рамки карточки.
+  // offsetLeft/offsetWidth не зависят от transform, поэтому сдвиг не искажает замер.
+  function verticalValueRoom(track) {
+    var room = Infinity;
+    track.querySelectorAll('.v-card').forEach(function (card) {
+      card.querySelectorAll('li b').forEach(function (node) {
+        var left = node.offsetLeft;
+        var parent = node.offsetParent;
+        while (parent && parent !== card) {
+          left += parent.offsetLeft + (parseFloat(window.getComputedStyle(parent).borderLeftWidth) || 0);
+          parent = parent.offsetParent;
+        }
+        room = Math.min(room, card.clientWidth - (left + node.offsetWidth));
+      });
+    });
+    return isFinite(room) ? Math.max(0, room - 8) : 0;
+  }
+
   function initVerticals() {
     var section = document.getElementById('verticals');
     var track = document.getElementById('vTrack');
@@ -569,9 +587,9 @@
       onUpdate: function (self) {
         var distance = verticalDistance(track);
         window.gsap.set(track, { x: -distance * self.progress });
-        // 0.15 хода ленты — цифры медленнее карточки. Потолок 32px, иначе
-        // длинный пин выносит суммы за край карточки.
-        var shift = Math.min(32, distance * self.progress * 0.15);
+        // 0.15 хода ленты — цифры медленнее карточки. Потолок — запас справа
+        // внутри карточки минус 8px, иначе цифры выходят за край карточки.
+        var shift = Math.min(verticalValueRoom(track), distance * self.progress * 0.15);
         track.querySelectorAll('.v-card b').forEach(function (node) {
           window.gsap.set(node, { x: shift });
         });
@@ -601,8 +619,8 @@
     if (!isDesktop() || !window.PremiumIpad) return;
     window.ScrollTrigger.create({
       id: 'productPin',
-      trigger: '#product',
-      start: 'top top',
+      trigger: '#ipadStage',
+      start: 'center center',
       end: '+=180%',
       pin: true,
       scrub: true,
@@ -679,19 +697,49 @@
       window.Flip.from(state, { duration: 0.45, ease: 'power3.out' });
     }
     if (bar) bar.classList.add('is-idle');
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        links.forEach(function (link) {
-          var on = link.getAttribute('href') === '#' + entry.target.id;
-          link.classList.toggle('active', on);
-          if (on) move(link);
-        });
+    function setActive(id) {
+      links.forEach(function (link) {
+        var on = !!id && link.getAttribute('href') === '#' + id;
+        link.classList.toggle('active', on);
+        if (on) move(link);
       });
+      if (!id && bar) bar.classList.add('is-idle');
+    }
+    // Зона наблюдения та же, что у rootMargin ниже: 40–50% высоты экрана.
+    // Секции выше #product (hero и «Проблема») в меню не представлены: пока
+    // середина экрана над #product, подсветки нет — в том числе после возврата наверх.
+    var product = document.getElementById('product');
+    function beforeProduct() {
+      return !!product && product.getBoundingClientRect().top > window.innerHeight * 0.5;
+    }
+    function syncBeforeProduct() {
+      if (beforeProduct()) setActive(null);
+    }
+    // Записи entries не используются: активная секция пересчитывается по геометрии,
+    // поэтому результат не зависит от того, какая секция попала в callback.
+    var observer = new IntersectionObserver(function () {
+      if (beforeProduct()) {
+        setActive(null);
+        return;
+      }
+      var bandTop = window.innerHeight * 0.4;
+      var bandBottom = window.innerHeight * 0.5;
+      var current = null;
+      ['product', 'verticals', 'stack', 'case', 'pricing', 'faq'].forEach(function (id) {
+        var section = document.getElementById(id);
+        if (!section) return;
+        var rect = section.getBoundingClientRect();
+        if (rect.top < bandBottom && rect.bottom > bandTop) current = id;
+      });
+      // Ниже последней секции меню (подвал) прежняя подсветка сохраняется, как раньше.
+      if (current) setActive(current);
     }, { rootMargin: '-40% 0px -50% 0px' });
-    document.querySelectorAll('#product, #verticals, #stack, #case, #pricing, #faq').forEach(function (section) {
+    document.querySelectorAll('#top, #problem, #product, #verticals, #stack, #case, #pricing, #faq').forEach(function (section) {
       observer.observe(section);
     });
+    window.addEventListener('scroll', syncBeforeProduct, { passive: true });
+    window.addEventListener('resize', syncBeforeProduct);
+    syncBeforeProduct();
   }
 
   var EXTRA_PLUGINS = [

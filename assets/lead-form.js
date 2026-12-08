@@ -374,7 +374,7 @@
       ? '<div class="lead-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"></circle><path d="M14 27 l8 8 16-16"></path></svg></div>'
       : '';
     var digestNote = isPremium
-      ? '<p class="lead-thankyou__text">Дайджест-пример придёт в Telegram.</p>'
+      ? '<p class="lead-thankyou__text">Пришлём пример дайджеста в Telegram после звонка.</p>'
       : '';
     container.innerHTML =
       '<div class="lead-thankyou">' +
