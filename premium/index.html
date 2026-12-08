@@ -416,6 +416,10 @@
           <h2>Сеть стоматологий. 10 дней отчётности → 0 минут.</h2>
           <p class="case-meta">5 филиалов • оборот 18 млн ₽/мес • Казань</p>
         </div>
+        <div class="compare-switch" role="tablist" aria-label="До и после">
+          <button type="button" class="is-on" data-side="before" aria-selected="true">До</button>
+          <button type="button" data-side="after" aria-selected="false">После</button>
+        </div>
         <div class="compare" id="compare" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="56" aria-label="Сравнение: точка А до и точка Б после">
           <article class="ccard c-before">
             <span class="c-stage">Точка А • до</span>
@@ -488,7 +492,7 @@
           <article class="pric spot">
             <h3>Экспресс-аудит денег</h3>
             <p class="p-sub">снимаем риск: вы видите результат до пилота</p>
-            <p class="p-price"><span data-odo="25000">25–30</span> <small>тыс ₽</small></p>
+            <p class="p-price" aria-label="25–30 тыс ₽"><span class="visually-hidden">25–30 тыс ₽</span><span aria-hidden="true"><span data-odo="25">25</span>–30 <small>тыс ₽</small></span></p>
             <p class="p-extra">0 ₽ — при переходе в пилот</p>
             <ul class="check-list">
               <li>Выгрузки 1С + банки за 3 месяца, под NDA</li>
@@ -502,7 +506,7 @@
             <p class="pric-badge">−40% за кейс и отзыв</p>
             <h3>Пилот • 14 + 30 дней</h3>
             <p class="p-sub">первый месяц по цене половины рынка</p>
-            <p class="p-price"><span data-odo="150000">150 000</span> <small>₽/мес</small></p>
+            <p class="p-price" aria-label="150 000 ₽/мес"><span class="visually-hidden">150 000 ₽/мес</span><span aria-hidden="true"><span data-odo="150000">150 000</span> <small>₽/мес</small></span></p>
             <p class="p-old">250 000 ₽/мес</p>
             <ul class="check-list">
               <li>Всё из экспресс-аудита</li>
@@ -515,7 +519,7 @@
           <article class="pric spot">
             <h3>Сопровождение</h3>
             <p class="p-sub">финдирекция на аутсорсе, полный контур</p>
-            <p class="p-price">от <span data-odo="200">200</span> <small>тыс ₽/мес</small></p>
+            <p class="p-price" aria-label="от 200 тыс ₽/мес"><span class="visually-hidden">от 200 тыс ₽/мес</span><span aria-hidden="true">от <span data-odo="200">200</span> <small>тыс ₽/мес</small></span></p>
             <p class="p-extra">+ Setup 150–300 тыс ₽ разово</p>
             <ul class="check-list">
               <li>Закрытие месяца к 5-му числу, ОПиУ + ДДС + баланс</li>
@@ -586,7 +590,7 @@
             <p>Зугров Максим Евгеньевич, плательщик НПД, ИНН 690808516657</p>
             <span>Каналы</span>
             <div class="contact-channels">
-              <a class="social-icon" href="https://t.me/maxima_cfo" data-tg-source="premium" target="_blank" rel="noopener noreferrer" aria-label="Telegram-канал"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></a>
+              <a class="social-icon" href="https://t.me/maxima_cfo" target="_blank" rel="noopener noreferrer" aria-label="Telegram-канал"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></a>
               <a class="social-icon" href="https://max.ru/se14042176_biz" target="_blank" rel="noopener noreferrer" aria-label="Канал в MAX"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="12" y="15.2" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" font-family="system-ui,sans-serif">MAX</text></svg></a>
               <a class="social-icon" href="https://vk.com/maxima_consulting" target="_blank" rel="noopener noreferrer" aria-label="VK"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 7.5h2.2s.2 3.2 2.4 4.3c1.6.8 2.3-.7 2.3-.7s.1-2.2.1-3.6h2.3s.1 2 .1 3.2c0 .4.2.6.5.4 1.2-.8 2.1-3.6 2.1-3.6H18s-1.5 3.4-3.2 5.2c-1.5 1.6-2.2 1.4-2.2 1.4s.6.3.9 1.2c.4 1.1 1.1 2.1 2.5 2.1H18"/></svg></a>
             </div>
@@ -708,7 +712,7 @@
       <div class="footer-social">
         <span class="footer-label">Каналы</span>
         <div class="social-icons">
-          <a class="social-icon" href="https://t.me/maxima_cfo" data-tg-source="premium" target="_blank" rel="noopener noreferrer" aria-label="Telegram-канал"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></a>
+          <a class="social-icon" href="https://t.me/maxima_cfo" target="_blank" rel="noopener noreferrer" aria-label="Telegram-канал"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></a>
           <a class="social-icon" href="https://max.ru/se14042176_biz" target="_blank" rel="noopener noreferrer" aria-label="MAX"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="12" y="15.2" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" font-family="system-ui,sans-serif">MAX</text></svg></a>
           <a class="social-icon" href="https://vk.com/maxima_consulting" aria-label="VK"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.8 16.2s.3 0 .4-.2c.2-.1.1-.4.1-.4s0-1.3.6-1.5c.6-.2 1.4 1.3 2.2 1.8.6.4 1.1.3 1.1.3l2.2-.1s1.1 0 .6-1c0 0-.3-.7-1.6-1.9-1.4-1.3-1.2-1.1.5-3.2.7-1.1.7-3.4.7-3.4s0-.3-.1-.4c-.1-.2-.4-.1-.4-.1l-2.3.1s-.2 0-.3.1c-.1.1-.2.2-.2.2s-.3.9-.8 1.7c-.9 1.6-1.3 1.7-1.5 1.6-.3-.2-.3-.9-.3-1.7 0-1.9.3-2.7-.6-2.9-.3 0-.5-.1-1.2-.1-.9 0-1.7 0-2.1.2-.3.1-.5.5-.4.5.2 0 .6.1.8.4.2.3.2 1.2.2 1.2s.2 2.2-.4 2.5c-.3.2-.8-.2-1.8-2-.5-.9-.9-1.9-.9-1.9s-.1-.2-.2-.3c-.2-.1-.4-.2-.4-.2l-2.2.1s-.3 0-.5.2c-.1.1 0 .4 0 .4s1.7 4 3.7 6.1c1.8 1.9 3.8 1.7 3.8 1.7h.9z"/></svg></a>
         </div>
