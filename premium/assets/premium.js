@@ -73,11 +73,14 @@
   function scrollTo(target) {
     var node = typeof target === 'string' ? document.querySelector(target) : target;
     if (!node) return;
+    window.__navigating = true;
+    function done() { window.__navigating = false; }
     if (window.lenis && !reduced) {
-      window.lenis.scrollTo(node, { duration: 1.4 });
+      window.lenis.scrollTo(node, { duration: 1.4, onComplete: done });
       return;
     }
     node.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    window.setTimeout(done, reduced ? 0 : 1500);
   }
 
   var DEMO_INDUSTRY = {
@@ -196,7 +199,7 @@
         }
         if (link.id === 'heroTour' && window.PremiumIpad) {
           reachPremiumGoal('ipad_play');
-          beginTour();
+          startTour();
           return;
         }
         scrollTo(node);
@@ -365,6 +368,15 @@
     window.gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
     window.gsap.ticker.lagSmoothing(0);
     window.lenis = lenis;
+    var hash = window.location.hash;
+    if (hash && hash !== '#product' && document.querySelector(hash)) {
+      window.__navigating = true;
+      lenis.scrollTo(hash, {
+        immediate: true,
+        force: true,
+        onComplete: function () { window.__navigating = false; },
+      });
+    }
     return lenis;
   }
 
@@ -661,51 +673,29 @@
     });
   }
 
-  function featureIndex(progress) {
-    if (progress < 0.18) return -1;
-    if (progress < 0.62) return 0;
-    if (progress < 0.74) return 1;
-    if (progress < 0.84) return 2;
-    if (progress < 0.93) return 3;
-    return 4;
-  }
-
-  function markFeature(index) {
+  function markFeature(scene) {
+    var chapter = scene < 2 ? -1 : scene - 2;
     document.querySelectorAll('.feat-list .feat').forEach(function (feat, featIndex) {
-      var on = featIndex === index;
+      var on = featIndex === chapter;
       feat.classList.toggle('active', on);
       if (feat.tagName === 'BUTTON') feat.setAttribute('aria-current', on ? 'step' : 'false');
     });
   }
 
-  var tourToken = 0;
-
-  function beginTour() {
-    var token = tourToken + 1;
-    tourToken = token;
-    var stage = document.getElementById('demoStage');
-    var device = document.getElementById('ipad');
-    if (stage) scrollTo(stage);
-    if (!device || !window.IntersectionObserver) return;
-    var observer = new IntersectionObserver(function (entries) {
-      if (token !== tourToken) return;
-      if (entries[0].intersectionRatio < 0.6) return;
-      observer.disconnect();
-      var pin = window.ScrollTrigger && window.ScrollTrigger.getById('productPin');
-      if (!pin || !window.lenis) return;
-      window.lenis.scrollTo(pin.end - 8, { duration: 16.8, force: true });
-    }, { threshold: [0.6] });
-    observer.observe(device);
-    function abort() {
-      if (token !== tourToken) return;
-      tourToken += 1;
-      observer.disconnect();
-      if (window.lenis) window.lenis.scrollTo(window.scrollY, { immediate: true, force: true });
-    }
-    window.addEventListener('wheel', abort, { passive: true, once: true });
-    window.addEventListener('touchstart', abort, { passive: true, once: true });
-    window.addEventListener('keydown', abort, { once: true });
-  }
+  var SCENES = 7;
+  var SCENE_HOLD = 2.2;
+  var GESTURE_GAP = 0.2;
+  var demo = {
+    scene: 0,
+    busy: false,
+    gesture: false,
+    captured: false,
+    auto: false,
+    call: null,
+    pending: null,
+  };
+  var productPin = null;
+  var intent = null;
 
   function pinStart() {
     var raw = getComputedStyle(document.documentElement).getPropertyValue('--nav-h');
@@ -713,27 +703,263 @@
     return 'top top+=' + (nav + 16);
   }
 
-  function initProductPin() {
-    if (!isDesktop() || !window.PremiumIpad) return;
-    window.ScrollTrigger.create({
+  function visibleRatio(node) {
+    if (!node) return 0;
+    var rect = node.getBoundingClientRect();
+    if (!rect.height) return 0;
+    var shown = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+    return Math.max(0, shown) / rect.height;
+  }
+
+  function paintTourButton() {
+    var button = document.getElementById('tourBtn');
+    if (!button) return;
+    button.textContent = demo.auto ? '❚❚ Пауза' : '▶ Утро собственника';
+  }
+
+  function stopAuto() {
+    demo.auto = false;
+    if (demo.call) {
+      demo.call.kill();
+      demo.call = null;
+    }
+    paintTourButton();
+  }
+
+  function scheduleAuto() {
+    if (demo.call) demo.call.kill();
+    demo.call = window.gsap.delayedCall(SCENE_HOLD, function () {
+      if (!demo.auto) return;
+      var device = document.getElementById('ipad');
+      if (visibleRatio(device) < 0.9) {
+        scheduleAuto();
+        return;
+      }
+      if (demo.scene >= SCENES - 1) {
+        stopAuto();
+        return;
+      }
+      playScene(demo.scene + 1);
+    });
+  }
+
+  function playScene(index) {
+    var ipad = window.PremiumIpad;
+    var device = document.getElementById('ipad');
+    demo.busy = true;
+    demo.scene = index;
+    if (device) device.dataset.scene = String(index);
+    markFeature(index);
+    var tl = ipad.goTo(index);
+    if (!tl) {
+      demo.busy = false;
+      if (demo.auto) scheduleAuto();
+      return;
+    }
+    tl.eventCallback('onComplete', function () {
+      demo.busy = false;
+      if (demo.auto) scheduleAuto();
+    });
+  }
+
+  function later(fn) {
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        if (productPin && productPin.isActive && !window.__navigating) fn();
+      });
+    });
+  }
+
+  function capture(scene, edge) {
+    var ipad = window.PremiumIpad;
+    if (!ipad || ipad.isFree() || demo.captured || !window.lenis || !productPin) return;
+    var y = edge === 'end' ? productPin.end - 1 : productPin.start + 1;
+    window.lenis.scrollTo(y, { immediate: true, force: true });
+    window.lenis.stop();
+    demo.captured = true;
+    if (intent) intent.enable();
+    playScene(scene);
+  }
+
+  function release(dir) {
+    if (intent) intent.disable();
+    demo.captured = false;
+    stopAuto();
+    if (window.lenis) window.lenis.start();
+    if (!dir || !productPin || !window.lenis) return;
+    var edge = dir > 0 ? productPin.end + 2 : productPin.start - 2;
+    window.lenis.scrollTo(edge, { immediate: true, force: true });
+  }
+
+  function onIntent(dir) {
+    stopAuto();
+    if (demo.gesture || demo.busy) {
+      demo.gesture = true;
+      return;
+    }
+    demo.gesture = true;
+    var next = demo.scene + dir;
+    if (next > SCENES - 1) {
+      release(1);
+      return;
+    }
+    if (next < 1) {
+      release(-1);
+      return;
+    }
+    playScene(next);
+  }
+
+  function startTour() {
+    var ipad = window.PremiumIpad;
+    var device = document.getElementById('ipad');
+    if (!ipad) return;
+    if (!productPin || !window.lenis) {
+      if (device) device.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      return;
+    }
+    stopAuto();
+    ipad.setFree(false);
+    demo.auto = true;
+    paintTourButton();
+    if (demo.captured) {
+      ipad.reset();
+      playScene(1);
+      return;
+    }
+    window.lenis.start();
+    window.lenis.scrollTo(productPin.start + 1, {
+      duration: 1.1,
+      force: true,
+      easing: function (t) {
+        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      },
+    });
+    function abortTour() { stopAuto(); }
+    window.addEventListener('wheel', abortTour, { passive: true, once: true });
+    window.addEventListener('touchstart', abortTour, { passive: true, once: true });
+    window.addEventListener('keydown', abortTour, { once: true });
+  }
+
+  function initDemo() {
+    if (!isDesktop() || reduced || !window.PremiumIpad || !window.ScrollTrigger) return;
+    var device = document.getElementById('ipad');
+    productPin = window.ScrollTrigger.create({
       id: 'productPin',
       trigger: '#demoStage',
       start: pinStart,
-      end: function () { return '+=' + Math.round(window.innerHeight * 4.9); },
+      end: function () { return '+=' + Math.round(window.innerHeight * 0.6); },
       pin: true,
-      scrub: 0.6,
       anticipatePin: 0,
       invalidateOnRefresh: true,
-      onUpdate: function (self) {
-        var ipad = window.PremiumIpad;
-        var progress = 0.1 + self.progress * 0.9;
-        if (!ipad.isFree() && !ipad.isPlaying()) ipad.setProgress(progress);
-        markFeature(featureIndex(progress));
+      onEnter: function () {
+        later(function () {
+          var next = demo.pending == null ? Math.max(1, demo.scene) : demo.pending;
+          demo.pending = null;
+          capture(next, 'start');
+        });
+      },
+      onEnterBack: function () {
+        later(function () { capture(SCENES - 1, 'end'); });
       },
       onLeaveBack: function () {
-        var ipad = window.PremiumIpad;
-        if (ipad && !ipad.isFree() && !ipad.isPlaying()) ipad.setProgress(0);
+        stopAuto();
+        if (intent) intent.disable();
+        demo.captured = false;
+        if (window.lenis) window.lenis.start();
+        if (window.PremiumIpad) window.PremiumIpad.reset();
+        demo.scene = 0;
+        if (device) device.dataset.scene = '0';
+        markFeature(0);
       },
+    });
+    intent = window.ScrollTrigger.observe({
+      target: window,
+      type: 'wheel,touch',
+      wheelSpeed: -1,
+      tolerance: 10,
+      preventDefault: true,
+      onUp: function () { onIntent(1); },
+      onDown: function () { onIntent(-1); },
+      onStop: function () { demo.gesture = false; },
+      onStopDelay: GESTURE_GAP,
+    });
+    intent.disable();
+    window.addEventListener('keydown', function (event) {
+      if (!demo.captured) return;
+      var tag = event.target && event.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (event.key === 'Tab') return;
+      if (event.key === 'Escape') {
+        release(1);
+        return;
+      }
+      if (event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ') {
+        event.preventDefault();
+        onIntent(1);
+      } else if (event.key === 'ArrowUp' || event.key === 'PageUp') {
+        event.preventDefault();
+        onIntent(-1);
+      }
+    });
+    document.querySelectorAll('.feat-list button.feat').forEach(function (feat) {
+      feat.addEventListener('click', function () {
+        var action = feat.getAttribute('data-action');
+        var map = {
+          'tab:digest': 2,
+          'tab:points': 3,
+          'tab:alerts': 4,
+          'chat:focus': 5,
+          'tab:payments': 6,
+        };
+        var index = map[action];
+        if (index == null) return;
+        stopAuto();
+        window.PremiumIpad.setFree(false);
+        if (demo.captured) {
+          playScene(index);
+          return;
+        }
+        demo.pending = index;
+        if (window.lenis) {
+          window.lenis.scrollTo(productPin.start + 1, { duration: 0.6, force: true });
+        }
+      });
+    });
+    var skip = document.querySelector('.skip-demo');
+    if (skip) {
+      skip.addEventListener('click', function (event) {
+        event.preventDefault();
+        release(1);
+      });
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopAuto();
+    });
+    document.addEventListener('premium-reset', function () {
+      stopAuto();
+      demo.scene = 0;
+      demo.busy = false;
+      markFeature(0);
+    });
+    var tourButton = document.getElementById('tourBtn');
+    if (tourButton) {
+      tourButton.addEventListener('click', function () {
+        if (demo.auto) stopAuto();
+        else startTour();
+      });
+    }
+  }
+
+  function initReducedScenes() {
+    var back = document.getElementById('sceneBack');
+    var next = document.getElementById('sceneNext');
+    if (!back || !next || !window.PremiumIpad) return;
+    back.addEventListener('click', function () {
+      window.PremiumIpad.goTo(window.PremiumIpad.scene() - 1, { instant: true });
+    });
+    next.addEventListener('click', function () {
+      window.PremiumIpad.goTo(window.PremiumIpad.scene() + 1, { instant: true });
     });
   }
 
@@ -922,7 +1148,7 @@
     initSpotlight();
     initVerticals();
     if (isDesktop()) {
-      initProductPin();
+      initDemo();
       initTilt();
       initCursor();
     } else if (window.PremiumIpad) {
@@ -960,12 +1186,24 @@
   initCopy();
   initCompare();
 
-  window.PremiumTour = beginTour;
+  function freeFromClick() {
+    stopAuto();
+    if (window.PremiumIpad) {
+      window.PremiumIpad.setFree(true);
+      if (window.PremiumIpad.halt) window.PremiumIpad.halt();
+    }
+    demo.busy = false;
+    release(0);
+  }
+
+  window.PremiumTour = startTour;
+  window.PremiumDemo = { freeFromClick: freeFromClick, start: startTour };
   window.PremiumGoal = reachPremiumGoal;
 
   initLoader(function () {
     if (reduced) {
       if (window.PremiumIpad) window.PremiumIpad.enterFree();
+      initReducedScenes();
       initCursorGlow();
       return;
     }

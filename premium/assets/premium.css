@@ -158,7 +158,7 @@
   white-space: nowrap;
   border: 0;
 }
-html { background: var(--ink); scroll-behavior: auto; }
+html { background: var(--ink); scroll-behavior: auto; overflow-anchor: none; }
 body {
   font-family: var(--sans);
   font-size: 16px;
@@ -853,6 +853,7 @@ h1 em, h2 em, blockquote em {
   color: var(--paper);
   font-size: 12px;
 }
+.scene-step { display: none; justify-content: center; gap: 10px; margin-top: 12px; }
 .demo-controls, .hud { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
 .industry { display: flex; gap: 6px; }
 .industry button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
@@ -1309,6 +1310,9 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 }
 @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
   #verticals .v-window { overflow: hidden; scroll-snap-type: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-step { display: flex; }
 }
 @media (min-width: 901px) and (prefers-reduced-motion: reduce) {
   #verticals .v-window { overflow: visible; scroll-snap-type: none; }
