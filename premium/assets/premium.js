@@ -816,6 +816,7 @@
   initCompare();
 
   window.PremiumTour = beginTour;
+  window.PremiumGoal = reachPremiumGoal;
 
   initLoader(function () {
     if (reduced) {
