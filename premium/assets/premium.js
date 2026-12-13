@@ -246,43 +246,6 @@
         });
       });
     }
-    if (window.matchMedia('(max-width: 767px)').matches) return;
-    root.addEventListener('keydown', function (event) {
-      var current = Number(root.getAttribute('aria-valuenow')) / 100;
-      if (event.key === 'ArrowRight') setRatio(current + 0.05);
-      if (event.key === 'ArrowLeft') setRatio(current - 0.05);
-      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') event.preventDefault();
-    });
-
-    if (window.Draggable && window.gsap && !reduced) {
-      var proxy = document.createElement('div');
-      window.Draggable.create(proxy, {
-        trigger: handle,
-        type: 'x',
-        cursor: 'ew-resize',
-        onDrag: function () {
-          var rect = root.getBoundingClientRect();
-          setRatio((this.pointerX - rect.left) / rect.width);
-        },
-      });
-      return;
-    }
-
-    root.addEventListener('pointerdown', function (event) {
-      if (event.target.closest('a, button') && event.target !== handle) return;
-      function move(point) {
-        var rect = root.getBoundingClientRect();
-        setRatio((point.clientX - rect.left) / rect.width);
-      }
-      move(event);
-      function onMove(point) { move(point); }
-      function onUp() {
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-      }
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
-    });
   }
 
   function rollOdometers(scope) {
@@ -551,24 +514,6 @@
     return Math.max(0, track.scrollWidth - frame.clientWidth);
   }
 
-  // Минимальный запас от правого края .v-card b до внутренней границы рамки карточки.
-  // offsetLeft/offsetWidth не зависят от transform, поэтому сдвиг не искажает замер.
-  function verticalValueRoom(track) {
-    var room = Infinity;
-    track.querySelectorAll('.v-card').forEach(function (card) {
-      card.querySelectorAll('li b').forEach(function (node) {
-        var left = node.offsetLeft;
-        var parent = node.offsetParent;
-        while (parent && parent !== card) {
-          left += parent.offsetLeft + (parseFloat(window.getComputedStyle(parent).borderLeftWidth) || 0);
-          parent = parent.offsetParent;
-        }
-        room = Math.min(room, card.clientWidth - (left + node.offsetWidth));
-      });
-    });
-    return isFinite(room) ? Math.max(0, room - 8) : 0;
-  }
-
   function initVerticals() {
     var section = document.getElementById('verticals');
     var track = document.getElementById('vTrack');
@@ -587,12 +532,6 @@
       onUpdate: function (self) {
         var distance = verticalDistance(track);
         window.gsap.set(track, { x: -distance * self.progress });
-        // 0.15 хода ленты — цифры медленнее карточки. Потолок — запас справа
-        // внутри карточки минус 8px, иначе цифры выходят за край карточки.
-        var shift = Math.min(verticalValueRoom(track), distance * self.progress * 0.15);
-        track.querySelectorAll('.v-card b').forEach(function (node) {
-          window.gsap.set(node, { x: shift });
-        });
         var step = Math.min(4, Math.floor(self.progress * 3.999) + 1);
         if (index) index.textContent = String(step).padStart(2, '0') + ' / 04';
         if (bar) bar.style.setProperty('--p', (self.progress * 100) + '%');
