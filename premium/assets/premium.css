@@ -450,34 +450,9 @@ h1 em, h2 em, blockquote em {
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .trust { margin-top: 14px; color: var(--caption); font-size: 13px; }
 .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
-.hero-ipad { width: min(460px, 100%); margin-inline: auto; animation: hero-float 5.5s ease-in-out infinite; }
-.hero-ipad-body {
-  position: relative;
-  padding: 12px;
-  border-radius: 28px;
-  background: linear-gradient(145deg, #3a3d40, #24272a);
-  box-shadow: 0 28px 50px -24px rgba(0, 0, 0, .65), inset 0 0 0 1px rgba(255, 255, 255, .16);
-}
-.hero-ipad-cam {
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #1c2a44;
-  transform: translateX(-50%);
-}
-.hero-ipad-screen {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 16px;
-  background: #0c0d0d;
-}
-.hero-lock { font-size: clamp(42px, 5vw, 64px); font-weight: 500; letter-spacing: -.05em; }
+.device-mini { --device-w: min(460px, 100%); margin-inline: auto; animation: hero-float 5.5s ease-in-out infinite; }
+.device-mini .device-ui { display: grid; place-items: center; }
+.hero-lock { font-size: 108px; font-weight: 500; letter-spacing: -.05em; }
 .hero-note {
   position: absolute;
   top: 16%;
@@ -491,9 +466,9 @@ h1 em, h2 em, blockquote em {
   border-radius: 14px;
   background: rgba(22, 25, 24, .94);
 }
-.hero-note img { width: 28px; height: 28px; border-radius: 50%; }
-.hero-note b { display: block; font-size: 14px; }
-.hero-note span { display: block; color: var(--muted); font-size: 12px; }
+.hero-note img { width: 56px; height: 56px; border-radius: 50%; }
+.hero-note b { display: block; font-size: 28px; }
+.hero-note span { display: block; color: var(--muted); font-size: 20px; }
 @keyframes hero-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
@@ -568,47 +543,81 @@ h1 em, h2 em, blockquote em {
 .feat.active { border-color: var(--accent); background: #15211f; }
 
 .ipad-stage { margin-top: 48px; perspective: 1800px; display: grid; justify-items: center; }
-.ipad {
+.device {
+  --device-w: min(980px, 92vw, calc((100vh - 220px) * 1.387));
+  --bezel: calc(var(--device-w) * 0.0416);
+  --k: 0.5;
+  --dyn: 1;
   position: relative;
-  width: min(1040px, 92vw, calc((100vh - 210px) * 1.439));
-  padding: 2.6%;
-  border-radius: 28px;
-  background: linear-gradient(145deg, #3a3d40, #24272a);
-  box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .6), 0 18px 36px -18px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .18);
+  width: var(--device-w);
   transform-style: preserve-3d;
 }
-.ipad-screen {
+.device-body {
   position: relative;
-  aspect-ratio: 2360 / 1640;
+  aspect-ratio: 247.6 / 178.5;
+  padding: var(--bezel);
+  border-radius: calc(var(--device-w) * 0.055);
+  background: linear-gradient(165deg, #2a2c2e, #060607 42%, #0d0e10);
+  box-shadow: inset 0 0 0 1.5px rgba(226, 226, 220, .42), 0 40px 80px -28px rgba(0, 0, 0, .65);
+}
+.device[data-orient="portrait"] .device-body { aspect-ratio: 178.5 / 247.6; }
+.device-screen {
+  position: relative;
+  height: 100%;
   overflow: hidden;
-  border-radius: calc(min(1040px, 92vw) * .018);
-  background: var(--ink);
+  border-radius: calc(var(--device-w) * 0.055 - var(--bezel));
+  background: #060607;
   color: var(--paper);
 }
-.ipad-cam {
+.device-ui {
   position: absolute;
-  top: 1.1%;
+  top: 0;
+  left: 0;
+  width: 1180px;
+  height: 820px;
+  transform: scale(var(--k));
+  transform-origin: top left;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Manrope, sans-serif;
+  font-size: calc(17px * var(--dyn));
+}
+.device[data-orient="portrait"] .device-ui { width: 820px; height: 1180px; }
+.device-cam {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--bezel) * 0.38);
   left: 50%;
-  width: 8px;
-  height: 8px;
+  width: calc(var(--device-w) * 0.012);
+  height: calc(var(--device-w) * 0.012);
   border-radius: 50%;
-  background: #1c2a44;
+  background: #141618;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2);
   transform: translateX(-50%);
 }
-.ipad-btn { position: absolute; width: 3px; background: #1a1c1e; border-radius: 2px; }
-.ipad-btn-top { top: 12%; right: -3px; height: 46px; }
-.ipad-btn-vol { top: 24%; left: -3px; height: 70px; }
-.ipad-shine {
+.device[data-orient="portrait"] .device-cam {
+  top: 50%;
+  left: calc(var(--bezel) * 0.38);
+  transform: translateY(-50%);
+}
+.home-ind {
   position: absolute;
-  inset: 2.6%;
-  z-index: 5;
-  border-radius: inherit;
-  background: radial-gradient(
-    55% 70% at var(--gx, 28%) var(--gy, 18%),
-    rgba(255, 255, 255, .28),
-    transparent 62%
-  );
+  z-index: 4;
+  left: 50%;
+  bottom: 10px;
+  width: 140px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(238, 234, 225, .4);
+  transform: translateX(-50%);
   pointer-events: none;
+}
+@media (pointer: fine) {
+  .device.is-locked .device-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, rgba(255, 255, 255, .06), transparent 46%);
+    pointer-events: none;
+  }
 }
 .ipad-lock, .ipad-os { position: absolute; inset: 0; }
 .ipad-lock {
@@ -617,7 +626,7 @@ h1 em, h2 em, blockquote em {
   align-content: center;
   background: #0c0d0d;
 }
-.ipad-lock b { font-size: clamp(48px, 6vw, 92px); font-weight: 500; letter-spacing: -.05em; }
+.ipad-lock b { font-size: 92px; font-weight: 500; letter-spacing: -.05em; }
 .ipad-banner {
   position: absolute;
   z-index: 3;
@@ -635,11 +644,13 @@ h1 em, h2 em, blockquote em {
 .ipad-banner img { width: 28px; height: 28px; border-radius: 50%; }
 .ipad-banner span { display: block; color: var(--muted); font-size: 12px; }
 .ipad-status, .ipad-chat-head, .kb, .q-chips, .input-bar { display: flex; align-items: center; gap: 8px; }
-.ipad-status { justify-content: space-between; height: 2.2%; min-height: 22px; padding: 0 12px; font-size: 11px; }
-.ipad-split { display: grid; grid-template-columns: 32% 68%; height: calc(100% - 22px); }
+.ipad-status { justify-content: space-between; height: 28px; padding: 0 16px; font-size: 12px; }
+.ipad-status svg { display: block; }
+.ipad-split { display: grid; grid-template-columns: 32% 68%; height: calc(100% - 28px); }
 .ipad-chats, .ipad-chat { min-height: 0; }
 .ipad-chats { border-right: 1px solid var(--line-soft); padding: 8px; overflow: auto; }
-.ipad-search, .chat-row small, .ipad-chat-head small { color: var(--caption); font-size: 11px; }
+.ipad-search, .chat-row small, .ipad-chat-head small { color: var(--caption); font-size: 13px; }
+.ipad-chat-head b { font-size: 20px; }
 .chat-row {
   width: 100%;
   display: flex;
@@ -676,7 +687,7 @@ h1 em, h2 em, blockquote em {
   flex-direction: column;
   gap: 8px;
   padding: 10px;
-  font-size: max(12px, 1.25cqw);
+  font-size: 17px;
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(#000 0, #000 12px, #000 calc(100% - 16px), transparent);
   mask-image: linear-gradient(#000 0, #000 12px, #000 calc(100% - 16px), transparent);
@@ -1133,14 +1144,13 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 }
 @media (max-width: 900px) {
   .grain, .lens, .cursor-glow { display: none !important; }
-  .ipad { width: min(440px, 92vw); }
-  .ipad-screen { aspect-ratio: 1640 / 2360; }
+  .device:not(.device-mini) { --device-w: min(440px, 92vw); }
+  .device:not(.device-mini) .device-body { aspect-ratio: 178.5 / 247.6; }
   .ipad-split { grid-template-columns: minmax(0, 1fr); }
   .ipad-chat, .ipad-chats { min-width: 0; }
   .ipad-chats { display: none; }
-  .ipad-chats.is-open { display: block; position: absolute; inset: 22px 0 0; z-index: 2; background: var(--ink); }
-  .chats-back { display: inline-flex; }
-  .ipad-cam { top: 50%; left: 1.2%; }
+  .ipad-chats.is-open { display: block; position: absolute; inset: 28px 0 0; z-index: 2; background: var(--ink); }
+  .chats-back { display: inline-flex; min-height: 44px; }
   .v-track { display: grid; width: auto; padding: 0 20px 8px; }
   .v-card { width: auto; }
   .v-progress { display: none; }

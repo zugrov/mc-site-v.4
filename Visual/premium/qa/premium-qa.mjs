@@ -61,9 +61,13 @@ async function ipadRatio(page) {
 
 async function shot(page, width, height) {
   await page.setViewportSize({ width: width, height: height });
+  await page.addInitScript(function () {
+    sessionStorage.setItem('premium-loader-seen', '1');
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(base + '/premium/', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(function () { return window.PremiumIpad; });
-  await sleep(500);
+  await page.waitForFunction(function () { return window.PremiumIpad && !document.getElementById('loader'); });
+  await sleep(1600);
   const file = path.join(shots, width + 'x' + height + '.png');
   await page.screenshot({ path: file, fullPage: false });
   return file;
@@ -174,6 +178,42 @@ async function checkD13(page) {
   if (hits.length) throw new Error('внешний шрифт: ' + hits.join(' '));
 }
 
+async function checkD07(page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await prepare(page);
+  const wide = await page.evaluate(function () {
+    var device = document.getElementById('ipad');
+    var body = device.querySelector('.device-body');
+    var box = body.getBoundingClientRect();
+    var bezel = parseFloat(getComputedStyle(device).getPropertyValue('--bezel'));
+    return {
+      h: box.height,
+      bezel: bezel,
+      expected: device.getBoundingClientRect().width * 0.0416,
+      orient: device.getAttribute('data-orient'),
+      shine: Boolean(document.querySelector('.ipad-shine')),
+      devices: document.querySelectorAll('.device').length,
+      ratio: box.width / box.height,
+    };
+  });
+  if (wide.shine) throw new Error('блик поверх экрана остался');
+  if (wide.devices < 2) throw new Error('компонентов ' + wide.devices);
+  if (wide.orient !== 'landscape') throw new Error('ориентация ' + wide.orient);
+  if (wide.h < 240) throw new Error('высота ' + Math.round(wide.h));
+  if (Math.abs(wide.bezel - wide.expected) > 1.5) throw new Error('рамка ' + wide.bezel);
+  if (Math.abs(wide.ratio - 1.387) > 0.04) throw new Error('пропорция ' + wide.ratio.toFixed(3));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(function () { window.dispatchEvent(new Event('resize')); });
+  await sleep(400);
+  const narrow = await page.evaluate(function () {
+    var device = document.getElementById('ipad');
+    var box = device.querySelector('.device-body').getBoundingClientRect();
+    return { orient: device.getAttribute('data-orient'), ratio: box.width / box.height };
+  });
+  if (narrow.orient !== 'portrait') throw new Error('на 390px ' + narrow.orient);
+  if (Math.abs(narrow.ratio - 0.721) > 0.05) throw new Error('портрет ' + narrow.ratio.toFixed(3));
+}
+
 const checks = [
   ['D-01', checkD01],
   ['D-02', checkD02],
@@ -181,6 +221,7 @@ const checks = [
   ['D-04', checkD04],
   ['D-05', checkD05],
   ['D-13', checkD13],
+  ['D-07', checkD07],
 ];
 
 const server = startServer();

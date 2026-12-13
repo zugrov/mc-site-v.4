@@ -94,14 +94,16 @@
           </div>
         </div>
         <div class="hero-visual">
-          <div class="hero-ipad" aria-hidden="true">
-            <div class="hero-ipad-body">
-              <span class="hero-ipad-cam"></span>
-              <div class="hero-ipad-screen">
-                <p class="hero-lock">09:00</p>
-                <div class="hero-note">
-                  <img src="/assets/logo-maxima.png?v=20261130" alt="" width="28" height="28">
-                  <p><b>09:00</b><span>Дайджест готов</span></p>
+          <div class="device device-mini" data-orient="landscape" aria-hidden="true">
+            <div class="device-body">
+              <span class="device-cam"></span>
+              <div class="device-screen">
+                <div class="device-ui">
+                  <p class="hero-lock">09:00</p>
+                  <div class="hero-note">
+                    <img src="/assets/logo-maxima.png?v=20261130" alt="" width="28" height="28">
+                    <p><b>09:00</b><span>Дайджест готов</span></p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -201,12 +203,11 @@
 
         <div class="ipad-col">
         <div class="ipad-stage" id="ipadStage">
-          <div class="ipad" id="ipad">
-            <span class="ipad-btn ipad-btn-top" aria-hidden="true"></span>
-            <span class="ipad-btn ipad-btn-vol" aria-hidden="true"></span>
-            <span class="ipad-cam" aria-hidden="true"></span>
-            <span class="ipad-shine" aria-hidden="true"></span>
-            <div class="ipad-screen">
+          <div class="device is-locked" id="ipad" data-orient="landscape" role="region" aria-label="Демо: утро собственника">
+            <div class="device-body">
+            <span class="device-cam" aria-hidden="true"></span>
+            <div class="device-screen">
+            <div class="device-ui" id="deviceUi">
               <div class="ipad-lock" id="ipadLock">
                 <b id="lockTime">08:58</b>
                 <span>Вторник, 8 декабря</span>
@@ -218,7 +219,16 @@
               <div class="ipad-os" id="ipadOs" hidden>
                 <div class="ipad-status">
                   <span><b id="ipadClock">9:00</b> <span id="ipadDate">Вт 8 дек.</span></span>
-                  <span class="ipad-status-right" aria-hidden="true">Wi‑Fi · 100%</span>
+                  <span class="ipad-status-right" aria-hidden="true">
+                    <svg width="54" height="12" viewBox="0 0 54 12" fill="currentColor">
+                      <path d="M6 9.2a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z"/>
+                      <path d="M2.2 7.2a5.4 5.4 0 0 1 7.6 0" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M0 4.8a8.6 8.6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                      <rect x="36" y="1.5" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                      <rect x="38.2" y="3.4" width="8" height="5.2" rx="1"/>
+                      <rect x="50.4" y="4.2" width="1.4" height="3.6" rx=".4"/>
+                    </svg>
+                  </span>
                 </div>
                 <div class="ipad-split">
                   <aside class="ipad-chats" id="ipadChats">
@@ -265,6 +275,9 @@
                   </div>
                 </div>
               </div>
+              <span class="home-ind" aria-hidden="true"></span>
+            </div>
+            </div>
             </div>
           </div>
         </div>

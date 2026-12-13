@@ -269,6 +269,8 @@
     var lock = $('ipadLock');
     var os = $('ipadOs');
     if (!lock || !os) return;
+    var device = $('ipad');
+    if (device) device.classList.toggle('is-locked', on);
     if (on) {
       if (window.gsap) window.gsap.killTweensOf(lock);
       lock.hidden = false;
@@ -615,10 +617,45 @@
     });
   }
 
+  function fitDevice(device) {
+    var screen = device.querySelector('.device-screen');
+    var ui = device.querySelector('.device-ui');
+    if (!screen || !ui) return;
+    var portrait = device.getAttribute('data-orient') === 'portrait';
+    var width = portrait ? 820 : 1180;
+    var height = portrait ? 1180 : 820;
+    ui.style.width = width + 'px';
+    ui.style.height = height + 'px';
+    var scale = screen.clientWidth / width;
+    if (!scale) return;
+    var dyn = 1;
+    if (portrait && window.innerWidth < 600) {
+      dyn = Math.max(1.6, 11 / (17 * scale));
+    }
+    device.style.setProperty('--k', String(scale));
+    device.style.setProperty('--dyn', String(dyn));
+  }
+
+  function syncDevices() {
+    var narrow = window.matchMedia('(max-width: 900px)').matches;
+    document.querySelectorAll('.device').forEach(function (device) {
+      if (!device.classList.contains('device-mini')) {
+        device.setAttribute('data-orient', narrow ? 'portrait' : 'landscape');
+      }
+      fitDevice(device);
+    });
+  }
+
   resetState();
   bind();
   syncHud();
   setProgress(0);
+  syncDevices();
+  if (window.ResizeObserver) {
+    var stage = document.getElementById('ipadStage');
+    if (stage) new ResizeObserver(syncDevices).observe(stage);
+  }
+  window.addEventListener('resize', syncDevices);
 
   window.PremiumIpad = {
     setProgress: setProgress,
