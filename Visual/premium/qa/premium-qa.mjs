@@ -1,0 +1,196 @@
+import { spawn } from 'node:child_process';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '../../..');
+const shots = path.join(here, 'shots');
+const port = Number(process.env.PORT || 8910);
+const base = process.env.BASE_URL || 'http://127.0.0.1:' + port;
+
+const sizes = [
+  [1440, 900],
+  [1280, 800],
+  [1180, 820],
+  [820, 1180],
+  [390, 844],
+];
+
+function sleep(ms) {
+  return new Promise(function (resolve) { setTimeout(resolve, ms); });
+}
+
+function startServer() {
+  if (process.env.BASE_URL) return null;
+  const child = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], {
+    cwd: root,
+    stdio: 'ignore',
+  });
+  return child;
+}
+
+async function prepare(page) {
+  await page.addInitScript(function () {
+    sessionStorage.setItem('premium-loader-seen', '1');
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(base + '/premium/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(function () {
+    return window.ScrollTrigger && window.PremiumIpad && window.gsap;
+  });
+  await page.waitForFunction(function () {
+    var pin = window.ScrollTrigger.getById('productPin');
+    return Boolean(pin);
+  });
+  await sleep(400);
+}
+
+async function ipadRatio(page) {
+  return page.evaluate(function () {
+    var node = document.getElementById('ipad');
+    if (!node) return 0;
+    var box = node.getBoundingClientRect();
+    var height = window.innerHeight;
+    var visible = Math.min(box.bottom, height) - Math.max(box.top, 0);
+    if (box.height <= 0) return 0;
+    return Math.max(0, visible) / box.height;
+  });
+}
+
+async function shot(page, width, height) {
+  await page.setViewportSize({ width: width, height: height });
+  await page.goto(base + '/premium/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(function () { return window.PremiumIpad; });
+  await sleep(500);
+  const file = path.join(shots, width + 'x' + height + '.png');
+  await page.screenshot({ path: file, fullPage: false });
+  return file;
+}
+
+async function checkD01(page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await prepare(page);
+  await page.click('#heroTour');
+  await sleep(2500);
+  const ratio = await ipadRatio(page);
+  const moved = await page.evaluate(function () {
+    var clock = document.getElementById('ipadClock');
+    var chat = document.getElementById('botChat');
+    var text = chat ? chat.innerText : '';
+    var clockText = clock ? clock.textContent : '';
+    return clockText.indexOf('09:') === 0 || text.indexOf('Дайджест') !== -1 || text.indexOf('612') !== -1;
+  });
+  if (moved && ratio < 0.6) {
+    throw new Error('сценарий пошёл при видимости iPad ' + ratio.toFixed(2));
+  }
+}
+
+async function checkD02(page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await prepare(page);
+  const distance = await page.evaluate(function () {
+    var pin = window.ScrollTrigger.getById('productPin');
+    return pin.end - pin.start;
+  });
+  const min = 900 * 4;
+  if (distance < min) {
+    throw new Error('длина пина ' + Math.round(distance) + ' px, нужно не меньше ' + min);
+  }
+}
+
+async function checkD03(page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await prepare(page);
+  await page.evaluate(function () {
+    var stage = document.getElementById('ipadStage');
+    var top = stage.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo(0, top - window.innerHeight * 0.25);
+  });
+  await sleep(600);
+  await page.evaluate(function () {
+    var button = document.querySelector('[data-action="ask:gap"]');
+    if (button) button.click();
+  });
+  await sleep(400);
+  await sleep(300);
+  const killed = await page.evaluate(function () {
+    return !window.ScrollTrigger.getById('productPin');
+  });
+  if (killed) throw new Error('клик внутри демо снял pin через pin.kill');
+}
+
+async function checkD04(page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await prepare(page);
+  await page.evaluate(function () {
+    var button = document.querySelector('[data-action="tab:digest"]');
+    if (button) button.click();
+  });
+  await sleep(1400);
+  const text = await page.locator('#botChat').innerText();
+  if (text.indexOf('612') === -1) {
+    throw new Error('в дайджесте нет 612 400 ₽, текст: ' + text.slice(0, 180));
+  }
+}
+
+async function checkD05(page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await prepare(page);
+  await page.evaluate(function () {
+    var button = document.querySelector('[data-action="tab:payments"]');
+    if (button) button.click();
+  });
+  await sleep(1400);
+  const hidden = await page.evaluate(function () {
+    var chat = document.querySelector('.chat');
+    var last = chat.querySelector('.msg:last-child');
+    if (!chat || !last) return true;
+    var chatBox = chat.getBoundingClientRect();
+    var lastBox = last.getBoundingClientRect();
+    return lastBox.bottom > chatBox.bottom + 8 || lastBox.top < chatBox.top;
+  });
+  if (hidden) throw new Error('последнее сообщение вне видимой области чата');
+}
+
+const checks = [
+  ['D-01', checkD01],
+  ['D-02', checkD02],
+  ['D-03', checkD03],
+  ['D-04', checkD04],
+  ['D-05', checkD05],
+];
+
+const server = startServer();
+let failed = 0;
+const browser = await chromium.launch({ headless: true });
+try {
+  if (!process.env.BASE_URL) await sleep(400);
+  await mkdir(shots, { recursive: true });
+  const page = await browser.newPage();
+  for (const pair of sizes) {
+    const file = await shot(page, pair[0], pair[1]);
+    console.log('скриншот ' + file);
+  }
+  for (const item of checks) {
+    const name = item[0];
+    const run = item[1];
+    try {
+      await run(page);
+      console.log(name + ' PASS');
+    } catch (error) {
+      failed += 1;
+      console.log(name + ' FAIL ' + error.message);
+    }
+  }
+} finally {
+  await browser.close();
+  if (server) server.kill();
+}
+
+if (failed) {
+  console.log('провалов: ' + failed);
+  process.exit(1);
+}
+console.log('D-01…D-05 пройдены');
