@@ -287,12 +287,13 @@
     (scope || document).querySelectorAll('[data-odo]').forEach(function (el) {
       if (el.dataset.rolled) return;
       el.dataset.rolled = '1';
-      var raw = el.getAttribute('data-odo');
-      var formatted = new Intl.NumberFormat('ru-RU').format(Number(raw));
+      var finalText = el.textContent;
+      var chars = Array.from(finalText);
+      var pending = chars.filter(function (char) { return /\d/.test(char); }).length;
+      if (!pending) return;
       el.textContent = '';
       el.classList.add('odo');
-      var pending = formatted.split('').filter(function (char) { return /\d/.test(char); }).length;
-      formatted.split('').forEach(function (char, index) {
+      chars.forEach(function (char, index) {
         if (!/\d/.test(char)) {
           var sep = document.createElement('span');
           sep.className = 'odo-sep';
@@ -315,14 +316,14 @@
         el.appendChild(col);
         window.gsap.to(strip, {
           yPercent: -Number(char) * 10,
-          duration: 1.1,
-          delay: index * 0.05,
+          duration: 0.9,
+          delay: index * 0.04,
           ease: 'power3.out',
           onComplete: function () {
             pending -= 1;
             if (pending > 0) return;
             el.classList.remove('odo');
-            el.textContent = formatted;
+            el.textContent = finalText;
           },
         });
       });

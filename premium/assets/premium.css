@@ -1270,7 +1270,8 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
   vertical-align: baseline;
   font-variant-numeric: tabular-nums;
 }
-.odo-col { display: inline-block; width: 1ch; height: 1lh; overflow: hidden; vertical-align: baseline; }
+.odo, .odo-col, .odo-strip span { font-variant-numeric: tabular-nums; }
+.odo-col { display: inline-block; width: 1ch; height: 1.2em; overflow: hidden; vertical-align: bottom; }
 .odo-strip { display: flex; flex-direction: column; }
 .odo-strip span { height: 1em; line-height: 1; }
 

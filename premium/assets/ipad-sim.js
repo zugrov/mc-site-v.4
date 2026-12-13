@@ -536,6 +536,9 @@
         duration: 0.18,
         ease: 'power2.out',
       }, at + i * 0.22);
+      tl.call(function () {
+        if (window.PremiumFx) window.PremiumFx.rollOdometers(node);
+      }, null, at + i * 0.22);
     });
   }
 
@@ -572,9 +575,7 @@
     tl.set(msg, { autoAlpha: 1 }, 0.7);
     staggerRows(tl, rows, 0.72);
     tl.call(function () {
-      var host = msg.querySelector('[data-odo]');
-      if (host && window.PremiumFx) window.PremiumFx.rollOdometers(host.parentElement);
-      var risk = msg.querySelector('.flash-neg, .b-risk');
+      var risk = msg.querySelector('.b-risk');
       if (risk) risk.classList.add('flash-neg');
       showMessageTop(msg);
       flashGap();
