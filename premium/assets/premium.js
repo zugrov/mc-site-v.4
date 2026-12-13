@@ -223,21 +223,55 @@
     var root = document.getElementById('compare');
     var handle = document.getElementById('compareHandle');
     if (!root || !handle) return;
+    var rows = root.querySelectorAll('.compare-row');
+    var dragging = false;
 
     function setRatio(ratio) {
       var next = Math.min(0.92, Math.max(0.08, ratio));
       root.style.setProperty('--split', (next * 100) + '%');
-      root.setAttribute('aria-valuenow', String(Math.round(next * 100)));
+      handle.setAttribute('aria-valuenow', String(Math.round(next * 100)));
+      var line = root.getBoundingClientRect().left + root.getBoundingClientRect().width * next;
+      rows.forEach(function (row) {
+        var box = row.getBoundingClientRect();
+        var after = box.left + box.width / 2 < line;
+        row.classList.toggle('is-after', after);
+        var value = row.querySelector('.compare-val');
+        if (!value) return;
+        value.textContent = row.getAttribute(after ? 'data-after' : 'data-before');
+      });
+    }
+
+    function ratioFromEvent(event) {
+      var box = root.getBoundingClientRect();
+      if (!box.width) return 0.56;
+      return (event.clientX - box.left) / box.width;
     }
 
     setRatio(0.56);
+    handle.addEventListener('pointerdown', function (event) {
+      dragging = true;
+      handle.setPointerCapture(event.pointerId);
+      setRatio(ratioFromEvent(event));
+    });
+    handle.addEventListener('pointermove', function (event) {
+      if (!dragging) return;
+      setRatio(ratioFromEvent(event));
+    });
+    handle.addEventListener('pointerup', function () { dragging = false; });
+    handle.addEventListener('pointercancel', function () { dragging = false; });
+    handle.addEventListener('keydown', function (event) {
+      var current = Number(handle.getAttribute('aria-valuenow')) / 100;
+      if (event.key === 'ArrowRight') setRatio(current + 0.04);
+      if (event.key === 'ArrowLeft') setRatio(current - 0.04);
+    });
+    window.addEventListener('resize', function () { setRatio(Number(handle.getAttribute('aria-valuenow')) / 100); });
     var switcher = document.querySelector('.compare-switch');
     if (switcher) {
       switcher.addEventListener('click', function (event) {
         var button = event.target.closest('[data-side]');
         if (!button) return;
         var side = button.getAttribute('data-side');
-        root.classList.toggle('is-after', side === 'after');
+        setRatio(side === 'after' ? 0.9 : 0.1);
         switcher.querySelectorAll('[data-side]').forEach(function (item) {
           var on = item === button;
           item.classList.toggle('is-on', on);
