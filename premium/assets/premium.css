@@ -509,7 +509,7 @@ h1 em, h2 em, blockquote em {
 .prob-big { margin-top: 28px; padding: 22px; border: 1px solid rgba(10, 11, 11, .12); border-radius: 16px; }
 .prob-big b { display: block; font-size: clamp(36px, 4vw, 56px); font-weight: 500; letter-spacing: -.04em; }
 .prob-big span, .prob-bridge { display: block; margin-top: 10px; color: #626860; }
-.prob-bridge { margin-top: 18px; padding-left: 14px; border-left: 2px solid var(--accent); }
+.prob-bridge { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }
 .prob-cards { display: flex; flex-direction: column; gap: 14px; }
 .pcard {
   position: sticky;
@@ -909,7 +909,7 @@ h1 em, h2 em, blockquote em {
 .sec-card .check-list li b { display: block; }
 .mis-note { margin-top: 12px; padding: 14px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 13px; }
 
-.case { background-image: repeating-linear-gradient(0deg, transparent 0 31px, rgba(15, 21, 18, .045) 31px 32px); }
+.case { background-image: none; }
 .case-model { margin-bottom: 14px; color: #626860; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
 .case-head { display: flex; justify-content: space-between; gap: 20px; align-items: end; }
 .case-meta { padding: 10px 14px; border: 1px solid var(--ink); font-size: 12px; letter-spacing: .06em; }
@@ -1200,8 +1200,14 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 .lens.is-hot i { width: 4px; height: 4px; border-radius: 50%; background: #fff; }
 .lens.is-hot span { display: block; position: absolute; top: calc(100% + 6px); white-space: nowrap; }
 .lens.is-off { opacity: 0; }
-.odo { display: inline-flex; height: 1em; overflow: hidden; vertical-align: bottom; font-variant-numeric: tabular-nums; }
-.odo-col { height: 1em; overflow: hidden; }
+.odo {
+  display: inline-flex;
+  height: 1lh;
+  overflow: hidden;
+  vertical-align: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.odo-col { display: inline-block; width: 1ch; height: 1lh; overflow: hidden; vertical-align: baseline; }
 .odo-strip { display: flex; flex-direction: column; }
 .odo-strip span { height: 1em; line-height: 1; }
 
@@ -1267,6 +1273,15 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 }
 @media (max-width: 600px) {
   h2 { font-size: max(36px, min(40px, 12vw)); }
+}
+body.premium #mc-cookie-banner button {
+  min-height: 44px !important;
+}
+body.premium #mc-cookie-banner [data-consent="accepted"] {
+  background: #0f766e !important;
+}
+body.premium.has-sticky #mc-cookie-banner {
+  bottom: calc(76px + env(safe-area-inset-bottom)) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   #loader { display: none; }

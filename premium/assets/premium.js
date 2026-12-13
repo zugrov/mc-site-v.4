@@ -1,7 +1,6 @@
 (function () {
   'use strict';
 
-  var PILOT_BADGE = 'Принимаем 3 пилота в январе–феврале 2027';
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia('(pointer: fine)').matches;
   var desktopQuery = window.matchMedia('(min-width: 901px)');
@@ -9,10 +8,6 @@
   function isDesktop() {
     return desktopQuery.matches;
   }
-
-  document.querySelectorAll('[data-pilot]').forEach(function (node) {
-    node.textContent = PILOT_BADGE;
-  });
 
   function say(text) {
     var live = document.getElementById('live');
@@ -164,11 +159,14 @@
     function update() {
       if (!narrow.matches) {
         bar.classList.remove('is-on');
+        document.body.classList.remove('has-sticky');
         return;
       }
       var pastHero = hero.getBoundingClientRect().bottom < 0;
       var formVisible = form.getBoundingClientRect().top < window.innerHeight - 8;
-      bar.classList.toggle('is-on', pastHero && !formVisible);
+      var show = pastHero && !formVisible;
+      bar.classList.toggle('is-on', show);
+      document.body.classList.toggle('has-sticky', show);
     }
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);

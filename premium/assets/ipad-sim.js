@@ -375,6 +375,9 @@
   function finishChat() {
     var host = window.PremiumFx;
     if (host && host.rollOdometers) host.rollOdometers($('botChat'));
+    var live = $('chatLive');
+    var last = $('botChat') && $('botChat').querySelector('.msg.bot:last-child');
+    if (live && last) live.textContent = last.innerText;
     stickChat();
   }
 

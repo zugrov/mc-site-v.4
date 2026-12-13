@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/premium/assets/premium.css">
   <script src="/assets/cookie-consent.js?v=20261208c"></script>
 </head>
-<body>
+<body class="premium">
   <a class="skip" href="#top">К содержанию</a>
   <div id="loader" aria-hidden="true">
     <div class="loader-logo">
@@ -46,12 +46,12 @@
         <span>maxima <b>premium</b></span>
       </a>
       <nav class="nav-links" aria-label="Основная навигация">
-        <a href="#product" data-nav="product"><i>01</i>Продукт</a>
-        <a href="#verticals" data-nav="verticals"><i>02</i>Отрасли</a>
-        <a href="#stack" data-nav="stack"><i>03</i>Интеграции</a>
-        <a href="#case" data-nav="case"><i>04</i>Кейс</a>
-        <a href="#pricing" data-nav="pricing"><i>05</i>Тарифы</a>
-        <a href="#faq" data-nav="faq"><i>06</i>FAQ</a>
+        <a href="#product" data-nav="product"><i>03</i>Продукт</a>
+        <a href="#verticals" data-nav="verticals"><i>04</i>Отрасли</a>
+        <a href="#stack" data-nav="stack"><i>05</i>Интеграции</a>
+        <a href="#case" data-nav="case"><i>06</i>Кейс</a>
+        <a href="#pricing" data-nav="pricing"><i>07</i>Тарифы</a>
+        <a href="#faq" data-nav="faq"><i>08</i>FAQ</a>
         <span class="nav-bar" aria-hidden="true"></span>
       </nav>
       <a href="#contact" class="button button-s magnetic nav-cta">Записаться в Премиум
@@ -62,12 +62,12 @@
   </header>
 
   <div id="mobileMenu" hidden>
-    <a href="#product"><i>01</i>Продукт</a>
-    <a href="#verticals"><i>02</i>Отрасли</a>
-    <a href="#stack"><i>03</i>Интеграции</a>
-    <a href="#case"><i>04</i>Кейс</a>
-    <a href="#pricing"><i>05</i>Тарифы</a>
-    <a href="#faq"><i>06</i>FAQ</a>
+    <a href="#product"><i>03</i>Продукт</a>
+    <a href="#verticals"><i>04</i>Отрасли</a>
+    <a href="#stack"><i>05</i>Интеграции</a>
+    <a href="#case"><i>06</i>Кейс</a>
+    <a href="#pricing"><i>07</i>Тарифы</a>
+    <a href="#faq"><i>08</i>FAQ</a>
     <a href="#contact" class="button">Записаться в Премиум</a>
   </div>
 
@@ -252,7 +252,8 @@
                       <span><b>maxima premium</b><small id="botStatus">бот · сеть «ДентаЛюкс»</small></span>
                     </header>
                     <div class="chat-wrap">
-                    <div class="chat" id="botChat" aria-live="polite"></div>
+                    <div class="chat" id="botChat"></div>
+                    <div id="chatLive" class="visually-hidden" aria-live="polite"></div>
                     <div class="ipad-finale" id="ipadFinale" hidden>
                       <b>3:00</b>
                       <span>Собственник потратил 3 минуты</span>
