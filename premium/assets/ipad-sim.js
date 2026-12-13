@@ -836,11 +836,14 @@
     var scale = screen.clientWidth / width;
     if (!scale) return;
     var dyn = 1;
+    var chatDyn = 1;
     if (portrait && window.innerWidth < 600) {
       dyn = Math.max(1.6, 11 / (17 * scale));
     }
+    if (!portrait) chatDyn = Math.max(1, 12.5 / (14.5 * scale));
     device.style.setProperty('--k', String(scale));
     device.style.setProperty('--dyn', String(dyn));
+    device.style.setProperty('--chat-dyn', String(chatDyn));
   }
 
   function syncDevices() {

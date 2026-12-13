@@ -573,7 +573,7 @@ h1 em, h2 em, blockquote em {
   min-width: 0;
 }
 .demo-stage .device:not(.device-mini) {
-  --device-w: min(760px, max(320px, calc((100svh - 360px) * 1.387)));
+  --device-w: min(980px, max(320px, calc((100svh - var(--nav-h) - 88px) * 1.387)));
   max-width: 100%;
   margin-inline: auto;
 }
@@ -768,7 +768,7 @@ h1 em, h2 em, blockquote em {
   flex-direction: column;
   gap: 8px;
   padding: 10px;
-  font-size: 17px;
+  font-size: calc(17px * var(--chat-dyn, 1));
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(#000 0, #000 12px, #000 calc(100% - 16px), transparent);
   mask-image: linear-gradient(#000 0, #000 12px, #000 calc(100% - 16px), transparent);
