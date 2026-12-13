@@ -566,6 +566,8 @@
 
   function verticalDistance(track) {
     var frame = track.parentElement;
+    // Ширина карточек считается от окна, иначе ряд схлопывается в ноль.
+    frame.style.setProperty('--v-w', frame.clientWidth + 'px');
     return Math.max(0, track.scrollWidth - frame.clientWidth);
   }
 

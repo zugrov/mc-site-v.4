@@ -383,6 +383,7 @@
 
   function paint(html) {
     paintToken += 1;
+    digestNodes = null;
     $('botChat').innerHTML = html;
     finishChat();
   }
@@ -392,6 +393,7 @@
   function paintTyped(html) {
     var token = paintToken + 1;
     paintToken = token;
+    digestNodes = null;
     if (typeTween) {
       typeTween.kill();
       typeTween = null;
@@ -429,6 +431,56 @@
     }, 0.28);
   }
 
+  var digestNodes = null;
+
+  function mountDigest() {
+    paintToken += 1;
+    $('botChat').innerHTML = bubble(digestHtml());
+    var bubbleEl = $('botChat').querySelector('.msg.bot:last-child .bubble');
+    var content = document.createElement('div');
+    content.className = 'type-body';
+    while (bubbleEl.firstChild) content.appendChild(bubbleEl.firstChild);
+    var typing = document.createElement('span');
+    typing.className = 'typing';
+    typing.innerHTML = '<i></i><i></i><i></i>'
+      + '<span class="visually-hidden">бот печатает</span>';
+    bubbleEl.appendChild(typing);
+    bubbleEl.appendChild(content);
+    var figures = [];
+    content.querySelectorAll('[data-odo]').forEach(function (el) {
+      figures.push({
+        el: el,
+        target: Number(el.getAttribute('data-odo')) || 0,
+      });
+    });
+    digestNodes = { typing: typing, content: content, figures: figures };
+  }
+
+  function applyDigest(local) {
+    if (!digestNodes) mountDigest();
+    var t = Math.max(0, Math.min(1, local));
+    if (prefersReduced()) t = 1;
+    var dots = t < 0.22 ? 1 : (t < 0.45 ? 1 - (t - 0.22) / 0.23 : 0);
+    var bubbleT = t < 0.22 ? 0 : (t < 0.45 ? (t - 0.22) / 0.23 : 1);
+    var numberT = t < 0.45 ? 0 : (t < 0.75 ? (t - 0.45) / 0.3 : 1);
+    var typing = digestNodes.typing;
+    var content = digestNodes.content;
+    if (window.gsap) {
+      window.gsap.set(typing, { autoAlpha: dots });
+      window.gsap.set(content, {
+        autoAlpha: bubbleT,
+        scale: 0.96 + 0.04 * bubbleT,
+        transformOrigin: '50% 0%',
+      });
+    } else {
+      typing.style.opacity = String(dots);
+      content.style.opacity = String(bubbleT);
+    }
+    digestNodes.figures.forEach(function (fig) {
+      fig.el.textContent = money(fig.target * numberT);
+    });
+  }
+
   function renderStage(next) {
     var previous = stage;
     stage = next;
@@ -446,7 +498,7 @@
     if (!opening) setBanner(false);
     if (next === 2) {
       setClock('09:00');
-      paint(bubble(digestHtml()));
+      mountDigest();
     } else if (next === 3) {
       setClock('09:01');
       paint(bubble(digestHtml()) + bubble(pointsHtml()));
@@ -476,6 +528,7 @@
       : value < 0.84 ? 5
       : 6;
     if (next !== stage) renderStage(next);
+    if (next === 2) applyDigest((value - 0.18) / 0.18);
   }
 
   function stopPlay() {
