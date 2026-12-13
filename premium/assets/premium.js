@@ -198,8 +198,7 @@
         }
         if (link.id === 'heroTour' && window.PremiumIpad) {
           reachPremiumGoal('ipad_play');
-          scrollTo('#product');
-          window.setTimeout(function () { window.PremiumIpad.playMorning(); }, 400);
+          beginTour();
           return;
         }
         scrollTo(node);
@@ -557,19 +556,51 @@
 
   function markFeature(index) {
     document.querySelectorAll('.feat-list .feat').forEach(function (feat, featIndex) {
-      feat.classList.toggle('active', featIndex === index);
+      var on = featIndex === index;
+      feat.classList.toggle('active', on);
+      if (feat.tagName === 'BUTTON') feat.setAttribute('aria-current', on ? 'step' : 'false');
     });
+  }
+
+  var tourToken = 0;
+
+  function beginTour() {
+    var token = tourToken + 1;
+    tourToken = token;
+    var stage = document.getElementById('demoStage');
+    var device = document.getElementById('ipad');
+    if (stage) scrollTo(stage);
+    if (!device || !window.IntersectionObserver) return;
+    var observer = new IntersectionObserver(function (entries) {
+      if (token !== tourToken) return;
+      if (entries[0].intersectionRatio < 0.6) return;
+      observer.disconnect();
+      var pin = window.ScrollTrigger && window.ScrollTrigger.getById('productPin');
+      if (!pin || !window.lenis) return;
+      window.lenis.scrollTo(pin.end - 8, { duration: 16.8, force: true });
+    }, { threshold: [0.6] });
+    observer.observe(device);
+    function abort() {
+      if (token !== tourToken) return;
+      tourToken += 1;
+      observer.disconnect();
+      if (window.lenis) window.lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+    }
+    window.addEventListener('wheel', abort, { passive: true, once: true });
+    window.addEventListener('touchstart', abort, { passive: true, once: true });
+    window.addEventListener('keydown', abort, { once: true });
   }
 
   function initProductPin() {
     if (!isDesktop() || !window.PremiumIpad) return;
+    var nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72;
     window.ScrollTrigger.create({
       id: 'productPin',
-      trigger: '#ipadStage',
-      start: 'center center',
-      end: '+=180%',
+      trigger: '#demoStage',
+      start: 'top top+=' + (nav + 16),
+      end: function () { return '+=' + Math.round(window.innerHeight * 4.9); },
       pin: true,
-      scrub: true,
+      scrub: 0.6,
       anticipatePin: 0,
       invalidateOnRefresh: true,
       onUpdate: function (self) {
@@ -783,6 +814,8 @@
   }
   initCopy();
   initCompare();
+
+  window.PremiumTour = beginTour;
 
   initLoader(function () {
     if (reduced) {

@@ -571,7 +571,10 @@
     });
     var replay = $('finaleReplay');
     if (replay) replay.addEventListener('click', playMorning);
-    $('tourBtn').addEventListener('click', playMorning);
+    $('tourBtn').addEventListener('click', function () {
+      if (window.PremiumTour) window.PremiumTour();
+      else playMorning();
+    });
     $('resetBtn').addEventListener('click', resetDemo);
     $('botForm').addEventListener('submit', function (event) {
       event.preventDefault();
