@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var PILOT_BADGE = 'Принимаем 3 пилота в декабре • 2026';
+  var PILOT_BADGE = 'Принимаем 3 пилота в январе–феврале 2027';
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia('(pointer: fine)').matches;
   var desktopQuery = window.matchMedia('(min-width: 901px)');
