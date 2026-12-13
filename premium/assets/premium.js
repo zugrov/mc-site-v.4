@@ -370,8 +370,14 @@
 
   function initHeadlines() {
     if (!window.SplitText) return;
-    document.querySelectorAll('h1, h2').forEach(function (heading) {
+    document.querySelectorAll('h2').forEach(function (heading) {
       var split = new window.SplitText(heading, { type: 'lines,words', mask: 'lines' });
+      var restored = false;
+      function restore() {
+        if (restored) return;
+        restored = true;
+        split.revert();
+      }
       split.lines.forEach(function (line) {
         var mask = line.parentElement;
         if (!mask || mask === heading) return;
@@ -384,17 +390,9 @@
         duration: 1.1,
         ease: 'expo.out',
         scrollTrigger: { trigger: heading, start: 'top 88%' },
-        onComplete: function () { split.revert(); },
+        onComplete: restore,
+        onInterrupt: restore,
       });
-      var accent = heading.querySelector('em');
-      if (accent) {
-        window.gsap.from(accent, {
-          skewX: -8,
-          duration: 0.8,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: heading, start: 'top 88%' },
-        });
-      }
     });
   }
 
@@ -564,36 +562,33 @@
     });
   }
 
-  function verticalDistance(track) {
-    var frame = track.parentElement;
-    // Ширина карточек считается от окна, иначе ряд схлопывается в ноль.
-    frame.style.setProperty('--v-w', frame.clientWidth + 'px');
-    return Math.max(0, track.scrollWidth - frame.clientWidth);
-  }
-
   function initVerticals() {
-    var section = document.getElementById('verticals');
     var track = document.getElementById('vTrack');
+    var frame = track && track.parentElement;
     var index = document.getElementById('vIndex');
     var bar = document.querySelector('#vProgress i');
-    if (!isDesktop() || !section || !track) return;
-    window.ScrollTrigger.create({
-      id: 'verticalsPin',
-      trigger: section,
-      start: 'top top',
-      end: function () { return '+=' + verticalDistance(track); },
-      pin: true,
-      scrub: true,
-      anticipatePin: 0,
-      invalidateOnRefresh: true,
-      onUpdate: function (self) {
-        var distance = verticalDistance(track);
-        window.gsap.set(track, { x: -distance * self.progress });
-        var step = Math.min(4, Math.floor(self.progress * 3.999) + 1);
-        if (index) index.textContent = String(step).padStart(2, '0') + ' / 04';
-        if (bar) bar.style.setProperty('--p', (self.progress * 100) + '%');
-      },
-    });
+    if (!isDesktop() || !frame || !track) return;
+    function sync() {
+      var max = frame.scrollWidth - frame.clientWidth;
+      var progress = max > 0 ? frame.scrollLeft / max : 0;
+      var step = Math.min(4, Math.floor(progress * 3.999) + 1);
+      if (index) index.textContent = String(step).padStart(2, '0') + ' / 04';
+      if (bar) bar.style.setProperty('--p', (progress * 100) + '%');
+    }
+    frame.addEventListener('scroll', sync, { passive: true });
+    frame.addEventListener('wheel', function (event) {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      var max = frame.scrollWidth - frame.clientWidth;
+      if (max <= 0) return;
+      var atStart = frame.scrollLeft <= 0 && event.deltaY < 0;
+      var atEnd = frame.scrollLeft >= max - 1 && event.deltaY > 0;
+      if (atStart || atEnd) return;
+      event.preventDefault();
+      event.stopPropagation();
+      var next = frame.scrollLeft + event.deltaY;
+      frame.scrollLeft = Math.min(max, Math.max(0, next));
+    }, { passive: false });
+    sync();
   }
 
   function featureIndex(progress) {
@@ -648,41 +643,8 @@
     return 'top top+=' + (nav + 16);
   }
 
-  function initPrologue() {
-    if (!isDesktop() || reduced) return;
-    var body = document.querySelector('#ipad .device-body');
-    var veil = document.querySelector('#ipad .device-veil');
-    var glare = fine ? document.querySelector('#ipad .device-glare') : null;
-    if (!body) return;
-    window.gsap.set(body, { transformOrigin: '50% 80%' });
-    function applyPrologue(p) {
-      window.gsap.set(body, {
-        rotateX: 22 * (1 - p),
-        y: 60 * (1 - p),
-        scale: 0.9 + 0.1 * p,
-      });
-      if (veil) veil.style.opacity = String(0.6 * (1 - p));
-      if (glare) {
-        glare.style.opacity = p > 0.08 && p < 0.82 ? '0.06' : '0';
-        glare.style.transform = 'translateX(' + (-120 + p * 240) + '%)';
-      }
-    }
-    window.ScrollTrigger.create({
-      trigger: '#demoStage',
-      start: 'top bottom',
-      end: pinStart,
-      scrub: true,
-      onUpdate: function (self) {
-        var p = self.progress;
-        if (!self.isActive && p === 0) p = 1;
-        applyPrologue(p);
-      },
-    });
-  }
-
   function initProductPin() {
     if (!isDesktop() || !window.PremiumIpad) return;
-    initPrologue();
     window.ScrollTrigger.create({
       id: 'productPin',
       trigger: '#demoStage',

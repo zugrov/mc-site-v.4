@@ -450,7 +450,11 @@ h1 em, h2 em, blockquote em {
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .trust { margin-top: 14px; color: var(--caption); font-size: 13px; }
 .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
-.device-mini { --device-w: min(460px, 100%); margin-inline: auto; animation: hero-float 5.5s ease-in-out infinite; }
+.device.device-mini {
+  --device-w: min(460px, 100%);
+  margin-inline: auto;
+  animation: hero-float 5.5s ease-in-out infinite;
+}
 .device-mini .device-ui { display: grid; place-items: center; }
 .hero-lock { font-size: 108px; font-weight: 500; letter-spacing: -.05em; }
 .hero-note {
@@ -599,12 +603,7 @@ h1 em, h2 em, blockquote em {
   color: var(--paper);
 }
 .device-veil,
-.device-glare {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-}
+.device-glare { display: none; }
 .device-veil { background: #000; opacity: 0; }
 .device-glare {
   opacity: 0;
@@ -853,18 +852,22 @@ h1 em, h2 em, blockquote em {
   width: var(--p, 0%);
   background: var(--accent);
 }
-.v-window { overflow: hidden; margin-top: 22px; }
+.v-window {
+  margin-top: 22px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.v-window::-webkit-scrollbar { height: 0; }
 .v-track {
   display: flex;
   gap: 16px;
   width: max-content;
-  padding: 0 max(28px, calc((var(--v-w, 100%) - 1280px) / 2)) 8px;
+  padding: 0 max(28px, calc((100% - 1280px) / 2)) 8px;
 }
 .v-card {
-  flex-shrink: 0;
-  width: calc(
-    (var(--v-w, 100%) - max(28px, (var(--v-w, 100%) - 1280px) / 2) - 68px) / 2
-  );
+  flex: 0 0 min(520px, 78%);
+  scroll-snap-align: start;
   padding: 28px;
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -1228,22 +1231,11 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 .odo-strip span { height: 1em; line-height: 1; }
 
 @media (min-width: 901px) {
-  #verticals {
-    display: flex;
-    flex-direction: column;
-    height: 100svh;
-    padding-top: calc(var(--nav-h) + 20px);
-    padding-bottom: 24px;
+  .v-window { container-type: inline-size; }
+  .v-card {
+    flex-basis: calc((100cqi - 72px) / 2);
+    width: calc((100cqi - 72px) / 2);
   }
-  #verticals h2 { font-size: clamp(34px, 3.4vw, 48px); }
-  #verticals .lead { margin-top: 10px; }
-  #verticals .v-progress { margin-top: 14px; }
-  #verticals .v-window {
-    flex: 1;
-    min-height: 0;
-    margin-top: 16px;
-  }
-  #verticals .v-card { max-height: 100%; }
 }
 
 @media (max-width: 1100px) {
@@ -1273,8 +1265,9 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
   .ipad-chats { display: none; }
   .ipad-chats.is-open { display: block; position: absolute; inset: 28px 0 0; z-index: 2; background: var(--ink); }
   .chats-back { display: inline-flex; min-height: 44px; }
+  .v-window { overflow: visible; scroll-snap-type: none; }
   .v-track { display: grid; width: auto; padding: 0 20px 8px; }
-  .v-card { width: auto; flex-shrink: 1; max-height: none; }
+  .v-card { width: auto; flex: none; scroll-snap-align: none; }
   .v-progress { display: none; }
   .hero-stats { grid-template-columns: 1fr 1fr; }
 }
@@ -1282,11 +1275,6 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
   .hero { padding-top: calc(var(--nav-h) + 8px); padding-bottom: 12px; }
   .badge { margin-bottom: 8px; }
   .hstat { padding: 8px 10px; }
-  #verticals { padding-top: calc(var(--nav-h) + 12px); }
-  #verticals .v-card { padding: 16px 18px; }
-  #verticals .v-card p,
-  #verticals .v-card ul { margin-top: 8px; }
-  #verticals .v-card li { padding: 4px 0; }
 }
 @media (max-width: 767px) {
   .compare-switch { display: inline-flex; }
