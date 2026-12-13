@@ -646,6 +646,7 @@
   }
 
   function fitDevice(device) {
+    if (device.classList.contains('device-mini')) return;
     var screen = device.querySelector('.device-screen');
     var ui = device.querySelector('.device-ui');
     if (!screen || !ui) return;

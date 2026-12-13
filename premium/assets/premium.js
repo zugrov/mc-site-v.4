@@ -563,11 +563,15 @@
   }
 
   function initVerticals() {
+    var section = document.getElementById('verticals');
     var track = document.getElementById('vTrack');
     var frame = track && track.parentElement;
     var index = document.getElementById('vIndex');
     var bar = document.querySelector('#vProgress i');
-    if (!isDesktop() || !frame || !track) return;
+    if (!isDesktop() || !section || !frame || !track) return;
+    function sizeStrip() {
+      frame.style.setProperty('--v-w', frame.clientWidth + 'px');
+    }
     function sync() {
       var max = frame.scrollWidth - frame.clientWidth;
       var progress = max > 0 ? frame.scrollLeft / max : 0;
@@ -575,8 +579,9 @@
       if (index) index.textContent = String(step).padStart(2, '0') + ' / 04';
       if (bar) bar.style.setProperty('--p', (progress * 100) + '%');
     }
+    sizeStrip();
     frame.addEventListener('scroll', sync, { passive: true });
-    frame.addEventListener('wheel', function (event) {
+    section.addEventListener('wheel', function (event) {
       if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
       var max = frame.scrollWidth - frame.clientWidth;
       if (max <= 0) return;
@@ -587,7 +592,11 @@
       event.stopPropagation();
       var next = frame.scrollLeft + event.deltaY;
       frame.scrollLeft = Math.min(max, Math.max(0, next));
-    }, { passive: false });
+    }, { passive: false, capture: true });
+    window.addEventListener('resize', function () {
+      sizeStrip();
+      sync();
+    });
     sync();
   }
 
@@ -896,6 +905,7 @@
   initLoader(function () {
     if (reduced) {
       if (window.PremiumIpad) window.PremiumIpad.enterFree();
+      if (isDesktop()) initVerticals();
       initCursorGlow();
       return;
     }
