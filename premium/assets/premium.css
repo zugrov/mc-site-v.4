@@ -871,6 +871,17 @@ h1 em, h2 em, blockquote em {
 }
 
 .v-progress { display: flex; align-items: center; gap: 12px; margin-top: 28px; color: var(--caption); font-variant-numeric: tabular-nums; }
+.v-arrow {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
 .v-progress i { flex: 1; height: 2px; background: var(--line); position: relative; }
 .v-progress i::after {
   content: "";
@@ -1290,11 +1301,20 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
   .ipad-chats { display: none; }
   .ipad-chats.is-open { display: block; position: absolute; inset: 28px 0 0; z-index: 2; background: var(--ink); }
   .chats-back { display: inline-flex; min-height: 44px; }
-  .v-window { overflow: visible; scroll-snap-type: none; }
-  .v-track { display: grid; width: auto; padding: 0 20px 8px; }
-  .v-card { width: auto; flex: none; scroll-snap-align: none; }
-  .v-progress { display: none; }
+  .v-window { overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+  .v-track { width: max-content; padding: 0 20px 8px; }
+  .v-card { width: min(78vw, 340px); flex: none; scroll-snap-align: start; }
+  .v-arrow { display: none; }
   .hero-stats { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  #verticals .v-window { overflow: hidden; scroll-snap-type: none; }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+  #verticals .v-window { overflow: visible; scroll-snap-type: none; }
+  #verticals .v-track { display: grid; grid-template-columns: 1fr 1fr; width: auto; gap: 16px; }
+  #verticals .v-card { width: auto; }
+  #verticals .v-progress { display: none; }
 }
 @media (max-height: 800px) and (min-width: 901px) {
   .hero { padding-top: calc(var(--nav-h) + 8px); padding-bottom: 12px; }
