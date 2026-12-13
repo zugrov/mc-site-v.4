@@ -269,6 +269,8 @@
     var lock = $('ipadLock');
     var os = $('ipadOs');
     if (!lock || !os) return;
+    var device = $('ipad');
+    if (device) device.classList.toggle('is-locked', on);
     if (on) {
       if (window.gsap) window.gsap.killTweensOf(lock);
       lock.hidden = false;
@@ -361,41 +363,47 @@
     return '<div class="msg ' + (who || 'bot') + '"><div class="bubble">' + html + '</div></div>';
   }
 
-  function writeChat(html) {
-    $('botChat').innerHTML = html;
+  var chatFollows = true;
+
+  function stickChat() {
+    var chat = document.querySelector('#product .chat');
+    if (!chat) return;
+    if (!chatFollows) return;
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function finishChat() {
     var host = window.PremiumFx;
     if (host && host.rollOdometers) host.rollOdometers($('botChat'));
+    var live = $('chatLive');
+    var last = $('botChat') && $('botChat').querySelector('.msg.bot:last-child');
+    if (live && last) live.textContent = last.innerText;
+    stickChat();
   }
 
   function paint(html) {
     paintToken += 1;
-    writeChat(html);
+    $('botChat').innerHTML = html;
+    finishChat();
   }
 
   function paintTyped(html) {
     var token = paintToken + 1;
     paintToken = token;
-    writeChat(html);
-    if (prefersReduced() || !window.gsap) return;
-    var last = $('botChat').querySelector('.msg.bot:last-child');
-    if (!last) return;
-    var saved = last.innerHTML;
-    last.innerHTML = '<div class="bubble typing"><i></i><i></i><i></i>'
-      + '<span class="visually-hidden">бот печатает</span></div>';
+    $('botChat').innerHTML = html;
+    var bubbleEl = $('botChat').querySelector('.msg.bot:last-child .bubble');
+    if (!bubbleEl || prefersReduced() || !window.gsap) {
+      finishChat();
+      return;
+    }
+    var saved = bubbleEl.innerHTML;
+    bubbleEl.innerHTML = '<span class="typing"><i></i><i></i><i></i>'
+      + '<span class="visually-hidden">бот печатает</span></span>';
     window.setTimeout(function () {
       if (token !== paintToken) return;
-      last.innerHTML = saved;
-      var bubbleEl = last.querySelector('.bubble');
-      if (!bubbleEl) return;
+      bubbleEl.innerHTML = saved;
+      finishChat();
       window.gsap.fromTo(bubbleEl, { scale: 0.96 }, { scale: 1, duration: 0.35, ease: 'power2.out' });
-      if (bubbleEl.children.length) {
-        window.gsap.from(bubbleEl.children, {
-          y: 6,
-          opacity: 0,
-          stagger: 0.05,
-          duration: 0.28,
-        });
-      }
     }, 600);
   }
 
@@ -455,17 +463,10 @@
     }
   }
 
-  function releasePin() {
-    if (!window.ScrollTrigger) return;
-    var pin = window.ScrollTrigger.getById('productPin');
-    if (pin) pin.kill(false);
-  }
-
   function enterFree() {
     if (mode === 'free') return;
     mode = 'free';
     stopPlay();
-    releasePin();
     showLock(false);
     setBanner(false);
     $('ipadUnread').hidden = false;
@@ -573,7 +574,10 @@
     });
     var replay = $('finaleReplay');
     if (replay) replay.addEventListener('click', playMorning);
-    $('tourBtn').addEventListener('click', playMorning);
+    $('tourBtn').addEventListener('click', function () {
+      if (window.PremiumTour) window.PremiumTour();
+      else playMorning();
+    });
     $('resetBtn').addEventListener('click', resetDemo);
     $('botForm').addEventListener('submit', function (event) {
       event.preventDefault();
@@ -595,6 +599,17 @@
       }
       onAction(button.getAttribute('data-action'));
     });
+    var chat = document.querySelector('#product .chat');
+    if (chat) {
+      function noteChatScroll() {
+        window.setTimeout(function () {
+          var gap = chat.scrollHeight - chat.scrollTop - chat.clientHeight;
+          chatFollows = gap <= 80;
+        }, 40);
+      }
+      chat.addEventListener('wheel', noteChatScroll, { passive: true });
+      chat.addEventListener('touchmove', noteChatScroll, { passive: true });
+    }
     $('chatsBack').addEventListener('click', function () {
       $('ipadChats').classList.toggle('is-open');
     });
@@ -608,10 +623,137 @@
     });
   }
 
+  function fitDevice(device) {
+    var screen = device.querySelector('.device-screen');
+    var ui = device.querySelector('.device-ui');
+    if (!screen || !ui) return;
+    var portrait = device.getAttribute('data-orient') === 'portrait';
+    var width = portrait ? 820 : 1180;
+    var height = portrait ? 1180 : 820;
+    ui.style.width = width + 'px';
+    ui.style.height = height + 'px';
+    var scale = screen.clientWidth / width;
+    if (!scale) return;
+    var dyn = 1;
+    if (portrait && window.innerWidth < 600) {
+      dyn = Math.max(1.6, 11 / (17 * scale));
+    }
+    device.style.setProperty('--k', String(scale));
+    device.style.setProperty('--dyn', String(dyn));
+  }
+
+  function syncDevices() {
+    var narrow = window.matchMedia('(max-width: 900px)').matches;
+    document.querySelectorAll('.device').forEach(function (device) {
+      if (!device.classList.contains('device-mini')) {
+        device.setAttribute('data-orient', narrow ? 'portrait' : 'landscape');
+      }
+      fitDevice(device);
+    });
+  }
+
+  function initStories() {
+    var device = $('ipad');
+    var bars = $('storyBars');
+    if (!device || !bars) return;
+    var mq = window.matchMedia('(max-width: 900px)');
+    var index = 0;
+    var timer = 0;
+    var holding = false;
+    var dragged = false;
+    var startX = 0;
+    var startY = 0;
+
+    function paintBars() {
+      var narrow = mq.matches;
+      bars.hidden = !narrow;
+      bars.querySelectorAll('i').forEach(function (bar, barIndex) {
+        bar.classList.toggle('is-on', narrow && barIndex <= index);
+      });
+    }
+
+    function go(next) {
+      if (mode === 'free') mode = 'story';
+      index = Math.max(0, Math.min(6, next));
+      setProgress(index / 6);
+      paintBars();
+      if (window.PremiumGoal && index === 3) window.PremiumGoal('ipad_scene_3');
+      if (window.PremiumGoal && index === 6) window.PremiumGoal('ipad_complete');
+    }
+
+    function arm() {
+      window.clearInterval(timer);
+      timer = 0;
+      if (!mq.matches || prefersReduced() || document.hidden) return;
+      timer = window.setInterval(function () {
+        if (holding || index >= 6) return;
+        go(index + 1);
+      }, 2400);
+    }
+
+    device.addEventListener('pointerdown', function (event) {
+      if (!mq.matches) return;
+      holding = true;
+      dragged = false;
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+    device.addEventListener('pointermove', function (event) {
+      if (!holding) return;
+      if (Math.abs(event.clientX - startX) > 12 || Math.abs(event.clientY - startY) > 12) dragged = true;
+    });
+    device.addEventListener('pointerup', function (event) {
+      if (!mq.matches) {
+        holding = false;
+        return;
+      }
+      var dx = event.clientX - startX;
+      var dy = event.clientY - startY;
+      holding = false;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        go(index + (dx < 0 ? 1 : -1));
+        arm();
+        return;
+      }
+      if (dragged) {
+        arm();
+        return;
+      }
+      var rect = device.getBoundingClientRect();
+      var x = (event.clientX - rect.left) / rect.width;
+      if (x < 0.34) go(index - 1);
+      else if (x > 0.66) go(index + 1);
+      arm();
+    });
+    device.addEventListener('pointercancel', function () { holding = false; dragged = false; });
+    device.addEventListener('lostpointercapture', function () { holding = false; dragged = false; });
+    window.addEventListener('blur', function () { holding = false; });
+    document.addEventListener('visibilitychange', arm);
+    mq.addEventListener('change', function () { paintBars(); arm(); });
+    paintBars();
+    if (mq.matches && 'IntersectionObserver' in window) {
+      var seen = false;
+      var observer = new IntersectionObserver(function (entries) {
+        if (seen || entries[0].intersectionRatio < 0.6) return;
+        seen = true;
+        observer.disconnect();
+        arm();
+      }, { threshold: [0.6] });
+      observer.observe(device);
+    }
+  }
+
   resetState();
   bind();
   syncHud();
   setProgress(0);
+  syncDevices();
+  initStories();
+  if (window.ResizeObserver) {
+    var stage = document.getElementById('ipadStage');
+    if (stage) new ResizeObserver(syncDevices).observe(stage);
+  }
+  window.addEventListener('resize', syncDevices);
 
   window.PremiumIpad = {
     setProgress: setProgress,

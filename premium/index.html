@@ -18,14 +18,14 @@
   <meta property="og:image" content="https://maxima-consulting.ru/assets/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0a0b0b">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500&amp;display=swap">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="preload" href="/premium/assets/fonts/manrope-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/premium/assets/fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/premium/assets/fonts/manrope-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/premium/assets/fonts/manrope-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/premium/assets/premium.css">
   <script src="/assets/cookie-consent.js?v=20261208c"></script>
 </head>
-<body>
+<body class="premium">
   <a class="skip" href="#top">К содержанию</a>
   <div id="loader" aria-hidden="true">
     <div class="loader-logo">
@@ -46,12 +46,12 @@
         <span>maxima <b>premium</b></span>
       </a>
       <nav class="nav-links" aria-label="Основная навигация">
-        <a href="#product" data-nav="product"><i>01</i>Продукт</a>
-        <a href="#verticals" data-nav="verticals"><i>02</i>Отрасли</a>
-        <a href="#stack" data-nav="stack"><i>03</i>Интеграции</a>
-        <a href="#case" data-nav="case"><i>04</i>Кейс</a>
-        <a href="#pricing" data-nav="pricing"><i>05</i>Тарифы</a>
-        <a href="#faq" data-nav="faq"><i>06</i>FAQ</a>
+        <a href="#product" data-nav="product"><i>03</i>Продукт</a>
+        <a href="#verticals" data-nav="verticals"><i>04</i>Отрасли</a>
+        <a href="#stack" data-nav="stack"><i>05</i>Интеграции</a>
+        <a href="#case" data-nav="case"><i>06</i>Кейс</a>
+        <a href="#pricing" data-nav="pricing"><i>07</i>Тарифы</a>
+        <a href="#faq" data-nav="faq"><i>08</i>FAQ</a>
         <span class="nav-bar" aria-hidden="true"></span>
       </nav>
       <a href="#contact" class="button button-s magnetic nav-cta">Записаться в Премиум
@@ -62,12 +62,12 @@
   </header>
 
   <div id="mobileMenu" hidden>
-    <a href="#product"><i>01</i>Продукт</a>
-    <a href="#verticals"><i>02</i>Отрасли</a>
-    <a href="#stack"><i>03</i>Интеграции</a>
-    <a href="#case"><i>04</i>Кейс</a>
-    <a href="#pricing"><i>05</i>Тарифы</a>
-    <a href="#faq"><i>06</i>FAQ</a>
+    <a href="#product"><i>03</i>Продукт</a>
+    <a href="#verticals"><i>04</i>Отрасли</a>
+    <a href="#stack"><i>05</i>Интеграции</a>
+    <a href="#case"><i>06</i>Кейс</a>
+    <a href="#pricing"><i>07</i>Тарифы</a>
+    <a href="#faq"><i>08</i>FAQ</a>
     <a href="#contact" class="button">Записаться в Премиум</a>
   </div>
 
@@ -94,14 +94,16 @@
           </div>
         </div>
         <div class="hero-visual">
-          <div class="hero-ipad" aria-hidden="true">
-            <div class="hero-ipad-body">
-              <span class="hero-ipad-cam"></span>
-              <div class="hero-ipad-screen">
-                <p class="hero-lock">09:00</p>
-                <div class="hero-note">
-                  <img src="/assets/logo-maxima.png?v=20261130" alt="" width="28" height="28">
-                  <p><b>09:00</b><span>Дайджест готов</span></p>
+          <div class="device device-mini" data-orient="landscape" aria-hidden="true">
+            <div class="device-body">
+              <span class="device-cam"></span>
+              <div class="device-screen">
+                <div class="device-ui">
+                  <p class="hero-lock">09:00</p>
+                  <div class="hero-note">
+                    <img src="/assets/logo-maxima.png?v=20261130" alt="" width="28" height="28">
+                    <p><b>09:00</b><span>Дайджест готов</span></p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -171,8 +173,8 @@
         <p class="eyebrow"><span class="sec-index">03 / 08</span><span class="eyebrow-dot"></span>Продукт</p>
         <h2>Утро в Telegram. Разбор цифр — в кабинете.</h2>
         <p class="lead">Это не макет — нажимайте. Дайджест, разрез по точкам, платежи и вопросы к цифрам работают на демо-сценарии сети из 5 клиник.</p>
-        <div class="product-layout">
-        <div class="feat-list">
+        <div class="demo-stage" id="demoStage">
+        <div class="feat-list chapters" aria-label="Главы сценария">
           <button class="feat spot" type="button" data-action="tab:digest">
             <svg class="feat-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>
             <span><h3>Утренний дайджест в 09:00</h3><p>Выручка за вчера, план/факт месяца, остатки нал/безнал/эквайринг и прогноз кассового разрыва на 14 дней.</p></span>
@@ -201,12 +203,14 @@
 
         <div class="ipad-col">
         <div class="ipad-stage" id="ipadStage">
-          <div class="ipad" id="ipad">
-            <span class="ipad-btn ipad-btn-top" aria-hidden="true"></span>
-            <span class="ipad-btn ipad-btn-vol" aria-hidden="true"></span>
-            <span class="ipad-cam" aria-hidden="true"></span>
-            <span class="ipad-shine" aria-hidden="true"></span>
-            <div class="ipad-screen">
+          <div class="device is-locked" id="ipad" data-orient="landscape" role="region" aria-label="Демо: утро собственника">
+            <div class="device-body">
+            <span class="device-cam" aria-hidden="true"></span>
+            <div class="device-screen">
+            <div class="story-bars" id="storyBars" hidden>
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="device-ui" id="deviceUi">
               <div class="ipad-lock" id="ipadLock">
                 <b id="lockTime">08:58</b>
                 <span>Вторник, 8 декабря</span>
@@ -218,7 +222,16 @@
               <div class="ipad-os" id="ipadOs" hidden>
                 <div class="ipad-status">
                   <span><b id="ipadClock">9:00</b> <span id="ipadDate">Вт 8 дек.</span></span>
-                  <span class="ipad-status-right" aria-hidden="true">Wi‑Fi · 100%</span>
+                  <span class="ipad-status-right" aria-hidden="true">
+                    <svg width="54" height="12" viewBox="0 0 54 12" fill="currentColor">
+                      <path d="M6 9.2a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z"/>
+                      <path d="M2.2 7.2a5.4 5.4 0 0 1 7.6 0" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M0 4.8a8.6 8.6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                      <rect x="36" y="1.5" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                      <rect x="38.2" y="3.4" width="8" height="5.2" rx="1"/>
+                      <rect x="50.4" y="4.2" width="1.4" height="3.6" rx=".4"/>
+                    </svg>
+                  </span>
                 </div>
                 <div class="ipad-split">
                   <aside class="ipad-chats" id="ipadChats">
@@ -239,7 +252,8 @@
                       <span><b>maxima premium</b><small id="botStatus">бот · сеть «ДентаЛюкс»</small></span>
                     </header>
                     <div class="chat-wrap">
-                    <div class="chat" id="botChat" aria-live="polite"></div>
+                    <div class="chat" id="botChat"></div>
+                    <div id="chatLive" class="visually-hidden" aria-live="polite"></div>
                     <div class="ipad-finale" id="ipadFinale" hidden>
                       <b>3:00</b>
                       <span>Собственник потратил 3 минуты</span>
@@ -265,6 +279,9 @@
                   </div>
                 </div>
               </div>
+              <span class="home-ind" aria-hidden="true"></span>
+            </div>
+            </div>
             </div>
           </div>
         </div>
@@ -278,7 +295,9 @@
           </div>
         </div>
         </div>
+        <a class="skip-demo" href="#afterDemo">Пропустить демо</a>
         </div>
+        <div id="afterDemo"></div>
         <div class="product-foot">
         <div class="hud">
           <div id="hudBal"><small>Остатки</small><span>4 820 000 ₽</span></div>
@@ -430,28 +449,31 @@
           <button type="button" class="is-on" data-side="before" aria-selected="true">До</button>
           <button type="button" data-side="after" aria-selected="false">После</button>
         </div>
-        <div class="compare" id="compare" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="56" aria-label="Сравнение: точка А до и точка Б после">
-          <article class="ccard c-before">
-            <span class="c-stage">Точка А • до</span>
-            <h3>Прибыль — 20-го числа следующего месяца</h3>
-            <ul>
-              <li>Реальная прибыль видна только через 20 дней, в Excel</li>
-              <li>2 точки из 5 работают в скрытый минус</li>
-              <li>Перерасход материалов и ФОТ никого не тревожит</li>
-            </ul>
-            <p class="c-num"><b data-scramble>10 дней</b><span>сбор одного отчёта по сети</span></p>
-          </article>
-          <article class="ccard c-after">
-            <span class="c-stage">Точка Б • после</span>
-            <h3>Деньги нашлись в первый месяц</h3>
-            <ul>
-              <li>Перерасход по расходникам: 340 000 ₽</li>
-              <li>Кассовый разрыв перед ФОТ: 1 200 000 ₽ предотвращён</li>
-              <li>Отключена убыточная акция на имплантацию</li>
-            </ul>
-            <p class="c-num"><b data-scramble>утро следующего дня</b><span>когда виден отчёт по сети</span></p>
-          </article>
-          <button type="button" class="compare-handle" id="compareHandle" tabindex="-1" aria-hidden="true"></button>
+        <div class="compare" id="compare">
+          <div class="compare-wash" aria-hidden="true"></div>
+          <div class="compare-head">
+            <span>До подключения</span>
+            <span>После: первый месяц</span>
+          </div>
+          <div class="compare-row" data-before="10 дней — сбор одного отчёта по сети" data-after="утро следующего дня">
+            <span>Отчёт</span><b class="compare-val"></b>
+          </div>
+          <div class="compare-row" data-before="Реальная прибыль видна только через 20 дней, в Excel" data-after="ежедневный P&amp;L по точкам">
+            <span>Прибыль</span><b class="compare-val"></b>
+          </div>
+          <div class="compare-row" data-before="2 точки из 5 работают в скрытый минус" data-after="Лучшая и худшая точка — сразу.">
+            <span>Точки</span><b class="compare-val"></b>
+          </div>
+          <div class="compare-row" data-before="Перерасход материалов и ФОТ никого не тревожит" data-after="Перерасход по расходникам: 340 000 ₽">
+            <span>Расходники</span><b class="compare-val"></b>
+          </div>
+          <div class="compare-row" data-before="Прибыль — 20-го числа следующего месяца" data-after="Кассовый разрыв перед ФОТ: 1 200 000 ₽ предотвращён">
+            <span>Разрыв</span><b class="compare-val"></b>
+          </div>
+          <div class="compare-row" data-before="Деньги нашлись в первый месяц" data-after="Отключена убыточная акция на имплантацию">
+            <span>Акция</span><b class="compare-val"></b>
+          </div>
+          <button type="button" class="compare-handle" id="compareHandle" role="slider" aria-valuemin="8" aria-valuemax="92" aria-valuenow="56" aria-label="Граница: до и после"></button>
         </div>
         <article class="ccard c-mid">
           <span class="c-stage">Внедрение</span>
