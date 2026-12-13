@@ -882,7 +882,7 @@ h1 em, h2 em, blockquote em {
 .v-window {
   margin-top: 22px;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   scrollbar-width: thin;
   scrollbar-color: rgba(204, 251, 241, .45) transparent;
 }
