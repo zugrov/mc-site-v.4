@@ -492,7 +492,8 @@ h1 em, h2 em, blockquote em {
 .meter i { display: block; height: 100%; background: var(--accent); }
 
 .ticker, .foot-marquee { overflow: hidden; border-block: 1px solid var(--line); }
-.ticker-track { display: flex; width: max-content; will-change: transform; }
+.ticker-track { display: flex; width: max-content; }
+.ticker-track.is-running { will-change: transform; }
 .ticker-group { display: flex; }
 .ticker-group span {
   padding: 16px 28px;
@@ -596,6 +597,18 @@ h1 em, h2 em, blockquote em {
   border-radius: calc(var(--device-w) * 0.055 - var(--bezel));
   background: #060607;
   color: var(--paper);
+}
+.device-veil,
+.device-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.device-veil { background: #000; opacity: 0; }
+.device-glare {
+  opacity: 0;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .9) 50%, transparent 62%);
 }
 .device-ui {
   position: absolute;

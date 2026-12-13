@@ -387,24 +387,46 @@
     finishChat();
   }
 
+  var typeTween = null;
+
   function paintTyped(html) {
     var token = paintToken + 1;
     paintToken = token;
+    if (typeTween) {
+      typeTween.kill();
+      typeTween = null;
+    }
     $('botChat').innerHTML = html;
     var bubbleEl = $('botChat').querySelector('.msg.bot:last-child .bubble');
     if (!bubbleEl || prefersReduced() || !window.gsap) {
       finishChat();
       return;
     }
-    var saved = bubbleEl.innerHTML;
-    bubbleEl.innerHTML = '<span class="typing"><i></i><i></i><i></i>'
-      + '<span class="visually-hidden">бот печатает</span></span>';
-    window.setTimeout(function () {
-      if (token !== paintToken) return;
-      bubbleEl.innerHTML = saved;
-      finishChat();
-      window.gsap.fromTo(bubbleEl, { scale: 0.96 }, { scale: 1, duration: 0.35, ease: 'power2.out' });
-    }, 600);
+    var content = document.createElement('div');
+    content.className = 'type-body';
+    while (bubbleEl.firstChild) content.appendChild(bubbleEl.firstChild);
+    var typing = document.createElement('span');
+    typing.className = 'typing';
+    typing.innerHTML = '<i></i><i></i><i></i>'
+      + '<span class="visually-hidden">бот печатает</span>';
+    bubbleEl.appendChild(typing);
+    bubbleEl.appendChild(content);
+    window.gsap.set(content, { autoAlpha: 0, scale: 0.96 });
+    typeTween = window.gsap.timeline({
+      onComplete: function () {
+        if (token !== paintToken) return;
+        typeTween = null;
+        typing.remove();
+        finishChat();
+      },
+    });
+    typeTween.to(typing, { autoAlpha: 0, duration: 0.15 }, 0.25);
+    typeTween.to(content, {
+      autoAlpha: 1,
+      scale: 1,
+      duration: 0.25,
+      ease: 'power2.out',
+    }, 0.28);
   }
 
   function renderStage(next) {

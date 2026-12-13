@@ -441,11 +441,28 @@
   function initMarquee(track) {
     var group = track.firstElementChild;
     if (!group) return;
+    var host = track.closest('.ticker, .foot-marquee') || track;
     track.appendChild(group.cloneNode(true));
     var x = 0;
     var speed = 0.45;
     var target = 0.45;
     var skew = 0;
+    var width = group.offsetWidth || 1;
+    var isOnScreen = false;
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        width = group.offsetWidth || 1;
+      }).observe(group);
+    }
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        isOnScreen = entries[0].isIntersecting;
+        track.classList.toggle('is-running', isOnScreen);
+      }).observe(host);
+    } else {
+      isOnScreen = true;
+      track.classList.add('is-running');
+    }
     window.ScrollTrigger.create({
       start: 0,
       end: 'max',
@@ -456,8 +473,8 @@
       },
     });
     window.gsap.ticker.add(function () {
+      if (!isOnScreen) return;
       speed += (target - speed) * 0.06;
-      var width = group.offsetWidth || 1;
       x -= speed * 1.6;
       if (x <= -width) x += width;
       if (x > 0) x -= width;
@@ -623,13 +640,51 @@
     window.addEventListener('keydown', abort, { once: true });
   }
 
+  function pinStart() {
+    var raw = getComputedStyle(document.documentElement).getPropertyValue('--nav-h');
+    var nav = parseFloat(raw) || 72;
+    return 'top top+=' + (nav + 16);
+  }
+
+  function initPrologue() {
+    if (!isDesktop() || reduced) return;
+    var body = document.querySelector('#ipad .device-body');
+    var veil = document.querySelector('#ipad .device-veil');
+    var glare = fine ? document.querySelector('#ipad .device-glare') : null;
+    if (!body) return;
+    window.gsap.set(body, { transformOrigin: '50% 80%' });
+    function applyPrologue(p) {
+      window.gsap.set(body, {
+        rotateX: 22 * (1 - p),
+        y: 60 * (1 - p),
+        scale: 0.9 + 0.1 * p,
+      });
+      if (veil) veil.style.opacity = String(0.6 * (1 - p));
+      if (glare) {
+        glare.style.opacity = p > 0.08 && p < 0.82 ? '0.06' : '0';
+        glare.style.transform = 'translateX(' + (-120 + p * 240) + '%)';
+      }
+    }
+    window.ScrollTrigger.create({
+      trigger: '#demoStage',
+      start: 'top bottom',
+      end: pinStart,
+      scrub: true,
+      onUpdate: function (self) {
+        var p = self.progress;
+        if (!self.isActive && p === 0) p = 1;
+        applyPrologue(p);
+      },
+    });
+  }
+
   function initProductPin() {
     if (!isDesktop() || !window.PremiumIpad) return;
-    var nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72;
+    initPrologue();
     window.ScrollTrigger.create({
       id: 'productPin',
       trigger: '#demoStage',
-      start: 'top top+=' + (nav + 16),
+      start: pinStart,
       end: function () { return '+=' + Math.round(window.innerHeight * 4.9); },
       pin: true,
       scrub: 0.6,
@@ -637,8 +692,13 @@
       invalidateOnRefresh: true,
       onUpdate: function (self) {
         var ipad = window.PremiumIpad;
-        if (!ipad.isFree() && !ipad.isPlaying()) ipad.setProgress(self.progress);
-        markFeature(featureIndex(self.progress));
+        var progress = 0.1 + self.progress * 0.9;
+        if (!ipad.isFree() && !ipad.isPlaying()) ipad.setProgress(progress);
+        markFeature(featureIndex(progress));
+      },
+      onLeaveBack: function () {
+        var ipad = window.PremiumIpad;
+        if (ipad && !ipad.isFree() && !ipad.isPlaying()) ipad.setProgress(0);
       },
     });
   }
@@ -669,30 +729,49 @@
 
   function initCursorGlow() {
     var glow = document.getElementById('cursorGlow');
-    if (!glow || !fine || !isDesktop()) return;
-    glow.style.opacity = '1';
-    window.addEventListener('pointermove', function (event) {
-      var x = event.clientX - 160;
-      var y = event.clientY - 160;
-      glow.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
-    }, { passive: true });
+    if (!glow || !fine || !isDesktop() || reduced) return null;
+    var xTo = window.gsap.quickTo(glow, 'x', { duration: 0.45, ease: 'power3.out' });
+    var yTo = window.gsap.quickTo(glow, 'y', { duration: 0.45, ease: 'power3.out' });
+    return function (event, visible) {
+      glow.style.opacity = visible ? '1' : '0';
+      if (!event) return;
+      xTo(event.clientX - 160);
+      yTo(event.clientY - 160);
+    };
   }
 
   function initCursor() {
     if (!fine || !isDesktop()) return;
-    initCursorGlow();
+    var moveGlow = initCursorGlow();
     var lens = document.getElementById('lens');
-    lens.style.display = 'grid';
+    if (!lens) return;
+    var label = lens.querySelector('span');
+    var seen = false;
     var xTo = window.gsap.quickTo(lens, 'x', { duration: 0.35, ease: 'power3.out' });
     var yTo = window.gsap.quickTo(lens, 'y', { duration: 0.35, ease: 'power3.out' });
+    function hide() {
+      lens.classList.add('is-off');
+      if (moveGlow) moveGlow(null, false);
+    }
     window.addEventListener('pointermove', function (event) {
+      if (!seen) {
+        seen = true;
+        lens.style.display = 'grid';
+      }
       xTo(event.clientX);
       yTo(event.clientY);
       var field = event.target.closest('input, textarea, select, .contact-form');
-      var onDevice = event.target.closest('.ipad');
+      var onDevice = event.target.closest('#ipad');
+      var onHandle = event.target.closest('#compareHandle');
+      var onChapter = event.target.closest('.feat');
       lens.classList.toggle('is-off', Boolean(field));
-      lens.classList.toggle('is-hot', Boolean(onDevice) && !field);
+      lens.classList.toggle('is-hot', !field && Boolean(onDevice || onHandle || onChapter));
+      if (label) {
+        label.textContent = onHandle ? 'Потяните' : (onChapter ? 'Перейти' : 'Нажмите');
+      }
+      if (moveGlow) moveGlow(event, true);
     });
+    window.addEventListener('pointerleave', hide);
   }
 
   function initActiveNav() {
