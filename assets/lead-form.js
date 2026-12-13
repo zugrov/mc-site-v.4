@@ -304,6 +304,9 @@
         return;
       }
       if (field.name) {
+        if (field.name === 'client_id_missing') {
+          return;
+        }
         if (field.name === 'product') {
           var product = field.value.trim();
           if (product) data.product = product;

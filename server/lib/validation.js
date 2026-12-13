@@ -68,7 +68,15 @@ const trackingSchema = z.object({
   utm_campaign_name: z.string().max(200).optional(),
   yclid: z.string().max(200).optional(),
   client_id: z.string().max(200).optional(),
-  client_id_missing: z.boolean().optional(),
+  client_id_missing: z.preprocess(
+    (value) => {
+      if (value === '') return undefined;
+      if (value === 'true') return true;
+      if (value === 'false') return false;
+      return value;
+    },
+    z.boolean().optional(),
+  ),
   user_agent: z.string().max(500).optional(),
   fast_submit: z.boolean().optional(),
   product: z.enum(['premium']).optional(),
