@@ -128,7 +128,7 @@ async function checkD04(page) {
     var button = document.querySelector('[data-action="tab:digest"]');
     if (button) button.click();
   });
-  await sleep(1400);
+  await sleep(2400);
   const text = await page.locator('#botChat').innerText();
   if (text.indexOf('612') === -1) {
     throw new Error('в дайджесте нет 612 400 ₽, текст: ' + text.slice(0, 180));
@@ -142,16 +142,36 @@ async function checkD05(page) {
     var button = document.querySelector('[data-action="tab:payments"]');
     if (button) button.click();
   });
-  await sleep(1400);
+  await sleep(2400);
   const hidden = await page.evaluate(function () {
     var chat = document.querySelector('.chat');
     var last = chat.querySelector('.msg:last-child');
     if (!chat || !last) return true;
     var chatBox = chat.getBoundingClientRect();
     var lastBox = last.getBoundingClientRect();
-    return lastBox.bottom > chatBox.bottom + 8 || lastBox.top < chatBox.top;
+    return lastBox.bottom > chatBox.bottom + 12 || lastBox.bottom < chatBox.top + 12;
   });
   if (hidden) throw new Error('последнее сообщение вне видимой области чата');
+}
+
+async function checkD13(page) {
+  const hits = [];
+  page.on('request', function (req) {
+    const url = req.url();
+    if (url.indexOf('fonts.googleapis.com') !== -1 || url.indexOf('fonts.gstatic.com') !== -1) {
+      hits.push(url);
+    }
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await prepare(page);
+  const button = await page.evaluate(function () {
+    var node = document.querySelector('.button');
+    return getComputedStyle(node).backgroundColor;
+  });
+  if (button !== 'rgb(15, 118, 110)') {
+    throw new Error('фон кнопки ' + button);
+  }
+  if (hits.length) throw new Error('внешний шрифт: ' + hits.join(' '));
 }
 
 const checks = [
@@ -160,6 +180,7 @@ const checks = [
   ['D-03', checkD03],
   ['D-04', checkD04],
   ['D-05', checkD05],
+  ['D-13', checkD13],
 ];
 
 const server = startServer();

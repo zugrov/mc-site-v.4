@@ -361,41 +361,44 @@
     return '<div class="msg ' + (who || 'bot') + '"><div class="bubble">' + html + '</div></div>';
   }
 
-  function writeChat(html) {
-    $('botChat').innerHTML = html;
+  var chatFollows = true;
+
+  function stickChat() {
+    var chat = document.querySelector('#product .chat');
+    if (!chat) return;
+    if (!chatFollows) return;
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function finishChat() {
     var host = window.PremiumFx;
     if (host && host.rollOdometers) host.rollOdometers($('botChat'));
+    stickChat();
   }
 
   function paint(html) {
     paintToken += 1;
-    writeChat(html);
+    $('botChat').innerHTML = html;
+    finishChat();
   }
 
   function paintTyped(html) {
     var token = paintToken + 1;
     paintToken = token;
-    writeChat(html);
-    if (prefersReduced() || !window.gsap) return;
-    var last = $('botChat').querySelector('.msg.bot:last-child');
-    if (!last) return;
-    var saved = last.innerHTML;
-    last.innerHTML = '<div class="bubble typing"><i></i><i></i><i></i>'
-      + '<span class="visually-hidden">бот печатает</span></div>';
+    $('botChat').innerHTML = html;
+    var bubbleEl = $('botChat').querySelector('.msg.bot:last-child .bubble');
+    if (!bubbleEl || prefersReduced() || !window.gsap) {
+      finishChat();
+      return;
+    }
+    var saved = bubbleEl.innerHTML;
+    bubbleEl.innerHTML = '<span class="typing"><i></i><i></i><i></i>'
+      + '<span class="visually-hidden">бот печатает</span></span>';
     window.setTimeout(function () {
       if (token !== paintToken) return;
-      last.innerHTML = saved;
-      var bubbleEl = last.querySelector('.bubble');
-      if (!bubbleEl) return;
+      bubbleEl.innerHTML = saved;
+      finishChat();
       window.gsap.fromTo(bubbleEl, { scale: 0.96 }, { scale: 1, duration: 0.35, ease: 'power2.out' });
-      if (bubbleEl.children.length) {
-        window.gsap.from(bubbleEl.children, {
-          y: 6,
-          opacity: 0,
-          stagger: 0.05,
-          duration: 0.28,
-        });
-      }
     }, 600);
   }
 
@@ -455,17 +458,10 @@
     }
   }
 
-  function releasePin() {
-    if (!window.ScrollTrigger) return;
-    var pin = window.ScrollTrigger.getById('productPin');
-    if (pin) pin.kill(false);
-  }
-
   function enterFree() {
     if (mode === 'free') return;
     mode = 'free';
     stopPlay();
-    releasePin();
     showLock(false);
     setBanner(false);
     $('ipadUnread').hidden = false;
@@ -595,6 +591,17 @@
       }
       onAction(button.getAttribute('data-action'));
     });
+    var chat = document.querySelector('#product .chat');
+    if (chat) {
+      function noteChatScroll() {
+        window.setTimeout(function () {
+          var gap = chat.scrollHeight - chat.scrollTop - chat.clientHeight;
+          chatFollows = gap <= 80;
+        }, 40);
+      }
+      chat.addEventListener('wheel', noteChatScroll, { passive: true });
+      chat.addEventListener('touchmove', noteChatScroll, { passive: true });
+    }
     $('chatsBack').addEventListener('click', function () {
       $('ipadChats').classList.toggle('is-open');
     });

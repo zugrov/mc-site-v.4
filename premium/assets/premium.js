@@ -341,12 +341,19 @@
     if (!window.SplitText) return;
     document.querySelectorAll('h1, h2').forEach(function (heading) {
       var split = new window.SplitText(heading, { type: 'lines,words', mask: 'lines' });
+      split.lines.forEach(function (line) {
+        var mask = line.parentElement;
+        if (!mask || mask === heading) return;
+        mask.style.paddingBlock = '.08em .16em';
+        mask.style.marginBlock = '-.08em -.16em';
+      });
       window.gsap.from(split.lines, {
         yPercent: 110,
         stagger: 0.08,
         duration: 1.1,
         ease: 'expo.out',
         scrollTrigger: { trigger: heading, start: 'top 88%' },
+        onComplete: function () { split.revert(); },
       });
       var accent = heading.querySelector('em');
       if (accent) {
