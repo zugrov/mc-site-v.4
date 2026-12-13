@@ -581,18 +581,16 @@
     }
     sizeStrip();
     frame.addEventListener('scroll', sync, { passive: true });
-    section.addEventListener('wheel', function (event) {
+    frame.addEventListener('wheel', function (event) {
       if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
       var max = frame.scrollWidth - frame.clientWidth;
       if (max <= 0) return;
-      var atStart = frame.scrollLeft <= 0 && event.deltaY < 0;
-      var atEnd = frame.scrollLeft >= max - 1 && event.deltaY > 0;
-      if (atStart || atEnd) return;
+      var next = Math.min(max, Math.max(0, frame.scrollLeft + event.deltaY));
+      if (Math.abs(next - frame.scrollLeft) < 1) return;
       event.preventDefault();
       event.stopPropagation();
-      var next = frame.scrollLeft + event.deltaY;
-      frame.scrollLeft = Math.min(max, Math.max(0, next));
-    }, { passive: false, capture: true });
+      frame.scrollLeft = next;
+    }, { passive: false });
     window.addEventListener('resize', function () {
       sizeStrip();
       sync();
@@ -602,10 +600,10 @@
 
   function featureIndex(progress) {
     if (progress < 0.18) return -1;
-    if (progress < 0.36) return 0;
-    if (progress < 0.52) return 1;
-    if (progress < 0.68) return 2;
-    if (progress < 0.84) return 3;
+    if (progress < 0.62) return 0;
+    if (progress < 0.74) return 1;
+    if (progress < 0.84) return 2;
+    if (progress < 0.93) return 3;
     return 4;
   }
 

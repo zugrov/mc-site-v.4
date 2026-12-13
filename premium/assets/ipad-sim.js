@@ -165,19 +165,26 @@
       + '</div></div>';
   }
 
-  function digestHtml() {
+  function digestParts() {
     var gap = minForecast();
     var risk = gap < 0
       ? '<div class="b-risk bad flash-neg">Разрыв ' + nf.format(-gap) + ' ₽ · пик через 6 дн.</div>'
       : '<div class="b-risk ok">Разрыв закрыт · запас ' + nf.format(gap) + ' ₽</div>';
-    return '<div class="b-title">Утренний дайджест · 5 точек</div>'
-      + '<div class="b-row"><span>Выручка за вчера</span><b class="odo-host" data-odo="612400">612 400 ₽</b></div>'
-      + '<div class="b-row"><span>План / факт месяца</span><b>104,2 %</b></div>'
-      + '<div class="b-row"><span>Нал / безнал / эквайринг</span><b>'
-      + nf.format(state.cash) + ' / ' + nf.format(state.bank) + ' / ' + nf.format(state.acq) + '</b></div>'
-      + '<div class="b-row"><span>Остатки всего</span><b class="odo-host" data-odo="' + total() + '">'
-      + money(total()) + '</b></div>'
-      + risk;
+    return [
+      '<div class="b-title">Утренний дайджест · 5 точек</div>',
+      '<div class="b-row"><span>Выручка за вчера</span>'
+        + '<b class="odo-host" data-odo="612400">612 400 ₽</b></div>',
+      '<div class="b-row"><span>План / факт месяца</span><b>104,2 %</b></div>',
+      '<div class="b-row"><span>Нал / безнал / эквайринг</span><b>'
+        + nf.format(state.cash) + ' / ' + nf.format(state.bank) + ' / ' + nf.format(state.acq) + '</b></div>',
+      '<div class="b-row"><span>Остатки всего</span><b class="odo-host" data-odo="' + total() + '">'
+        + money(total()) + '</b></div>',
+      risk,
+    ];
+  }
+
+  function digestHtml() {
+    return digestParts().join('');
   }
 
   function pointsHtml() {
@@ -439,6 +446,7 @@
       setBanner(next === 1);
       showLock(true);
       setClock(next === 0 ? '08:58' : '09:00');
+      $('botChat').innerHTML = '';
       syncHud();
       return;
     }
@@ -465,16 +473,55 @@
     syncHud();
   }
 
+  var DIGEST_FROM = 0.18;
+  var DIGEST_TO = 0.62;
+  var digestShown = -1;
+
+  function stageFrom(value) {
+    if (value < 0.1) return 0;
+    if (value < DIGEST_FROM) return 1;
+    if (value < DIGEST_TO) return 2;
+    if (value < 0.74) return 3;
+    if (value < 0.84) return 4;
+    if (value < 0.93) return 5;
+    return 6;
+  }
+
+  function applyDigestStep(value) {
+    var parts = digestParts();
+    var span = DIGEST_TO - DIGEST_FROM;
+    var local = span > 0 ? (value - DIGEST_FROM) / span : 1;
+    local = Math.max(0, Math.min(1, local));
+    var count = Math.min(parts.length, Math.floor(local * parts.length) + 1);
+    if (count === digestShown) return;
+    var entering = digestShown < 0;
+    digestShown = count;
+    setClock('09:00');
+    showLock(false);
+    paint(bubble(parts.slice(0, count).join('')));
+    if (!entering) return;
+    dismissBannerInto($('botChat').querySelector('.msg'));
+    flashGap();
+    syncHud();
+  }
+
   function setProgress(progress) {
     if (mode === 'free') return;
     var value = Math.max(0, Math.min(1, progress));
-    var next = value < 0.1 ? 0
-      : value < 0.18 ? 1
-      : value < 0.36 ? 2
-      : value < 0.52 ? 3
-      : value < 0.68 ? 4
-      : value < 0.84 ? 5
-      : 6;
+    var next = stageFrom(value);
+    if (next === 2) {
+      if (stage !== 2) {
+        var opening = stage < 2;
+        stage = 2;
+        $('ipadUnread').hidden = false;
+        $('ipadFinale').hidden = true;
+        if (!opening) setBanner(false);
+        digestShown = -1;
+      }
+      applyDigestStep(value);
+      return;
+    }
+    digestShown = -1;
     if (next !== stage) renderStage(next);
   }
 
@@ -596,10 +643,7 @@
     });
     var replay = $('finaleReplay');
     if (replay) replay.addEventListener('click', playMorning);
-    $('tourBtn').addEventListener('click', function () {
-      if (window.PremiumTour) window.PremiumTour();
-      else playMorning();
-    });
+    $('tourBtn').addEventListener('click', playMorning);
     $('resetBtn').addEventListener('click', resetDemo);
     $('botForm').addEventListener('submit', function (event) {
       event.preventDefault();
