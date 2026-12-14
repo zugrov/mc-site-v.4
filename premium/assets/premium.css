@@ -1117,12 +1117,15 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 .vs-table thead th:last-child,
 .vs-table td:last-child { background: rgba(13, 148, 136, .1); color: var(--ink); font-weight: 700; }
 .founder-grid { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 40px; align-items: center; }
+.founder-grid picture { display: block; min-width: 0; }
 .founder-grid img {
   width: 100%;
+  height: auto;
   aspect-ratio: 3 / 4;
   object-fit: cover;
   object-position: center top;
   border-radius: 18px;
+  background: #141615;
 }
 .founder-facts { margin-top: 8px; list-style: none; }
 .founder-facts li { margin-top: 14px; color: var(--muted); }

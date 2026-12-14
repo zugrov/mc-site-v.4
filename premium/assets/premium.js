@@ -260,12 +260,16 @@
     if (!reduced && window.ScrollTrigger) {
       window.ScrollTrigger.create({
         trigger: root,
-        start: 'top 42%',
-        end: '+=55%',
+        start: 'top 36%',
+        end: '+=80%',
         scrub: 0.35,
         onUpdate: function (self) {
           if (dragging) return;
-          setRatio(0.08 + self.progress * 0.84);
+          var passed = Math.max(0, (self.progress - 0.45) / 0.55);
+          var ratio = 0.08 + passed * 0.84;
+          if (self.ratio != null && Math.abs(self.ratio - ratio) < 0.004) return;
+          self.ratio = ratio;
+          setRatio(ratio);
         },
       });
     }
@@ -305,15 +309,6 @@
     var held = false;
     fold.open = true;
 
-    function measure() {
-      var prev = body.style.height;
-      body.style.height = 'auto';
-      var full = body.offsetHeight;
-      body.style.height = prev;
-      return full;
-    }
-
-    var full = measure();
     if (summary) {
       summary.addEventListener('click', function (event) {
         event.preventDefault();
@@ -327,13 +322,12 @@
       start: 'top 78%',
       end: 'top 40%',
       scrub: true,
-      onRefresh: function (self) {
-        full = measure();
-        if (!held) body.style.height = Math.round(full * self.progress) + 'px';
-      },
       onUpdate: function (self) {
         if (held) return;
-        body.style.height = Math.round(full * self.progress) + 'px';
+        var full = body.scrollHeight;
+        var next = Math.round(full * self.progress);
+        if (body.style.height === next + 'px') return;
+        body.style.height = next + 'px';
       },
     });
   }
