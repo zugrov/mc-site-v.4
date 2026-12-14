@@ -232,6 +232,7 @@
       root.style.setProperty('--split', (next * 100) + '%');
       handle.setAttribute('aria-valuenow', String(Math.round(next * 100)));
       var line = root.getBoundingClientRect().left + root.getBoundingClientRect().width * next;
+      var mostlyAfter = next >= 0.5;
       rows.forEach(function (row) {
         var box = row.getBoundingClientRect();
         var after = box.left + box.width / 2 < line;
@@ -239,6 +240,13 @@
         var value = row.querySelector('.compare-val');
         if (!value) return;
         value.textContent = row.getAttribute(after ? 'data-after' : 'data-before');
+      });
+      var switcher = document.querySelector('.compare-switch');
+      if (!switcher) return;
+      switcher.querySelectorAll('[data-side]').forEach(function (item) {
+        var on = (item.getAttribute('data-side') === 'after') === mostlyAfter;
+        item.classList.toggle('is-on', on);
+        item.setAttribute('aria-selected', on ? 'true' : 'false');
       });
     }
 
@@ -248,7 +256,19 @@
       return (event.clientX - box.left) / box.width;
     }
 
-    setRatio(0.56);
+    setRatio(0.08);
+    if (!reduced && window.ScrollTrigger) {
+      window.ScrollTrigger.create({
+        trigger: root,
+        start: 'top 42%',
+        end: '+=55%',
+        scrub: 0.35,
+        onUpdate: function (self) {
+          if (dragging) return;
+          setRatio(0.08 + self.progress * 0.84);
+        },
+      });
+    }
     handle.addEventListener('pointerdown', function (event) {
       dragging = true;
       handle.setPointerCapture(event.pointerId);
@@ -273,13 +293,49 @@
         if (!button) return;
         var side = button.getAttribute('data-side');
         setRatio(side === 'after' ? 0.9 : 0.1);
-        switcher.querySelectorAll('[data-side]').forEach(function (item) {
-          var on = item === button;
-          item.classList.toggle('is-on', on);
-          item.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
       });
     }
+  }
+
+  function initItFold() {
+    var fold = document.querySelector('.it-fold');
+    var body = fold && fold.querySelector('.it-fold-body');
+    if (!fold || !body || !window.ScrollTrigger) return;
+    var summary = fold.querySelector('summary');
+    var held = false;
+    fold.open = true;
+
+    function measure() {
+      var prev = body.style.height;
+      body.style.height = 'auto';
+      var full = body.offsetHeight;
+      body.style.height = prev;
+      return full;
+    }
+
+    var full = measure();
+    if (summary) {
+      summary.addEventListener('click', function (event) {
+        event.preventDefault();
+        held = true;
+        fold.open = true;
+        body.style.height = 'auto';
+      }, true);
+    }
+    window.ScrollTrigger.create({
+      trigger: fold,
+      start: 'top 78%',
+      end: 'top 40%',
+      scrub: true,
+      onRefresh: function (self) {
+        full = measure();
+        if (!held) body.style.height = Math.round(full * self.progress) + 'px';
+      },
+      onUpdate: function (self) {
+        if (held) return;
+        body.style.height = Math.round(full * self.progress) + 'px';
+      },
+    });
   }
 
   function rollOdometers(scope) {
@@ -1157,6 +1213,7 @@
     }
     initClip();
     initStack();
+    initItFold();
     initActiveNav();
     if (window.ScrollTrigger) window.ScrollTrigger.sort();
     var refreshTimer;

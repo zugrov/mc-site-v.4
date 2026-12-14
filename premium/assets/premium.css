@@ -951,6 +951,10 @@ h1 em, h2 em, blockquote em {
   list-style: none;
 }
 .it-fold summary::-webkit-details-marker { display: none; }
+.it-fold-body { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .it-fold-body { height: 0; }
+}
 .it-fold .banks { padding: 0 22px 22px; }
 .it-fold .it-fold-extra { padding: 0 22px 22px; }
 .pipe ul, .check-list { margin-top: 12px; list-style: none; }
@@ -1220,8 +1224,20 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 
 .site-footer { position: relative; z-index: 1; padding: 0 0 28px; background: #080909; border-top: 1px solid var(--line); overflow: hidden; }
 .wordmark { display: flex; align-items: center; gap: 18px; padding-top: 10px; padding-bottom: 20px; }
-.wordmark img { width: 64px; height: 64px; }
-.wordmark-lines { font-size: 17vw; font-weight: 500; letter-spacing: -.06em; line-height: .86; }
+.wordmark img { width: 64px; height: 64px; flex: none; }
+.wordmark-lines {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+  font-weight: 500;
+  letter-spacing: -.06em;
+  line-height: .86;
+}
+.wordmark-lines span {
+  display: block;
+  white-space: nowrap;
+  font-size: min(17vw, 24.6cqi);
+}
 .footer-grid { display: grid; grid-template-columns: 1.35fr .75fr .85fr .65fr; gap: 28px; padding-top: 10px; }
 .footer-grid p, .footer-label { color: var(--caption); font-size: 12px; }
 .footer-grid a { color: #9ba29a; font-size: 13px; }
