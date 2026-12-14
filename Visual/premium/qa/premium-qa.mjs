@@ -96,11 +96,11 @@ async function checkD02(page) {
   await prepare(page);
   const distance = await page.evaluate(function () {
     var pin = window.ScrollTrigger.getById('productPin');
-    return pin.end - pin.start;
+    return { span: pin.end - pin.start, expected: Math.round(window.innerHeight * 0.6) };
   });
-  const min = 900 * 4;
-  if (distance < min) {
-    throw new Error('длина пина ' + Math.round(distance) + ' px, нужно не меньше ' + min);
+  // Пин больше не прокручивает сцены: это короткая зона захвата, 0.6 экрана.
+  if (Math.abs(distance.span - distance.expected) > 40) {
+    throw new Error('длина пина ' + Math.round(distance.span) + ' px, ожидалось около ' + distance.expected);
   }
 }
 
@@ -132,11 +132,11 @@ async function checkD04(page) {
     var button = document.querySelector('[data-action="tab:digest"]');
     if (button) button.click();
   });
-  await sleep(2400);
-  const text = await page.locator('#botChat').innerText();
-  if (text.indexOf('612') === -1) {
-    throw new Error('в дайджесте нет 612 400 ₽, текст: ' + text.slice(0, 180));
-  }
+  await page.waitForFunction(function () {
+    var chat = document.getElementById('botChat');
+    if (!chat) return false;
+    return chat.innerText.replace(/\s/g, '').indexOf('612400₽') !== -1;
+  }, { timeout: 6000 });
 }
 
 async function checkD05(page) {
@@ -153,7 +153,7 @@ async function checkD05(page) {
     if (!chat || !last) return true;
     var chatBox = chat.getBoundingClientRect();
     var lastBox = last.getBoundingClientRect();
-    return lastBox.bottom > chatBox.bottom + 12 || lastBox.bottom < chatBox.top + 12;
+    return lastBox.top < chatBox.top - 8 || lastBox.top > chatBox.bottom - 8;
   });
   if (hidden) throw new Error('последнее сообщение вне видимой области чата');
 }

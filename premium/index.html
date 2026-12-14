@@ -22,7 +22,7 @@
   <link rel="preload" href="/premium/assets/fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/premium/assets/fonts/manrope-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/premium/assets/fonts/manrope-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/premium/assets/premium.css?v=20261213e">
+  <link rel="stylesheet" href="/premium/assets/premium.css?v=20261214b">
   <script src="/assets/cookie-consent.js?v=20261208c"></script>
 </head>
 <body class="premium">
@@ -252,7 +252,7 @@
                       <span><b>maxima premium</b><small id="botStatus">бот · сеть «ДентаЛюкс»</small></span>
                     </header>
                     <div class="chat-wrap">
-                    <div class="chat" id="botChat"></div>
+                    <div class="chat" id="botChat" data-lenis-prevent></div>
                     <div id="chatLive" class="visually-hidden" aria-live="polite"></div>
                     <div class="ipad-finale" id="ipadFinale" hidden>
                       <b>3:00</b>
@@ -287,6 +287,10 @@
             </div>
           </div>
         </div>
+        <div class="scene-step">
+          <button type="button" class="button button-ghost button-s" id="sceneBack">← Назад</button>
+          <button type="button" class="button button-s" id="sceneNext">Далее →</button>
+        </div>
         <div class="demo-controls">
           <button type="button" class="button button-s" id="tourBtn">▶ Утро собственника</button>
           <button type="button" class="button button-ghost button-s" id="resetBtn">↺ Сбросить</button>
@@ -297,7 +301,7 @@
           </div>
         </div>
         </div>
-        <a class="skip-demo" href="#afterDemo">Пропустить демо</a>
+        <a class="skip-demo" href="#afterDemo">Пропустить демо ↓</a>
         </div>
         <div id="afterDemo"></div>
         <div class="product-foot">
@@ -321,7 +325,12 @@
         <p class="eyebrow"><span class="sec-index">04 / 08</span><span class="eyebrow-dot"></span>Отрасли</p>
         <h2>Заточены под сети с быстрым движением денег.</h2>
         <p class="lead">Один набор отчётов и лимитов на отрасль. Он работает у всех клиентов этой сети. Выберите свою.</p>
-        <p class="v-progress" id="vProgress"><span id="vIndex">01 / 04</span><i></i></p>
+        <div class="v-progress" id="vProgress">
+          <button type="button" class="v-arrow" id="vPrev" aria-label="Предыдущая отрасль">←</button>
+          <span id="vIndex">01 / 04</span>
+          <i></i>
+          <button type="button" class="v-arrow" id="vNext" aria-label="Следующая отрасль">→</button>
+        </div>
       </div>
       <div class="v-window">
         <div class="v-track" id="vTrack">
@@ -402,6 +411,7 @@
         </div>
         <details class="it-fold">
           <summary>Для вашего IT и бухгалтерии</summary>
+          <div class="it-fold-body">
           <div class="banks">
             <article class="bank-row">
               <h3>Т-Банк • T-API</h3>
@@ -424,6 +434,7 @@
               <li><b>n8n и PostgreSQL — на российском VPS.</b> Никаких зарубежных облаков с вашими выписками.</li>
             </ul>
             <p class="mis-note">МИС без простого API? Для MVP достаточно автовыгрузки Excel/CSV по расписанию. Прямой коннектор разрабатываем, когда на одной системе набирается 3–5 клиентов.</p>
+          </div>
           </div>
         </details>
         <div class="bank-grid">
@@ -864,8 +875,8 @@
   <script src="/premium/assets/vendor/gsap.min.js"></script>
   <script src="/premium/assets/vendor/ScrollTrigger.min.js"></script>
   <script src="/premium/assets/vendor/lenis.min.js"></script>
-  <script src="/premium/assets/ipad-sim.js?v=20261213e"></script>
-  <script src="/premium/assets/premium.js?v=20261213e"></script>
+  <script src="/premium/assets/ipad-sim.js?v=20261213f"></script>
+  <script src="/premium/assets/premium.js?v=20261214b"></script>
   <script src="/assets/lead-form.js?v=20261208c"></script>
   <noscript><style>#loader{display:none}</style></noscript>
 </body>

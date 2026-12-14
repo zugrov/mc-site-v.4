@@ -73,11 +73,14 @@
   function scrollTo(target) {
     var node = typeof target === 'string' ? document.querySelector(target) : target;
     if (!node) return;
+    window.__navigating = true;
+    function done() { window.__navigating = false; }
     if (window.lenis && !reduced) {
-      window.lenis.scrollTo(node, { duration: 1.4 });
+      window.lenis.scrollTo(node, { duration: 1.4, onComplete: done });
       return;
     }
     node.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    window.setTimeout(done, reduced ? 0 : 1500);
   }
 
   var DEMO_INDUSTRY = {
@@ -196,7 +199,7 @@
         }
         if (link.id === 'heroTour' && window.PremiumIpad) {
           reachPremiumGoal('ipad_play');
-          beginTour();
+          startTour();
           return;
         }
         scrollTo(node);
@@ -229,6 +232,7 @@
       root.style.setProperty('--split', (next * 100) + '%');
       handle.setAttribute('aria-valuenow', String(Math.round(next * 100)));
       var line = root.getBoundingClientRect().left + root.getBoundingClientRect().width * next;
+      var mostlyAfter = next >= 0.5;
       rows.forEach(function (row) {
         var box = row.getBoundingClientRect();
         var after = box.left + box.width / 2 < line;
@@ -236,6 +240,13 @@
         var value = row.querySelector('.compare-val');
         if (!value) return;
         value.textContent = row.getAttribute(after ? 'data-after' : 'data-before');
+      });
+      var switcher = document.querySelector('.compare-switch');
+      if (!switcher) return;
+      switcher.querySelectorAll('[data-side]').forEach(function (item) {
+        var on = (item.getAttribute('data-side') === 'after') === mostlyAfter;
+        item.classList.toggle('is-on', on);
+        item.setAttribute('aria-selected', on ? 'true' : 'false');
       });
     }
 
@@ -245,7 +256,19 @@
       return (event.clientX - box.left) / box.width;
     }
 
-    setRatio(0.56);
+    setRatio(0.08);
+    if (!reduced && window.ScrollTrigger) {
+      window.ScrollTrigger.create({
+        trigger: root,
+        start: 'top 42%',
+        end: '+=55%',
+        scrub: 0.35,
+        onUpdate: function (self) {
+          if (dragging) return;
+          setRatio(0.08 + self.progress * 0.84);
+        },
+      });
+    }
     handle.addEventListener('pointerdown', function (event) {
       dragging = true;
       handle.setPointerCapture(event.pointerId);
@@ -270,13 +293,49 @@
         if (!button) return;
         var side = button.getAttribute('data-side');
         setRatio(side === 'after' ? 0.9 : 0.1);
-        switcher.querySelectorAll('[data-side]').forEach(function (item) {
-          var on = item === button;
-          item.classList.toggle('is-on', on);
-          item.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
       });
     }
+  }
+
+  function initItFold() {
+    var fold = document.querySelector('.it-fold');
+    var body = fold && fold.querySelector('.it-fold-body');
+    if (!fold || !body || !window.ScrollTrigger) return;
+    var summary = fold.querySelector('summary');
+    var held = false;
+    fold.open = true;
+
+    function measure() {
+      var prev = body.style.height;
+      body.style.height = 'auto';
+      var full = body.offsetHeight;
+      body.style.height = prev;
+      return full;
+    }
+
+    var full = measure();
+    if (summary) {
+      summary.addEventListener('click', function (event) {
+        event.preventDefault();
+        held = true;
+        fold.open = true;
+        body.style.height = 'auto';
+      }, true);
+    }
+    window.ScrollTrigger.create({
+      trigger: fold,
+      start: 'top 78%',
+      end: 'top 40%',
+      scrub: true,
+      onRefresh: function (self) {
+        full = measure();
+        if (!held) body.style.height = Math.round(full * self.progress) + 'px';
+      },
+      onUpdate: function (self) {
+        if (held) return;
+        body.style.height = Math.round(full * self.progress) + 'px';
+      },
+    });
   }
 
   function rollOdometers(scope) {
@@ -284,12 +343,13 @@
     (scope || document).querySelectorAll('[data-odo]').forEach(function (el) {
       if (el.dataset.rolled) return;
       el.dataset.rolled = '1';
-      var raw = el.getAttribute('data-odo');
-      var formatted = new Intl.NumberFormat('ru-RU').format(Number(raw));
+      var finalText = el.textContent;
+      var chars = Array.from(finalText);
+      var pending = chars.filter(function (char) { return /\d/.test(char); }).length;
+      if (!pending) return;
       el.textContent = '';
       el.classList.add('odo');
-      var pending = formatted.split('').filter(function (char) { return /\d/.test(char); }).length;
-      formatted.split('').forEach(function (char, index) {
+      chars.forEach(function (char, index) {
         if (!/\d/.test(char)) {
           var sep = document.createElement('span');
           sep.className = 'odo-sep';
@@ -312,14 +372,14 @@
         el.appendChild(col);
         window.gsap.to(strip, {
           yPercent: -Number(char) * 10,
-          duration: 1.1,
-          delay: index * 0.05,
+          duration: 0.9,
+          delay: index * 0.04,
           ease: 'power3.out',
           onComplete: function () {
             pending -= 1;
             if (pending > 0) return;
             el.classList.remove('odo');
-            el.textContent = formatted;
+            el.textContent = finalText;
           },
         });
       });
@@ -365,6 +425,15 @@
     window.gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
     window.gsap.ticker.lagSmoothing(0);
     window.lenis = lenis;
+    var hash = window.location.hash;
+    if (hash && hash !== '#product' && document.querySelector(hash)) {
+      window.__navigating = true;
+      lenis.scrollTo(hash, {
+        immediate: true,
+        force: true,
+        onComplete: function () { window.__navigating = false; },
+      });
+    }
     return lenis;
   }
 
@@ -562,87 +631,128 @@
     });
   }
 
-  function initVerticals() {
-    var section = document.getElementById('verticals');
-    var track = document.getElementById('vTrack');
-    var frame = track && track.parentElement;
+  function paintIndustry(progress) {
     var index = document.getElementById('vIndex');
     var bar = document.querySelector('#vProgress i');
-    if (!isDesktop() || !section || !frame || !track) return;
-    function sizeStrip() {
-      frame.style.setProperty('--v-w', frame.clientWidth + 'px');
-    }
-    function sync() {
-      var max = frame.scrollWidth - frame.clientWidth;
-      var progress = max > 0 ? frame.scrollLeft / max : 0;
-      var step = Math.min(4, Math.floor(progress * 3.999) + 1);
-      if (index) index.textContent = String(step).padStart(2, '0') + ' / 04';
-      if (bar) bar.style.setProperty('--p', (progress * 100) + '%');
-    }
-    sizeStrip();
-    frame.addEventListener('scroll', sync, { passive: true });
-    frame.addEventListener('wheel', function (event) {
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      var max = frame.scrollWidth - frame.clientWidth;
-      if (max <= 0) return;
-      var next = Math.min(max, Math.max(0, frame.scrollLeft + event.deltaY));
-      if (Math.abs(next - frame.scrollLeft) < 1) return;
-      event.preventDefault();
-      event.stopPropagation();
-      frame.scrollLeft = next;
-    }, { passive: false });
-    window.addEventListener('resize', function () {
-      sizeStrip();
-      sync();
+    var step = progress >= 1 ? 4 : Math.min(4, Math.floor(progress * 4) + 1);
+    if (index) index.textContent = String(step).padStart(2, '0') + ' / 04';
+    if (bar) bar.style.setProperty('--p', (progress * 100) + '%');
+  }
+
+  function initVerticals() {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    var mm = window.gsap.matchMedia();
+
+    mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', function () {
+      var section = document.getElementById('verticals');
+      var frame = document.querySelector('#verticals .v-window');
+      var track = document.getElementById('vTrack');
+      var prev = document.getElementById('vPrev');
+      var next = document.getElementById('vNext');
+      if (!section || !frame || !track) return;
+      var cards = window.gsap.utils.toArray('#vTrack .v-card');
+      frame.scrollLeft = 0;
+      function setW() {
+        frame.style.setProperty('--v-w', frame.clientWidth + 'px');
+      }
+      setW();
+      window.ScrollTrigger.addEventListener('refreshInit', setW);
+      function dist() {
+        return Math.max(0, track.scrollWidth - frame.clientWidth);
+      }
+      function stops() {
+        var travel = dist() || 1;
+        var origin = cards[0] ? cards[0].offsetLeft : 0;
+        var list = cards.map(function (card) {
+          return Math.min(1, (card.offsetLeft - origin) / travel);
+        });
+        return list.filter(function (value, i) {
+          return i === 0 || value - list[i - 1] > 0.01;
+        });
+      }
+      var tween = window.gsap.to(track, {
+        x: function () { return -dist(); },
+        ease: 'none',
+        scrollTrigger: {
+          id: 'vPin',
+          trigger: frame,
+          start: 'bottom bottom-=40',
+          end: function () { return '+=' + dist(); },
+          pin: section,
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+          snap: {
+            snapTo: function (value) { return window.gsap.utils.snap(stops(), value); },
+            duration: { min: 0.2, max: 0.5 },
+            delay: 0.1,
+          },
+          onUpdate: function (self) { paintIndustry(self.progress); },
+        },
+      });
+      function go(dir) {
+        var st = window.ScrollTrigger.getById('vPin');
+        if (!st || !window.lenis) return;
+        var points = stops();
+        var span = st.end - st.start;
+        var progress = span > 0 ? (window.scrollY - st.start) / span : 0;
+        var nearest = 0;
+        points.forEach(function (point, i) {
+          if (Math.abs(point - progress) < Math.abs(points[nearest] - progress)) nearest = i;
+        });
+        var index = Math.max(0, Math.min(points.length - 1, nearest + dir));
+        window.lenis.scrollTo(st.start + points[index] * span, { duration: 0.8 });
+      }
+      function onPrev() { go(-1); }
+      function onNext() { go(1); }
+      if (prev) prev.addEventListener('click', onPrev);
+      if (next) next.addEventListener('click', onNext);
+      return function () {
+        window.ScrollTrigger.removeEventListener('refreshInit', setW);
+        if (tween.scrollTrigger) tween.scrollTrigger.kill();
+        window.gsap.set(track, { clearProps: 'x' });
+        if (prev) prev.removeEventListener('click', onPrev);
+        if (next) next.removeEventListener('click', onNext);
+      };
     });
-    sync();
+
+    mm.add('(max-width: 900px)', function () {
+      var frame = document.querySelector('#verticals .v-window');
+      if (!frame) return;
+      function sync() {
+        var max = frame.scrollWidth - frame.clientWidth;
+        paintIndustry(max > 0 ? frame.scrollLeft / max : 0);
+      }
+      frame.addEventListener('scroll', sync, { passive: true });
+      sync();
+      return function () {
+        frame.removeEventListener('scroll', sync);
+      };
+    });
   }
 
-  function featureIndex(progress) {
-    if (progress < 0.18) return -1;
-    if (progress < 0.62) return 0;
-    if (progress < 0.74) return 1;
-    if (progress < 0.84) return 2;
-    if (progress < 0.93) return 3;
-    return 4;
-  }
-
-  function markFeature(index) {
+  function markFeature(scene) {
+    var chapter = scene < 2 ? -1 : scene - 2;
     document.querySelectorAll('.feat-list .feat').forEach(function (feat, featIndex) {
-      var on = featIndex === index;
+      var on = featIndex === chapter;
       feat.classList.toggle('active', on);
       if (feat.tagName === 'BUTTON') feat.setAttribute('aria-current', on ? 'step' : 'false');
     });
   }
 
-  var tourToken = 0;
-
-  function beginTour() {
-    var token = tourToken + 1;
-    tourToken = token;
-    var stage = document.getElementById('demoStage');
-    var device = document.getElementById('ipad');
-    if (stage) scrollTo(stage);
-    if (!device || !window.IntersectionObserver) return;
-    var observer = new IntersectionObserver(function (entries) {
-      if (token !== tourToken) return;
-      if (entries[0].intersectionRatio < 0.6) return;
-      observer.disconnect();
-      var pin = window.ScrollTrigger && window.ScrollTrigger.getById('productPin');
-      if (!pin || !window.lenis) return;
-      window.lenis.scrollTo(pin.end - 8, { duration: 16.8, force: true });
-    }, { threshold: [0.6] });
-    observer.observe(device);
-    function abort() {
-      if (token !== tourToken) return;
-      tourToken += 1;
-      observer.disconnect();
-      if (window.lenis) window.lenis.scrollTo(window.scrollY, { immediate: true, force: true });
-    }
-    window.addEventListener('wheel', abort, { passive: true, once: true });
-    window.addEventListener('touchstart', abort, { passive: true, once: true });
-    window.addEventListener('keydown', abort, { once: true });
-  }
+  var SCENES = 7;
+  var SCENE_HOLD = 2.2;
+  var GESTURE_GAP = 0.2;
+  var demo = {
+    scene: 0,
+    busy: false,
+    gesture: false,
+    captured: false,
+    auto: false,
+    call: null,
+    pending: null,
+  };
+  var productPin = null;
+  var intent = null;
 
   function pinStart() {
     var raw = getComputedStyle(document.documentElement).getPropertyValue('--nav-h');
@@ -650,27 +760,263 @@
     return 'top top+=' + (nav + 16);
   }
 
-  function initProductPin() {
-    if (!isDesktop() || !window.PremiumIpad) return;
-    window.ScrollTrigger.create({
+  function visibleRatio(node) {
+    if (!node) return 0;
+    var rect = node.getBoundingClientRect();
+    if (!rect.height) return 0;
+    var shown = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+    return Math.max(0, shown) / rect.height;
+  }
+
+  function paintTourButton() {
+    var button = document.getElementById('tourBtn');
+    if (!button) return;
+    button.textContent = demo.auto ? '❚❚ Пауза' : '▶ Утро собственника';
+  }
+
+  function stopAuto() {
+    demo.auto = false;
+    if (demo.call) {
+      demo.call.kill();
+      demo.call = null;
+    }
+    paintTourButton();
+  }
+
+  function scheduleAuto() {
+    if (demo.call) demo.call.kill();
+    demo.call = window.gsap.delayedCall(SCENE_HOLD, function () {
+      if (!demo.auto) return;
+      var device = document.getElementById('ipad');
+      if (visibleRatio(device) < 0.9) {
+        scheduleAuto();
+        return;
+      }
+      if (demo.scene >= SCENES - 1) {
+        stopAuto();
+        return;
+      }
+      playScene(demo.scene + 1);
+    });
+  }
+
+  function playScene(index) {
+    var ipad = window.PremiumIpad;
+    var device = document.getElementById('ipad');
+    demo.busy = true;
+    demo.scene = index;
+    if (device) device.dataset.scene = String(index);
+    markFeature(index);
+    var tl = ipad.goTo(index);
+    if (!tl) {
+      demo.busy = false;
+      if (demo.auto) scheduleAuto();
+      return;
+    }
+    tl.eventCallback('onComplete', function () {
+      demo.busy = false;
+      if (demo.auto) scheduleAuto();
+    });
+  }
+
+  function later(fn) {
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        if (productPin && productPin.isActive && !window.__navigating) fn();
+      });
+    });
+  }
+
+  function capture(scene, edge) {
+    var ipad = window.PremiumIpad;
+    if (!ipad || ipad.isFree() || demo.captured || !window.lenis || !productPin) return;
+    var y = edge === 'end' ? productPin.end - 1 : productPin.start + 1;
+    window.lenis.scrollTo(y, { immediate: true, force: true });
+    window.lenis.stop();
+    demo.captured = true;
+    if (intent) intent.enable();
+    playScene(scene);
+  }
+
+  function release(dir) {
+    if (intent) intent.disable();
+    demo.captured = false;
+    stopAuto();
+    if (window.lenis) window.lenis.start();
+    if (!dir || !productPin || !window.lenis) return;
+    var edge = dir > 0 ? productPin.end + 2 : productPin.start - 2;
+    window.lenis.scrollTo(edge, { immediate: true, force: true });
+  }
+
+  function onIntent(dir) {
+    stopAuto();
+    if (demo.gesture || demo.busy) {
+      demo.gesture = true;
+      return;
+    }
+    demo.gesture = true;
+    var next = demo.scene + dir;
+    if (next > SCENES - 1) {
+      release(1);
+      return;
+    }
+    if (next < 1) {
+      release(-1);
+      return;
+    }
+    playScene(next);
+  }
+
+  function startTour() {
+    var ipad = window.PremiumIpad;
+    var device = document.getElementById('ipad');
+    if (!ipad) return;
+    if (!productPin || !window.lenis) {
+      if (device) device.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      return;
+    }
+    stopAuto();
+    ipad.setFree(false);
+    demo.auto = true;
+    paintTourButton();
+    if (demo.captured) {
+      ipad.reset();
+      playScene(1);
+      return;
+    }
+    window.lenis.start();
+    window.lenis.scrollTo(productPin.start + 1, {
+      duration: 1.1,
+      force: true,
+      easing: function (t) {
+        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      },
+    });
+    function abortTour() { stopAuto(); }
+    window.addEventListener('wheel', abortTour, { passive: true, once: true });
+    window.addEventListener('touchstart', abortTour, { passive: true, once: true });
+    window.addEventListener('keydown', abortTour, { once: true });
+  }
+
+  function initDemo() {
+    if (!isDesktop() || reduced || !window.PremiumIpad || !window.ScrollTrigger) return;
+    var device = document.getElementById('ipad');
+    productPin = window.ScrollTrigger.create({
       id: 'productPin',
       trigger: '#demoStage',
       start: pinStart,
-      end: function () { return '+=' + Math.round(window.innerHeight * 4.9); },
+      end: function () { return '+=' + Math.round(window.innerHeight * 0.6); },
       pin: true,
-      scrub: 0.6,
       anticipatePin: 0,
       invalidateOnRefresh: true,
-      onUpdate: function (self) {
-        var ipad = window.PremiumIpad;
-        var progress = 0.1 + self.progress * 0.9;
-        if (!ipad.isFree() && !ipad.isPlaying()) ipad.setProgress(progress);
-        markFeature(featureIndex(progress));
+      onEnter: function () {
+        later(function () {
+          var next = demo.pending == null ? Math.max(1, demo.scene) : demo.pending;
+          demo.pending = null;
+          capture(next, 'start');
+        });
+      },
+      onEnterBack: function () {
+        later(function () { capture(SCENES - 1, 'end'); });
       },
       onLeaveBack: function () {
-        var ipad = window.PremiumIpad;
-        if (ipad && !ipad.isFree() && !ipad.isPlaying()) ipad.setProgress(0);
+        stopAuto();
+        if (intent) intent.disable();
+        demo.captured = false;
+        if (window.lenis) window.lenis.start();
+        if (window.PremiumIpad) window.PremiumIpad.reset();
+        demo.scene = 0;
+        if (device) device.dataset.scene = '0';
+        markFeature(0);
       },
+    });
+    intent = window.ScrollTrigger.observe({
+      target: window,
+      type: 'wheel,touch',
+      wheelSpeed: -1,
+      tolerance: 10,
+      preventDefault: true,
+      onUp: function () { onIntent(1); },
+      onDown: function () { onIntent(-1); },
+      onStop: function () { demo.gesture = false; },
+      onStopDelay: GESTURE_GAP,
+    });
+    intent.disable();
+    window.addEventListener('keydown', function (event) {
+      if (!demo.captured) return;
+      var tag = event.target && event.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (event.key === 'Tab') return;
+      if (event.key === 'Escape') {
+        release(1);
+        return;
+      }
+      if (event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ') {
+        event.preventDefault();
+        onIntent(1);
+      } else if (event.key === 'ArrowUp' || event.key === 'PageUp') {
+        event.preventDefault();
+        onIntent(-1);
+      }
+    });
+    document.querySelectorAll('.feat-list button.feat').forEach(function (feat) {
+      feat.addEventListener('click', function () {
+        var action = feat.getAttribute('data-action');
+        var map = {
+          'tab:digest': 2,
+          'tab:points': 3,
+          'tab:alerts': 4,
+          'chat:focus': 5,
+          'tab:payments': 6,
+        };
+        var index = map[action];
+        if (index == null) return;
+        stopAuto();
+        window.PremiumIpad.setFree(false);
+        if (demo.captured) {
+          playScene(index);
+          return;
+        }
+        demo.pending = index;
+        if (window.lenis) {
+          window.lenis.scrollTo(productPin.start + 1, { duration: 0.6, force: true });
+        }
+      });
+    });
+    var skip = document.querySelector('.skip-demo');
+    if (skip) {
+      skip.addEventListener('click', function (event) {
+        event.preventDefault();
+        release(1);
+      });
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopAuto();
+    });
+    document.addEventListener('premium-reset', function () {
+      stopAuto();
+      demo.scene = 0;
+      demo.busy = false;
+      markFeature(0);
+    });
+    var tourButton = document.getElementById('tourBtn');
+    if (tourButton) {
+      tourButton.addEventListener('click', function () {
+        if (demo.auto) stopAuto();
+        else startTour();
+      });
+    }
+  }
+
+  function initReducedScenes() {
+    var back = document.getElementById('sceneBack');
+    var next = document.getElementById('sceneNext');
+    if (!back || !next || !window.PremiumIpad) return;
+    back.addEventListener('click', function () {
+      window.PremiumIpad.goTo(window.PremiumIpad.scene() - 1, { instant: true });
+    });
+    next.addEventListener('click', function () {
+      window.PremiumIpad.goTo(window.PremiumIpad.scene() + 1, { instant: true });
     });
   }
 
@@ -857,9 +1203,9 @@
     initMarquee(document.getElementById('footTrack'));
     initMagnetic();
     initSpotlight();
+    initVerticals();
     if (isDesktop()) {
-      initProductPin();
-      initVerticals();
+      initDemo();
       initTilt();
       initCursor();
     } else if (window.PremiumIpad) {
@@ -867,6 +1213,7 @@
     }
     initClip();
     initStack();
+    initItFold();
     initActiveNav();
     if (window.ScrollTrigger) window.ScrollTrigger.sort();
     var refreshTimer;
@@ -897,13 +1244,24 @@
   initCopy();
   initCompare();
 
-  window.PremiumTour = beginTour;
+  function freeFromClick() {
+    stopAuto();
+    if (window.PremiumIpad) {
+      window.PremiumIpad.setFree(true);
+      if (window.PremiumIpad.halt) window.PremiumIpad.halt();
+    }
+    demo.busy = false;
+    release(0);
+  }
+
+  window.PremiumTour = startTour;
+  window.PremiumDemo = { freeFromClick: freeFromClick, start: startTour };
   window.PremiumGoal = reachPremiumGoal;
 
   initLoader(function () {
     if (reduced) {
       if (window.PremiumIpad) window.PremiumIpad.enterFree();
-      if (isDesktop()) initVerticals();
+      initReducedScenes();
       initCursorGlow();
       return;
     }

@@ -66,8 +66,8 @@
   var state = {};
   var profileKey = 'clinics';
   var mode = 'story';
-  var stage = -1;
-  var playTween = null;
+  var sceneIndex = 0;
+  var sceneTween = null;
   var paintToken = 0;
   var openPay = null;
 
@@ -436,142 +436,258 @@
     }, 0.28);
   }
 
-  function renderStage(next) {
-    var previous = stage;
-    stage = next;
-    var opening = previous < 2 && next >= 2;
-    $('ipadUnread').hidden = next < 1;
-    $('ipadFinale').hidden = next < 6;
-    if (next <= 1) {
-      setBanner(next === 1);
+  var SCENE_CLOCK = ['08:58', '09:00', '09:00', '09:01', '09:02', '09:02', '09:03'];
+
+  function killTween() {
+    if (sceneTween) {
+      sceneTween.kill();
+      sceneTween = null;
+    }
+  }
+
+  function showMessageTop(node) {
+    var chat = document.querySelector('#product .chat');
+    if (!chat || !node) return;
+    chat.scrollTop = Math.max(0, node.offsetTop - 8);
+  }
+
+  function appendBubble(html, who) {
+    var msg = document.createElement('div');
+    msg.className = 'msg ' + (who || 'bot');
+    var node = document.createElement('div');
+    node.className = 'bubble';
+    node.innerHTML = html;
+    msg.appendChild(node);
+    $('botChat').appendChild(msg);
+    return msg;
+  }
+
+  function appendTyped(html, userText) {
+    if (userText) showMessageTop(appendBubble(userText, 'user'));
+    if (prefersReduced() || !window.gsap) {
+      var plain = appendBubble(html);
+      if (window.PremiumFx) window.PremiumFx.rollOdometers(plain);
+      showMessageTop(plain);
+      return;
+    }
+    var msg = appendBubble('<span class="typing"><i></i><i></i><i></i></span>');
+    showMessageTop(msg);
+    window.gsap.delayedCall(0.35, function () {
+      if (!msg.isConnected) return;
+      msg.querySelector('.bubble').innerHTML = html;
+      if (window.PremiumFx) window.PremiumFx.rollOdometers(msg);
+      showMessageTop(msg);
+    });
+  }
+
+  function hideLockNow() {
+    var lock = $('ipadLock');
+    var os = $('ipadOs');
+    var device = $('ipad');
+    if (window.gsap && lock) window.gsap.killTweensOf(lock);
+    if (lock) {
+      lock.hidden = true;
+      if (window.gsap) window.gsap.set(lock, { yPercent: 0, filter: 'none' });
+    }
+    if (os) os.hidden = false;
+    if (device) device.classList.remove('is-locked');
+  }
+
+  function applyStatic(index) {
+    var chat = $('botChat');
+    chat.innerHTML = '';
+    setClock(SCENE_CLOCK[index] || '09:00');
+    $('ipadUnread').hidden = index < 1;
+    $('ipadFinale').hidden = index < 6;
+    if (index < 2) {
       showLock(true);
-      setClock(next === 0 ? '08:58' : '09:00');
-      $('botChat').innerHTML = '';
+      setBanner(index === 1);
       syncHud();
       return;
     }
-    showLock(false);
-    if (!opening) setBanner(false);
-    if (next === 2) {
-      setClock('09:00');
-      paint(bubble(digestHtml()));
-    } else if (next === 3) {
-      setClock('09:01');
-      paint(bubble(digestHtml()) + bubble(pointsHtml()));
-    } else if (next === 4) {
-      setClock('09:02');
-      paint(bubble(alertsHtml()));
-    } else if (next === 5) {
-      setClock('09:02');
-      paint(bubble(alertsHtml()) + bubble('Почему №3 в минусе?', 'user') + bubble(whyHtml()));
-    } else {
-      setClock('09:03');
-      paint(bubble(paymentsHtml()));
+    hideLockNow();
+    setBanner(false);
+    chat.appendChild(appendBubble(digestHtml()));
+    if (index >= 3) chat.appendChild(appendBubble(pointsHtml()));
+    if (index >= 4) chat.appendChild(appendBubble(alertsHtml()));
+    if (index >= 5) {
+      chat.appendChild(appendBubble('Почему №3 в минусе?', 'user'));
+      chat.appendChild(appendBubble(whyHtml()));
     }
-    if (opening) dismissBannerInto($('botChat').querySelector('.msg'));
+    if (index >= 6) chat.appendChild(appendBubble(paymentsHtml()));
+    if (window.PremiumFx) window.PremiumFx.rollOdometers(chat);
+    showMessageTop(chat.querySelector('.msg:last-child'));
     flashGap();
     syncHud();
   }
 
-  var DIGEST_FROM = 0.18;
-  var DIGEST_TO = 0.62;
-  var digestShown = -1;
-
-  function stageFrom(value) {
-    if (value < 0.1) return 0;
-    if (value < DIGEST_FROM) return 1;
-    if (value < DIGEST_TO) return 2;
-    if (value < 0.74) return 3;
-    if (value < 0.84) return 4;
-    if (value < 0.93) return 5;
-    return 6;
+  function fadeScreen() {
+    var screen = document.querySelector('#ipad .device-screen');
+    if (!screen || !window.gsap || prefersReduced()) return;
+    window.gsap.fromTo(screen, { opacity: 0.65 }, { opacity: 1, duration: 0.2, overwrite: 'auto' });
   }
 
-  function applyDigestStep(value) {
-    var parts = digestParts();
-    var span = DIGEST_TO - DIGEST_FROM;
-    var local = span > 0 ? (value - DIGEST_FROM) / span : 1;
-    local = Math.max(0, Math.min(1, local));
-    var count = Math.min(parts.length, Math.floor(local * parts.length) + 1);
-    if (count === digestShown) return;
-    var entering = digestShown < 0;
-    digestShown = count;
+  function staggerRows(tl, nodes, at) {
+    Array.prototype.forEach.call(nodes, function (node, i) {
+      window.gsap.set(node, { autoAlpha: 0, y: 8 });
+      tl.to(node, {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.18,
+        ease: 'power2.out',
+      }, at + i * 0.22);
+      tl.call(function () {
+        if (window.PremiumFx) window.PremiumFx.rollOdometers(node);
+      }, null, at + i * 0.22);
+    });
+  }
+
+  function buildScene1(tl) {
     setClock('09:00');
-    showLock(false);
-    paint(bubble(parts.slice(0, count).join('')));
-    if (!entering) return;
-    dismissBannerInto($('botChat').querySelector('.msg'));
-    flashGap();
+    showLock(true);
+    $('ipadUnread').hidden = false;
+    $('botChat').innerHTML = '';
+    var banner = $('ipadBanner');
+    if (!banner) return;
+    banner.hidden = false;
+    window.gsap.set(banner, { y: '-120%', opacity: 0 });
+    tl.to(banner, { y: '0%', opacity: 1, duration: 0.4, ease: 'power3.out' }, 0);
+  }
+
+  function buildScene2(tl) {
+    var lock = $('ipadLock');
+    var os = $('ipadOs');
+    setClock('09:00');
+    $('ipadUnread').hidden = false;
+    $('ipadFinale').hidden = true;
+    if (os) os.hidden = false;
+    var msg = appendBubble(digestHtml());
+    var rows = msg.querySelectorAll('.b-title, .b-row, .b-risk');
+    window.gsap.set(msg, { autoAlpha: 0 });
+    window.gsap.set(rows, { autoAlpha: 0, y: 8 });
+    tl.to(lock, { yPercent: -100, duration: 0.45, ease: 'power3.inOut' }, 0);
+    tl.call(function () {
+      lock.hidden = true;
+      $('ipad').classList.remove('is-locked');
+      window.gsap.set(lock, { yPercent: 0, filter: 'none' });
+      setBanner(false);
+    }, null, 0.46);
+    tl.set(msg, { autoAlpha: 1 }, 0.7);
+    staggerRows(tl, rows, 0.72);
+    tl.call(function () {
+      var risk = msg.querySelector('.b-risk');
+      if (risk) risk.classList.add('flash-neg');
+      showMessageTop(msg);
+      flashGap();
+      syncHud();
+    }, null, 0.74);
+  }
+
+  function buildScene3(tl) {
+    setClock('09:01');
+    var msg = appendBubble(pointsHtml());
+    var lines = msg.querySelectorAll('tr');
+    window.gsap.set(msg, { autoAlpha: 0 });
+    tl.set(msg, { autoAlpha: 1 }, 0.12);
+    staggerRows(tl, lines, 0.16);
+    tl.call(function () { showMessageTop(msg); }, null, 0.16);
+  }
+
+  function buildScene4(tl) {
+    setClock('09:02');
+    var msg = appendBubble(alertsHtml());
+    var lines = msg.querySelectorAll('.b-title, .b-risk');
+    window.gsap.set(msg, { autoAlpha: 0 });
+    tl.set(msg, { autoAlpha: 1 }, 0.12);
+    staggerRows(tl, lines, 0.16);
+    tl.call(function () { showMessageTop(msg); }, null, 0.16);
+  }
+
+  function buildScene5(tl) {
+    setClock('09:02');
+    var user = appendBubble('Почему №3 в минусе?', 'user');
+    var answer = appendBubble(whyHtml());
+    window.gsap.set(user, { autoAlpha: 0, y: 8 });
+    window.gsap.set(answer, { autoAlpha: 0 });
+    tl.to(user, { autoAlpha: 1, y: 0, duration: 0.25 }, 0);
+    tl.to(answer, { autoAlpha: 1, duration: 0.3 }, 0.65);
+    tl.call(function () { showMessageTop(answer); }, null, 0.65);
+  }
+
+  function buildScene6(tl) {
+    setClock('09:03');
+    var msg = appendBubble(paymentsHtml());
+    window.gsap.set(msg, { autoAlpha: 0, y: 8 });
+    tl.to(msg, { autoAlpha: 1, y: 0, duration: 0.35 }, 0);
+    tl.call(function () {
+      $('ipadFinale').hidden = false;
+      showMessageTop(msg);
+    }, null, 0.5);
+  }
+
+  function goTo(index, opts) {
+    index = Math.max(0, Math.min(6, index));
+    var instant = Boolean(opts && opts.instant) || prefersReduced() || index < sceneIndex;
+    killTween();
+    var device = $('ipad');
+    if (instant) {
+      applyStatic(index);
+      sceneIndex = index;
+      if (device) device.dataset.scene = String(index);
+      fadeScreen();
+      if (window.PremiumGoal && index === 3) window.PremiumGoal('ipad_scene_3');
+      if (window.PremiumGoal && index === 6) window.PremiumGoal('ipad_complete');
+      return null;
+    }
+    if (index > sceneIndex + 1) applyStatic(index - 1);
+    sceneIndex = index;
+    if (device) device.dataset.scene = String(index);
+    if (!window.gsap) {
+      applyStatic(index);
+      return null;
+    }
+    var tl = window.gsap.timeline();
+    var builds = [null, buildScene1, buildScene2, buildScene3, buildScene4, buildScene5, buildScene6];
+    if (builds[index]) builds[index](tl);
+    else tl.to({}, { duration: 0.2 });
+    sceneTween = tl;
+    if (window.PremiumGoal && index === 3) window.PremiumGoal('ipad_scene_3');
+    if (window.PremiumGoal && index === 6) window.PremiumGoal('ipad_complete');
+    return tl;
+  }
+
+  function reset() {
+    killTween();
+    resetState();
+    mode = 'story';
+    sceneIndex = 0;
     syncHud();
+    applyStatic(0);
+    var device = $('ipad');
+    if (device) device.dataset.scene = '0';
   }
 
-  function setProgress(progress) {
-    if (mode === 'free') return;
-    var value = Math.max(0, Math.min(1, progress));
-    var next = stageFrom(value);
-    if (next === 2) {
-      if (stage !== 2) {
-        var opening = stage < 2;
-        stage = 2;
-        $('ipadUnread').hidden = false;
-        $('ipadFinale').hidden = true;
-        if (!opening) setBanner(false);
-        digestShown = -1;
-      }
-      applyDigestStep(value);
-      return;
-    }
-    digestShown = -1;
-    if (next !== stage) renderStage(next);
-  }
-
-  function stopPlay() {
-    if (playTween) {
-      playTween.kill();
-      playTween = null;
-    }
+  function setFree(on) {
+    mode = on ? 'free' : 'story';
+    if (!on) return;
+    killTween();
   }
 
   function enterFree() {
-    if (mode === 'free') return;
+    if (mode === 'free' && $('botChat').querySelector('.b-row')) return;
     mode = 'free';
-    stopPlay();
-    showLock(false);
+    killTween();
+    hideLockNow();
     setBanner(false);
     $('ipadUnread').hidden = false;
     $('ipadFinale').hidden = true;
     setClock('09:00');
-    paint(bubble(digestHtml()) + bubble(alertsHtml()));
-    syncHud();
-  }
-
-  function playMorning() {
-    mode = 'story';
-    stage = -1;
-    stopPlay();
-    resetState();
-    syncHud();
-    setProgress(0);
-    if (window.gsap) {
-      var proxy = { value: 0 };
-      playTween = window.gsap.to(proxy, {
-        value: 1,
-        duration: 12,
-        ease: 'none',
-        onUpdate: function () { setProgress(proxy.value); },
-        onComplete: function () { playTween = null; },
-      });
-      return;
+    if (!$('botChat').querySelector('.b-row')) {
+      $('botChat').innerHTML = '';
+      appendBubble(digestHtml());
+      appendBubble(alertsHtml());
     }
-    setProgress(1);
-  }
-
-  function resetDemo() {
-    stopPlay();
-    resetState();
-    mode = 'story';
-    stage = -1;
-    enterFree();
+    syncHud();
   }
 
   function route(text) {
@@ -592,31 +708,40 @@
     var arg = parts[1];
     if (kind === 'tab') {
       var map = { digest: digestHtml, points: pointsHtml, payments: paymentsHtml, alerts: alertsHtml };
-      paintTyped($('botChat').innerHTML + bubble((map[arg] || digestHtml)()));
+      appendTyped((map[arg] || digestHtml)());
       return;
     }
     if (kind === 'ask') {
-      var asks = { gap: ['Где кассовый разрыв?', gapHtml], why3: ['Почему №3 в минусе?', whyHtml], bal: ['Остатки на счетах', balanceHtml], money: ['Деньги в бизнесе', moneyHtml] };
+      var asks = {
+        gap: ['Где кассовый разрыв?', gapHtml],
+        why3: ['Почему №3 в минусе?', whyHtml],
+        bal: ['Остатки на счетах', balanceHtml],
+        money: ['Деньги в бизнесе', moneyHtml],
+      };
       var pair = asks[arg] || asks.money;
-      paintTyped($('botChat').innerHTML + bubble(esc(pair[0]), 'user') + bubble(pair[1]()));
+      appendTyped(pair[1](), pair[0]);
       return;
     }
     if (kind === 'more') {
       openPay = openPay === Number(arg) ? null : Number(arg);
-      paintTyped(bubble(paymentsHtml()));
+      var card = $('botChat').querySelector('.pay-card');
+      var host = card && card.closest('.bubble');
+      if (host) host.innerHTML = paymentsHtml();
+      else appendTyped(paymentsHtml());
       return;
     }
     if (kind === 'askpay') {
       var item = PAYMENTS.find(function (pay) { return pay.id === Number(arg); });
       var question = 'Что с платежом #' + (item ? item.id : arg) + '?';
-      paintTyped($('botChat').innerHTML + bubble(esc(question), 'user') + bubble(payCard(item) + '<p>Это карточка для просмотра. Платёж проводится в вашем банке.</p>'));
+      var note = '<p>Это карточка для просмотра. Платёж проводится в вашем банке.</p>';
+      appendTyped(payCard(item) + note, question);
       return;
     }
     if (kind === 'lever') {
       if (arg === 'purchase' && !state.purchaseMoved) state.purchaseMoved = true;
       if (arg === 'debit' && !state.debitBoost) state.debitBoost = 310000;
       syncHud();
-      paintTyped($('botChat').innerHTML + bubble(gapHtml()));
+      appendTyped(gapHtml());
       return;
     }
     if (kind === 'chat') {
@@ -627,7 +752,11 @@
 
   function onAction(action) {
     if (!action) return;
-    if (mode !== 'free') enterFree();
+    if (window.PremiumDemo && window.PremiumDemo.freeFromClick) {
+      window.PremiumDemo.freeFromClick();
+    } else {
+      setFree(true);
+    }
     dispatch(action);
   }
 
@@ -638,31 +767,36 @@
         document.querySelectorAll('.industry [data-industry]').forEach(function (item) {
           item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
         });
-        resetDemo();
+        reset();
+        document.dispatchEvent(new CustomEvent('premium-reset'));
       });
     });
     var replay = $('finaleReplay');
-    if (replay) replay.addEventListener('click', playMorning);
-    $('tourBtn').addEventListener('click', playMorning);
-    $('resetBtn').addEventListener('click', resetDemo);
+    if (replay) {
+      replay.addEventListener('click', function () {
+        if (window.PremiumDemo && window.PremiumDemo.start) window.PremiumDemo.start();
+      });
+    }
+    $('resetBtn').addEventListener('click', function () {
+      reset();
+      document.dispatchEvent(new CustomEvent('premium-reset'));
+    });
     $('botForm').addEventListener('submit', function (event) {
       event.preventDefault();
       var input = $('botInput');
       var text = input.value.trim();
       if (!text) return;
-      if (mode !== 'free') enterFree();
       input.value = '';
-      paintTyped($('botChat').innerHTML + bubble(esc(text), 'user') + bubble(route(text)));
+      if (window.PremiumDemo && window.PremiumDemo.freeFromClick) {
+        window.PremiumDemo.freeFromClick();
+      } else {
+        setFree(true);
+      }
+      appendTyped(route(text), text);
     });
     document.getElementById('product').addEventListener('click', function (event) {
       var button = event.target.closest('[data-action]');
-      if (!button) return;
-      var feat = button.closest('.feat');
-      if (feat) {
-        document.querySelectorAll('.feat').forEach(function (item) {
-          item.classList.toggle('active', item === feat);
-        });
-      }
+      if (!button || button.closest('.feat')) return;
       onAction(button.getAttribute('data-action'));
     });
     var chat = document.querySelector('#product .chat');
@@ -702,11 +836,14 @@
     var scale = screen.clientWidth / width;
     if (!scale) return;
     var dyn = 1;
+    var chatDyn = 1;
     if (portrait && window.innerWidth < 600) {
       dyn = Math.max(1.6, 11 / (17 * scale));
     }
+    if (!portrait) chatDyn = Math.max(1, 12.5 / (14.5 * scale));
     device.style.setProperty('--k', String(scale));
     device.style.setProperty('--dyn', String(dyn));
+    device.style.setProperty('--chat-dyn', String(chatDyn));
   }
 
   function syncDevices() {
@@ -742,10 +879,8 @@
     function go(next) {
       if (mode === 'free') mode = 'story';
       index = Math.max(0, Math.min(6, next));
-      setProgress(index / 6);
+      goTo(index);
       paintBars();
-      if (window.PremiumGoal && index === 3) window.PremiumGoal('ipad_scene_3');
-      if (window.PremiumGoal && index === 6) window.PremiumGoal('ipad_complete');
     }
 
     function arm() {
@@ -813,7 +948,7 @@
   resetState();
   bind();
   syncHud();
-  setProgress(0);
+  reset();
   syncDevices();
   initStories();
   if (window.ResizeObserver) {
@@ -823,11 +958,12 @@
   window.addEventListener('resize', syncDevices);
 
   window.PremiumIpad = {
-    setProgress: setProgress,
-    playMorning: playMorning,
-    reset: resetDemo,
-    enterFree: enterFree,
+    goTo: goTo,
+    scene: function () { return sceneIndex; },
+    reset: reset,
+    setFree: setFree,
     isFree: function () { return mode === 'free'; },
-    isPlaying: function () { return Boolean(playTween); },
+    enterFree: enterFree,
+    halt: killTween,
   };
 })();
