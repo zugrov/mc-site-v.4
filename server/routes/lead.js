@@ -1,7 +1,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 
-const { generateLeadId, generateFakeLeadId } = require('../lib/leadId');
+const { generateLeadId, generateHoneypotLeadId } = require('../lib/leadId');
 const {
   leadStep1Schema,
   leadStep2Schema,
@@ -35,8 +35,13 @@ const {
 
 const router = express.Router();
 
+const LEAD_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const LEAD_LIMIT_MAX = 10;
+const RATE_LIMIT_MESSAGE = 'Не получилось отправить заявку. Повторите попытку через 10 минут — или напишите нам напрямую в Telegram: https://t.me/maxima_com';
+
+// req.ip с trust proxy 'loopback' уже содержит реальный IP клиента за nginx.
 function getClientIp(req) {
-  return req.ip || req.headers['x-forwarded-for'] || 'unknown';
+  return req.ip || 'unknown';
 }
 
 async function handleSlaWorkflow(bitrixId, leadId, payload) {
@@ -64,16 +69,9 @@ async function handleSlaWorkflow(bitrixId, leadId, payload) {
   });
 }
 
-router.post('/lead', rateLimit({
-  windowMs: 10 * 60 * 1000,
-  max: 3,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    status: 'error',
-    message: 'Не получилось отправить заявку. Попробуйте ещё раз через минуту — или напишите нам напрямую в Telegram: https://t.me/maxima_com',
-  },
-}), async (req, res) => {
+// Хоноупот и валидация идут до лимитера: ловушка для ботов и ошибки формы
+// не должны расходовать квоту заявок с одного IP.
+function prepareLeadBody(req, res, next) {
   const body = {
     ...req.body,
     user_agent: req.headers['user-agent'] || '',
@@ -82,12 +80,13 @@ router.post('/lead', rateLimit({
   if (body.middle_name && body.middle_name.trim()) {
     return res.json({
       status: 'ok',
-      lead_id: generateFakeLeadId(),
+      lead_id: generateHoneypotLeadId(),
       crm_status: 'created',
     });
   }
 
   const parsed = leadStep1Schema.safeParse(body);
+
   if (!parsed.success) {
     return res.status(400).json({
       status: 'error',
@@ -95,7 +94,21 @@ router.post('/lead', rateLimit({
     });
   }
 
-  const payload = parsed.data;
+  req.leadPayload = parsed.data;
+  return next();
+}
+
+router.post('/lead', prepareLeadBody, rateLimit({
+  windowMs: LEAD_LIMIT_WINDOW_MS,
+  max: LEAD_LIMIT_MAX,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    message: RATE_LIMIT_MESSAGE,
+  },
+}), async (req, res) => {
+  const payload = req.leadPayload;
   const leadId = generateLeadId();
   const timestamp = new Date().toISOString();
   let crmStatus = 'failed';
@@ -215,10 +228,11 @@ router.post('/lead', rateLimit({
     fast_submit: payload.fast_submit || false,
   });
 
+  // Признак дублирования наружу не отдаём: снаружи заявка всегда «создана».
   return res.json({
     status: 'ok',
     lead_id: leadId,
-    crm_status: crmStatus,
+    crm_status: 'created',
   });
 });
 
@@ -251,15 +265,49 @@ router.post('/lead/:leadId/enrich', rateLimit({
     enrich: enrichPayload,
   });
 
-  if (meta?.bitrix_id) {
+  if (!meta) {
+    logLeadAttempt({
+      lead_id: leadId,
+      event: 'enrich_not_found',
+      ip: getClientIp(req),
+    });
+
+    return res.status(404).json({
+      status: 'error',
+      message: 'Заявка не найдена',
+    });
+  }
+
+  if (meta.bitrix_id) {
+    let currentComments = null;
+
     try {
-      await updateLead(meta.bitrix_id, enrichPayload, leadId, meta.comments);
+      // Актуальные комментарии карточки: снимок из индекса мог устареть,
+      // а комментарии менеджера затирать нельзя.
+      currentComments = await getLeadComments(meta.bitrix_id);
     } catch (error) {
       logLeadAttempt({
         lead_id: leadId,
-        event: 'enrich_bitrix_error',
+        event: 'enrich_comments_read_error',
         error: error.message,
       });
+    }
+
+    if (currentComments !== null) {
+      try {
+        await updateLead(
+          meta.bitrix_id,
+          enrichPayload,
+          leadId,
+          currentComments || meta.comments || '',
+        );
+      } catch (error) {
+        logLeadAttempt({
+          lead_id: leadId,
+          event: 'enrich_bitrix_error',
+          error: error.message,
+        });
+      }
     }
   }
 

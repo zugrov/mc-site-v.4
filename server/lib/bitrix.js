@@ -195,7 +195,7 @@ async function getLeadComments(bitrixId) {
   return lead.COMMENTS || '';
 }
 
-async function updateLead(bitrixId, enrichPayload, leadId, existingComments) {
+function buildEnrichLines(enrichPayload) {
   const enrichLines = [];
 
   if (enrichPayload.legal_form) {
@@ -226,11 +226,30 @@ async function updateLead(bitrixId, enrichPayload, leadId, existingComments) {
     enrichLines.push('Согласие на запись разговора: да');
   }
 
+  return enrichLines;
+}
+
+// Дополнение дописывается к актуальному тексту комментариев карточки.
+// existingComments должен быть свежим (crm.lead.get), иначе комментарии менеджера затрётются.
+function buildEnrichComment(existingComments, enrichPayload, leadId) {
+  const enrichLines = buildEnrichLines(enrichPayload);
+
   if (!enrichLines.length) {
-    return;
+    return null;
   }
 
-  const comment = `${existingComments || ''}\n\n[Дозаполнение ${leadId}]\n${enrichLines.join('\n')}`;
+  const base = (existingComments || '').trim();
+  const block = `[Дозаполнение ${leadId}]\n${enrichLines.join('\n')}`;
+
+  return base ? `${base}\n\n${block}` : block;
+}
+
+async function updateLead(bitrixId, enrichPayload, leadId, existingComments) {
+  const comment = buildEnrichComment(existingComments, enrichPayload, leadId);
+
+  if (!comment) {
+    return;
+  }
 
   await callBitrix('crm.lead.update', {
     id: bitrixId,
@@ -317,6 +336,7 @@ module.exports = {
   callBitrix,
   createLead,
   updateLead,
+  buildEnrichComment,
   appendDuplicateLeadComment,
   appendTelegramDialogComment,
   createTelegramDialogLead,

@@ -1,8 +1,11 @@
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 
 const express = require('express');
+const rateLimit = require('express-rate-limit');
+
 const { processDealIdConversion } = require('../lib/processConversion');
 const { logConversionExport } = require('../lib/logger');
+const { safeEqual } = require('../lib/secret');
 
 const router = express.Router();
 
@@ -11,10 +14,21 @@ function isAuthorized(req) {
   if (!secret) {
     return false;
   }
-  return req.query.secret === secret;
+
+  const provided = typeof req.query.secret === 'string' ? req.query.secret : '';
+  return safeEqual(provided, secret);
 }
 
-router.post('/bitrix-webhook', async (req, res) => {
+router.post('/bitrix-webhook', rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    message: 'Слишком много запросов',
+  },
+}), async (req, res) => {
   if (!isAuthorized(req)) {
     return res.status(401).json({ status: 'error', message: 'Unauthorized' });
   }
@@ -40,9 +54,11 @@ router.post('/bitrix-webhook', async (req, res) => {
       status_id: statusId,
       error: error.message,
     });
+
+    // Внутренний текст ошибки наружу не отдаём — детали в логе.
     return res.status(500).json({
       status: 'error',
-      message: error.message,
+      message: 'Не удалось обработать событие',
     });
   }
 });

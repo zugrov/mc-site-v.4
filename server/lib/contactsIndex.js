@@ -1,32 +1,24 @@
-const fs = require('fs');
-const path = require('path');
+const {
+  dataFile,
+  ensureDataDir,
+  readJsonFile,
+  writeStoreFile,
+} = require('./fileStore');
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
-const INDEX_FILE = path.join(DATA_DIR, 'contacts-index.json');
 const DEFAULT_DAYS = 30;
 
-function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
+function indexFile() {
+  return dataFile('contacts-index.json');
 }
 
 function readIndex() {
   ensureDataDir();
-  if (!fs.existsSync(INDEX_FILE)) {
-    return {};
-  }
-
-  try {
-    return JSON.parse(fs.readFileSync(INDEX_FILE, 'utf8'));
-  } catch (error) {
-    return {};
-  }
+  return readJsonFile(indexFile(), {});
 }
 
 function writeIndex(index) {
   ensureDataDir();
-  fs.writeFileSync(INDEX_FILE, JSON.stringify(index, null, 2), 'utf8');
+  writeStoreFile(indexFile(), index);
 }
 
 function normalizeContact(contact) {
@@ -54,10 +46,8 @@ function normalizeContact(contact) {
   return digits ? `phone:${digits}` : `raw:${trimmed.toLowerCase()}`;
 }
 
-function findRecent(contact, days) {
+function findEntry(index, key, days) {
   const periodDays = days || DEFAULT_DAYS;
-  const key = normalizeContact(contact);
-  const index = readIndex();
   const entry = index[key];
 
   if (!entry) {
@@ -74,6 +64,10 @@ function findRecent(contact, days) {
     bitrix_id: entry.bitrix_id,
     updated_at: entry.updated_at,
   };
+}
+
+function findRecent(contact, days) {
+  return findEntry(readIndex(), normalizeContact(contact), days);
 }
 
 function upsert(contact, meta) {
@@ -82,24 +76,7 @@ function upsert(contact, meta) {
 }
 
 function findRecentByKey(key, days) {
-  const periodDays = days || DEFAULT_DAYS;
-  const index = readIndex();
-  const entry = index[key];
-
-  if (!entry) {
-    return null;
-  }
-
-  const ageMs = Date.now() - new Date(entry.updated_at).getTime();
-  if (ageMs > periodDays * 24 * 60 * 60 * 1000) {
-    return null;
-  }
-
-  return {
-    lead_id: entry.lead_id,
-    bitrix_id: entry.bitrix_id,
-    updated_at: entry.updated_at,
-  };
+  return findEntry(readIndex(), key, days);
 }
 
 function upsertByKey(key, meta) {

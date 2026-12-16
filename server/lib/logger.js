@@ -1,14 +1,11 @@
-const fs = require('fs');
-const path = require('path');
+const { appendLogLine, dataFile, ensureDataDir } = require('./fileStore');
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
-const LEADS_LOG = path.join(DATA_DIR, 'leads.log');
-const CONVERSION_EXPORT_LOG = path.join(DATA_DIR, 'conversion-export.log');
+function leadsLog() {
+  return dataFile('leads.log');
+}
 
-function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
+function conversionExportLog() {
+  return dataFile('conversion-export.log');
 }
 
 function logLeadAttempt(entry) {
@@ -17,7 +14,7 @@ function logLeadAttempt(entry) {
     ...entry,
     logged_at: new Date().toISOString(),
   });
-  fs.appendFileSync(LEADS_LOG, `${line}\n`, 'utf8');
+  appendLogLine(leadsLog(), `${line}\n`);
 }
 
 function logConversionExport(entry) {
@@ -26,7 +23,7 @@ function logConversionExport(entry) {
     ...entry,
     logged_at: new Date().toISOString(),
   });
-  fs.appendFileSync(CONVERSION_EXPORT_LOG, `${line}\n`, 'utf8');
+  appendLogLine(conversionExportLog(), `${line}\n`);
 }
 
 module.exports = {

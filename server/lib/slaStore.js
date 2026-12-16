@@ -1,31 +1,22 @@
-const fs = require('fs');
-const path = require('path');
+const {
+  dataFile,
+  ensureDataDir,
+  readJsonFile,
+  writeStoreFile,
+} = require('./fileStore');
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
-const STORE_FILE = path.join(DATA_DIR, 'sla-tasks.json');
-
-function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
+function storeFile() {
+  return dataFile('sla-tasks.json');
 }
 
 function readStore() {
   ensureDataDir();
-  if (!fs.existsSync(STORE_FILE)) {
-    return {};
-  }
-
-  try {
-    return JSON.parse(fs.readFileSync(STORE_FILE, 'utf8'));
-  } catch (error) {
-    return {};
-  }
+  return readJsonFile(storeFile(), {});
 }
 
 function writeStore(store) {
   ensureDataDir();
-  fs.writeFileSync(STORE_FILE, JSON.stringify(store, null, 2), 'utf8');
+  writeStoreFile(storeFile(), store);
 }
 
 function saveTask(entry) {
@@ -39,7 +30,7 @@ function saveTask(entry) {
 
 function getTask(leadId) {
   const store = readStore();
-  return store[leadId] || null;
+  return store[lead_id] || null;
 }
 
 function getOverdueOpenTasks(nowIso) {
@@ -56,21 +47,21 @@ function getOverdueOpenTasks(nowIso) {
 
 function markEscalated(leadId) {
   const store = readStore();
-  if (!store[leadId]) {
+  if (!store[lead_id]) {
     return;
   }
-  store[leadId].escalated = true;
-  store[leadId].escalated_at = new Date().toISOString();
+  store[lead_id].escalated = true;
+  store[lead_id].escalated_at = new Date().toISOString();
   writeStore(store);
 }
 
 function markCompleted(leadId) {
   const store = readStore();
-  if (!store[leadId]) {
+  if (!store[lead_id]) {
     return;
   }
-  store[leadId].completed = true;
-  store[leadId].completed_at = new Date().toISOString();
+  store[lead_id].completed = true;
+  store[lead_id].completed_at = new Date().toISOString();
   writeStore(store);
 }
 

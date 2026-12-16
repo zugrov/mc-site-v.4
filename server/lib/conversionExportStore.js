@@ -1,41 +1,38 @@
-const fs = require('fs');
-const path = require('path');
+const {
+  dataFile,
+  ensureDataDir,
+  fitToLimit,
+  readJsonFile,
+  writeStoreFile,
+} = require('./fileStore');
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
-const STATE_FILE = path.join(DATA_DIR, 'conversion-export-state.json');
+function stateFile() {
+  return dataFile('conversion-export-state.json');
+}
 
-function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
+function emptyState() {
+  return {
+    last_run_at: null,
+    exported: {},
+  };
 }
 
 function readState() {
   ensureDataDir();
-  if (!fs.existsSync(STATE_FILE)) {
-    return {
-      last_run_at: null,
-      exported: {},
-    };
-  }
+  const parsed = readJsonFile(stateFile(), emptyState());
 
-  try {
-    const parsed = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-    return {
-      last_run_at: parsed.last_run_at || null,
-      exported: parsed.exported && typeof parsed.exported === 'object' ? parsed.exported : {},
-    };
-  } catch (error) {
-    return {
-      last_run_at: null,
-      exported: {},
-    };
-  }
+  return {
+    last_run_at: parsed.last_run_at || null,
+    exported: parsed.exported && typeof parsed.exported === 'object' ? parsed.exported : {},
+  };
 }
 
 function writeState(state) {
   ensureDataDir();
-  fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2), 'utf8');
+  writeStoreFile(stateFile(), {
+    last_run_at: state.last_run_at || null,
+    exported: fitToLimit(state.exported || {}),
+  }, { fit: false });
 }
 
 function isExported(leadId, goal) {

@@ -37,21 +37,26 @@ const HOW_FOUND_VALUES = ['search', 'referral', 'social', 'other'];
 const BUDGET_VALUES = ['under_30k', '30_100k', 'over_100k', 'discuss'];
 
 const PHONE_REGEX = /^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/;
-const TELEGRAM_REGEX = /^(@[a-zA-Z0-9_]{5,32}|https?:\/\/t\.me\/[a-zA-Z0-9_]{5,32})$/i;
+const TELEGRAM_USERNAME_REGEX = /^[a-zA-Z0-9_]{5,32}$/;
+const TELEGRAM_LINK_REGEX = /^(?:https?:\/\/)?t\.me\/[a-zA-Z0-9_]{5,32}$/i;
 const NAME_REGEX = /^[\p{L}\s-]{2,60}$/u;
+const CONTACT_MAX_LENGTH = 100;
 
+// Контакт: строгий телефон в формате сайта или Telegram-никен.
+// Мусорные строки вида «@…» или «t.me/…» произвольной длины не проходят.
 function isValidContact(value) {
   const trimmed = value.trim();
+
+  if (!trimmed || trimmed.length > CONTACT_MAX_LENGTH) {
+    return false;
+  }
   if (PHONE_REGEX.test(trimmed)) {
     return true;
   }
-  if (TELEGRAM_REGEX.test(trimmed)) {
-    return true;
+  if (trimmed.startsWith('@')) {
+    return TELEGRAM_USERNAME_REGEX.test(trimmed.slice(1));
   }
-  if (trimmed.startsWith('@') && trimmed.length >= 6) {
-    return true;
-  }
-  if (/^t\.me\//i.test(trimmed)) {
+  if (TELEGRAM_LINK_REGEX.test(trimmed)) {
     return true;
   }
   return false;
@@ -93,6 +98,7 @@ const leadStep1Schema = trackingSchema.extend({
     .string()
     .trim()
     .min(1, 'Оставьте телефон или Telegram — как вам удобнее')
+    .max(100, 'Проверьте контакт — слишком длинное значение')
     .refine(isValidContact, {
       error:
         'Проверьте номер телефона — например, +7 900 123-45-67',
@@ -225,4 +231,5 @@ module.exports = {
   label,
   formatValidationError,
   isValidContact,
+  CONTACT_MAX_LENGTH,
 };
