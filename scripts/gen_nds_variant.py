@@ -204,7 +204,7 @@ html = f"""<!DOCTYPE html>
   <meta property="og:type" content="website" />
 {open_graph_meta("https://maxima-consulting.ru/nds-2026")}
 {FONTS_HEAD_LANDING}
-  <link rel="stylesheet" href="/assets/nds-profit-calc.css?v=20261203" />
+  <link rel="stylesheet" href="/assets/nds-profit-calc.css?v=20261216" />
   <style>
 {CSS}
   </style>

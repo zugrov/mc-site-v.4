@@ -24,7 +24,6 @@
   <link rel="preload" href="/assets/fonts/manrope-normal-200-800-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/jetbrains-mono-normal-100-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/jetbrains-mono-normal-100-800-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/assets/nds-profit-calc.css?v=20261203" />
   <style>
 :root {
   --radius: 0.8rem;
@@ -269,7 +268,6 @@ html.js-reveal .reveal.is-visible { animation: reveal-in .72s cubic-bezier(.23,1
 .text-link { min-height: 44px; align-items: flex-end; }
 .next-step-links a { display: inline-flex; align-items: center; min-height: 44px; }
 .quiz-options button { min-height: 44px; }
-.nds-calc__more a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* --- WCAG 2.1 AA: приглушённые цвета НДС-варианта --- */
 .proof-separator { color: #748279; } /* было #444c47 */
@@ -305,7 +303,7 @@ th { color: #79867c; } /* было #6d786f */
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Service", "name": "НДС-аудит и подготовка к НДС-2026", "description": "Расчёт ставки НДС и дорожная карта перехода на данных клиента", "provider": {"@type": "Organization", "name": "maxima consulting", "url": "https://maxima-consulting.ru/"}, "areaServed": "RU", "url": "https://maxima-consulting.ru/nds-2026", "offers": {"@type": "Offer", "priceCurrency": "RUB", "description": "от 15 000 ₽"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://maxima-consulting.ru/"}, {"@type": "ListItem", "position": 2, "name": "Услуги", "item": "https://maxima-consulting.ru/uslugi"}, {"@type": "ListItem", "position": 3, "name": "НДС-аудит 2026", "item": "https://maxima-consulting.ru/nds-2026"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Вы поможете снизить НДС?", "acceptedAnswer": {"@type": "Answer", "text": "Обещаний снизить НДС не даём и серых схем не предлагаем. Мы считаем, как разные решения по цене, ставке и режиму отражаются на марже и деньгах, чтобы вы могли принять взвешенное решение. Если нужна легальная налоговая оптимизация в рамках закона, это отдельная услуга — «Налоговая оптимизация»."}}, {"@type": "Question", "name": "Это консультация по налогам?", "acceptedAnswer": {"@type": "Answer", "text": "Это финансовая, а не налоговая консультация. Вопросы, требующие юридической налоговой оценки, мы рекомендуем решать с бухгалтером или налоговым консультантом; при необходимости подскажем, на что обратить внимание."}}, {"@type": "Question", "name": "У меня оборот меньше 20 млн ₽, мне это нужно?", "acceptedAnswer": {"@type": "Answer", "text": "Порог влияет на обязанность платить НДС, но не отменяет необходимость планировать: при приближении к порогу или при росте бизнеса сценарии стоит просчитать заранее."}}, {"@type": "Question", "name": "Что я получу по итогу?", "acceptedAnswer": {"@type": "Answer", "text": "Memo со сравнением сценариев по цене, марже и движению денежных средств, и рекомендации по приоритетным следующим шагам."}}, {"@type": "Question", "name": "Сколько это стоит и как долго длится?", "acceptedAnswer": {"@type": "Answer", "text": "Стоимость и сроки уточняем после короткого звонка — они зависят от сложности бизнеса и объёма данных."}}]}]</script>
 
   <!-- Аналитика и рекламные пиксели — только после согласия -->
-  <script src="/assets/cookie-consent.js?v=20261020" defer></script>
+  <script src="/assets/cookie-consent.js?v=20261216" defer></script>
 
 </head>
 <body>
@@ -449,51 +447,7 @@ th { color: #79867c; } /* было #6d786f */
 <div class="faq-item" data-faq><button class="faq-trigger" type="button" aria-expanded="false"><span><i>05</i>Сколько это стоит и как долго длится?</span><svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button><div class="faq-answer"><p>Стоимость и сроки уточняем после короткого звонка — они зависят от сложности бизнеса и объёма данных.</p></div></div></div>
         </div>
       </section>
-      <section class="section-pad nds-calc" id="nds-calculator" data-nds-calc>
-
-        <div class="nds-calc__head">
-          <p class="nds-calc__kicker">Расчёт</p>
-          <h2>Калькулятор НДС и прибыли</h2>
-          <p>Сравните УСН «Доходы» + НДС 5%/7%, ОСНО и УСН с вычетами при одной цене для покупателя. Модель для ООО, параметры 2026 года. Это не декларация.</p>
-        </div>
-        <div class="nds-calc__panel">
-          <div class="nds-calc__grid">
-            <label>Продажи, включая НДС, ₽<input id="sales" type="number" min="0" step="100000" value="100000000"></label>
-            <label>Закупки и расходы с НДС, ₽<input id="purchases" type="number" min="0" step="100000" value="50000000"></label>
-            <label>Ставка НДС поставщиков, %<select id="inputRate"><option value="22">22%</option><option value="10">10%</option></select></label>
-            <label>Доля входного НДС к вычету, %<input id="deductible" type="number" min="0" max="100" step="1" value="100"></label>
-            <label>Прочие расходы без НДС, ₽<input id="other" type="number" min="0" step="100000" value="20000000"></label>
-            <label>НДС на УСН без вычетов, %<select id="special"><option value="5">5%</option><option value="7">7%</option></select></label>
-            <label>Налог УСН «Доходы», %<input id="usnRate" type="number" min="0" max="100" step="0.1" value="6"></label>
-            <label>Уменьшение налога УСН на взносы, ₽<input id="reduction" type="number" min="0" step="1000" value="0"></label>
-            <label>НДС с вычетами, %<select id="standard"><option value="22">22%</option><option value="10">10%</option></select></label>
-            <label>Налог на прибыль ООО, %<input id="profitRate" type="number" min="0" max="100" step="0.1" value="25"></label>
-          </div>
-          <div class="nds-calc__actions">
-            <button class="nds-calc__btn" id="reset" type="button">Вернуть пример</button>
-            <button class="nds-calc__btn nds-calc__btn--ghost" id="csv" type="button">Скачать CSV</button>
-            <button class="nds-calc__btn nds-calc__btn--ghost" type="button" onclick="window.print()">Печать</button>
-          </div>
-          <div id="error" hidden></div>
-          <div id="summary" aria-live="polite"></div>
-          <section class="cards" id="cards"></section>
-          <div class="nds-calc__table-wrap">
-            <table>
-              <thead><tr><th>Показатель за год</th><th id="head0"></th><th>ОСНО</th><th id="head2"></th></tr></thead>
-              <tbody id="rows"></tbody>
-            </table>
-          </div>
-          <h3 class="nds-calc__kicker">Цена на ОСНО</h3>
-          <div id="price"></div>
-          <ul class="nds-calc__limits">
-            <li>Сравнение годовой экономики, не расчёт перехода по кварталам.</li>
-            <li>Не учитываются авансы, остатки, переходные вычеты и убытки прошлых лет.</li>
-            <li>Прибыль не равна свободным деньгам. Для ИП на ОСНО модель не подходит.</li>
-            <li>Отрицательное сальдо НДС не означает автоматический возврат на счёт.</li>
-          </ul>
-          <p class="nds-calc__more"><a href="/guides/kalkulyator-nds-i-pribyli/">Формулы и источники — в гайде</a></p>
-        </div>
-      </section>
+      
       <section id="request" class="request-section section-pad">
         <div class="request-glow"></div>
         <div class="request-layout">
@@ -610,7 +564,6 @@ th { color: #79867c; } /* было #6d786f */
   }
 })();
 </script>
-  <script src="/assets/nds-profit-calc.js?v=20261203"></script>
-  <script src="assets/lead-form.js?v=20261020"></script>
+  <script src="assets/lead-form.js?v=20261216"></script>
 </body>
 </html>

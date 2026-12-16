@@ -40,7 +40,7 @@ app.use((err, _req, res, _next) => {
   console.error(err);
   return res.status(500).json({
     status: 'error',
-    message: 'Не получилось отправить заявку. Повторите попытку через 10 минут — или напишите нам напрямую в Telegram: https://t.me/maxima_com',
+    message: 'Не получилось отправить заявку. Попробуйте ещё раз — или напишите нам напрямую в Telegram: https://t.me/maxima_com',
   });
 });
 

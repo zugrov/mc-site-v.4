@@ -42,7 +42,7 @@ function renderRoute(
   if (!html.includes("/assets/cookie-consent.js")) {
     html = html.replace(
       "</head>",
-      `  <script src="/assets/cookie-consent.js?v=20261020"></script>\n</head>`,
+      `  <script src="/assets/cookie-consent.js?v=20261216" defer></script>\n</head>`,
     );
   }
   return html;

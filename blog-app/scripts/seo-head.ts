@@ -61,9 +61,11 @@ export function postHead(post: PostSummary): string {
   const canonical =
     post.canonicalUrl ?? `${BLOG_URL}${post.slug}/`;
   const ogImage = post.ogImage ?? post.coverImage;
+  // SITE_HOME оканчивается на «/», а путь к картинке начинается с «/» —
+  // в og:image попадал двойной слеш (https://maxima-consulting.ru//blog/...).
   const imageUrl = ogImage.startsWith("http")
     ? ogImage
-    : `${SITE_HOME}${ogImage}`;
+    : `${SITE_HOME.replace(/\/+$/, "")}/${ogImage.replace(/^\/+/, "")}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",

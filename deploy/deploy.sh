@@ -64,6 +64,8 @@ rsync -av --delete --delete-excluded \
   --exclude='maxima-financial-diagnostics-pro/' \
   --exclude='maxima-nds-2026-pro/' \
   --exclude='node_modules/' \
+  --exclude='/variant-*.html' \
+  --exclude='/preview-*.html' \
   --include='*.html' \
   --include='assets/' \
   --include='assets/***' \

@@ -24,10 +24,10 @@ FONTS_HEAD_LEGAL = """  <link rel="stylesheet" href="/assets/fonts.css?v=2026121
 # только после согласия. Пустой noscript-пиксель не ставим: он сработал бы без выбора.
 YANDEX_METRIKA = """
   <!-- Аналитика и рекламные пиксели — только после согласия -->
-  <script src="/assets/cookie-consent.js?v=20261020" defer></script>
+  <script src="/assets/cookie-consent.js?v=20261216" defer></script>
 """
 
-LEAD_FORM_SCRIPT = '<script src="assets/lead-form.js?v=20261020"></script>'
+LEAD_FORM_SCRIPT = '<script src="assets/lead-form.js?v=20261216"></script>'
 
 # Класс js-reveal включает анимацию появления. Без него блоки видны сразу:
 # страница остаётся читаемой без JavaScript и без IntersectionObserver.
