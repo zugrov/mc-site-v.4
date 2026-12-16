@@ -41,7 +41,7 @@
 - Двухшаговая форма заявки с чипами и предзаполнением из тарифов и отраслей.
 - Горизонтальная лента «Отрасли» с пином и счётчиком «01 / 04».
 - Локальные библиотеки GSAP и Lenis, без CDN.
-- `noindex, nofollow` на странице, страницы нет в `sitemap.xml`.
+- `noindex, nofollow` на странице, страницы нет в `sitemap.xml`. **16.12.2026 — решение владельца: noindex с /premium/ снят, страница индексируется и добавляется в sitemap.xml.**
 - FAQ на `grid-template-rows: 0fr → 1fr` — анимация высоты без дёрганья.
 - Плавная подсветка активного пункта меню (Flip).
 - Нет ошибок в консоли, нет горизонтальной прокрутки на 390 px.
@@ -145,7 +145,7 @@
 
 ## 4. Общие правила реализации
 
-1. Стек не меняется: чистый HTML/CSS/JS, GSAP 3 (включая ScrollTrigger, SplitText, Flip, Draggable, ScrambleText) и Lenis из `premium/assets/vendor/`. Без фреймворков, сборщиков и CDN. GSAP со всеми плагинами бесплатен и для коммерческого использования с версии 3.13 ([GSAP 3.13](https://gsap.com/blog/3-13/)).
+1. Стек не меняется: чистый HTML/CSS/JS, GSAP 3 (включая ScrollTrigger, SplitText, Flip, ScrambleText) и Lenis из `premium/assets/vendor/`. Без фреймворков, сборщиков и CDN. GSAP со всеми плагинами бесплатен и для коммерческого использования с версии 3.13 ([GSAP 3.13](https://gsap.com/blog/3-13/)). **16.12.2026 — решение владельца: Draggable не используется на странице — файл `premium/assets/vendor/Draggable.min.js` и его загрузка в `premium/assets/premium.js` удалены.**
 2. Анимировать только `transform`, `opacity`, `clip-path`, `filter` (filter — точечно). Не анимировать `width/height/top/left`.
 3. Все эффекты — через `gsap.matchMedia()` с условиями `(min-width: 901px)`, `(max-width: 900px)`, `(pointer: fine)`, `(prefers-reduced-motion: reduce)`. На смене условий — корректное снятие (`revert`).
 4. `prefers-reduced-motion: reduce`: без пина, без плавной прокрутки, без 3D и курсорных эффектов. Демо управляется кнопками «Назад / Далее», смена сцен — простое затухание 150 мс. Состояния и иерархия сохраняются.
@@ -252,7 +252,7 @@
 
 #### 5.2.4. Удалить
 
-`role="slider"`, `tabindex`, `aria-valuenow` с `#compare`; пустой `#compareHandle`; `data-scramble` со словесных значений; загрузку Draggable, если он больше нигде не нужен.
+`role="slider"`, `tabindex`, `aria-valuenow` с `#compare`; пустой `#compareHandle`; `data-scramble` со словесных значений; загрузку Draggable, если он больше нигде не нужен. **16.12.2026 — решение владельца: Draggable не используется на странице — файл `premium/assets/vendor/Draggable.min.js` и его загрузка в `premium/assets/premium.js` удалены.**
 
 ### 5.3. Устройство в стиле iPad Air 11″ (D-07)
 
@@ -461,7 +461,7 @@
 - [ ] Изменение окна 1440 → 800 → 1440 и поворот iPad без перезагрузки: режимы переключаются корректно
 - [ ] Нет ошибок в консоли, нет горизонтальной прокрутки на 360 px
 - [ ] Форма заявки, предзаполнение из тарифов и отраслей, Telegram-ссылка — работают, как раньше
-- [ ] `noindex, nofollow` на месте, страницы нет в `sitemap.xml`
+- [ ] `noindex, nofollow` на месте, страницы нет в `sitemap.xml` — **16.12.2026 — решение владельца: noindex с /premium/ снят, страница индексируется и добавляется в sitemap.xml.**
 - [ ] Другие страницы сайта и общие файлы `/assets/*` не изменены (кроме согласованного в этом ТЗ)
 
 ### 10.5. Отчёт в pull request

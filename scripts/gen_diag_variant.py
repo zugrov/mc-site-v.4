@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from pro_css import load_diag_css
 from publish_common import (
+    FONTS_HEAD_LANDING,
     LEAD_FORM_HIDDEN_FIELDS,
     LEAD_FORM_SCRIPT,
     LEAD_THANKYOU_CSS,
@@ -15,12 +16,20 @@ from publish_common import (
     open_graph_meta,
 )
 from site_contacts import PRICE_NOTE_HTML, SOCIAL_ICONS_CSS
-from service_landing_common import breadcrumb_ld, faq_ld, footer_social_links_html, json_ld_script, service_ld
+from service_landing_common import (
+    A11Y_CSS_COMMON,
+    A11Y_CSS_DIAG,
+    breadcrumb_ld,
+    faq_ld,
+    footer_social_links_html,
+    json_ld_script,
+    service_ld,
+)
 
 SITE_HOME = "https://maxima-consulting.ru/"
 
 BRAND_INNER = (
-    '<img class="brand-logo" src="assets/logo-maxima.png" alt="" width="28" height="28" />'
+    '<img class="brand-logo" src="assets/logo-maxima-square.webp?v=20261216" alt="" width="28" height="28" />'
     '<span class="brand-wordmark">maxima<span>consulting</span></span>'
 )
 
@@ -35,7 +44,7 @@ EXTRA_CSS = """
 }
 .honeypot { position: absolute; left: -10000px; opacity: 0; height: 0; overflow: hidden; }
 .faq-item:not(.faq-item--open) .faq-answer p { padding: 0; opacity: 0; max-height: 0; overflow: hidden; }
-""" + SOCIAL_ICONS_CSS + LEAD_THANKYOU_CSS + LEAD_THANKYOU_CSS
+""" + SOCIAL_ICONS_CSS + LEAD_THANKYOU_CSS + A11Y_CSS_COMMON + A11Y_CSS_DIAG
 
 
 def load_css() -> str:
@@ -230,9 +239,7 @@ html = f"""<!DOCTYPE html>
   <meta property="og:description" content="Прибыль, деньги, риски и приоритеты — в одном понятном отчёте для собственника." />
   <meta property="og:type" content="website" />
 {open_graph_meta("https://maxima-consulting.ru/financial-diagnostics")}
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+{FONTS_HEAD_LANDING}
   <style>
 .container {{ width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 40px; }}
 {CSS}

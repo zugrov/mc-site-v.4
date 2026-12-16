@@ -126,6 +126,7 @@
   --line-soft: rgba(238, 234, 225, .08);
   --paper: #eeeae1;
   --muted: #9da29b;
+  /* Приглушённый текст на тёмном фоне: #868c84 → 5,72:1 к #0a0b0b, 5,14:1 к #161918 (норма 4.5:1). */
   --dim: #868c84;
   --muted-2: #868c84;
   /* Подписи 12–14 px на тёмном фоне: контраст к #0a0b0b выше 4.5:1. */
@@ -136,11 +137,16 @@
   --btn-hover: #115e59;
   --accent-light: #CCFBF1;
   --pos: #0D9488;
-  --neg: #c2554a;
+  /* Красный на тёмном фоне: #cc6256 → 5,11:1 к #0a0b0b, 4,59:1 к #161918 (было 4.40 / 3.96). */
+  --neg: #cc6256;
   --warn: #c89a3a;
   --ease: cubic-bezier(.23, 1, .32, 1);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --nav-h: 72px;
+  /* Безопасные зоны iOS: вырез камеры и home indicator учитываются в шапке, футере и липкой CTA. */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --nav-safe-h: calc(var(--nav-h) + var(--safe-t));
   --serif: "Cormorant Garamond", "Cormorant Fallback", Georgia, serif;
   --sans: Manrope, "Manrope Fallback", Arial, sans-serif;
 }
@@ -158,7 +164,19 @@
   white-space: nowrap;
   border: 0;
 }
-html { background: var(--ink); scroll-behavior: auto; overflow-anchor: none; }
+html {
+  background: var(--ink);
+  scroll-behavior: auto;
+  overflow-anchor: none;
+  /* iOS: не раздувать текст в ландшафте, не тянуть страницу вниз за пределы экрана. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: rgba(15, 118, 110, .3);
+  /* Макет iPad на десктопе шире своей колонки на 6 px — страница уезжала вбок.
+     clip, а не hidden: не создаёт контейнер прокрутки, sticky продолжает работать. */
+  overflow-x: clip;
+}
 body {
   font-family: var(--sans);
   font-size: 16px;
@@ -167,12 +185,14 @@ body {
   background: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
+/* iOS: убираем задержку 300 мс на тапе по интерактивным элементам. */
+a, button, input, select, textarea, [role="button"] { touch-action: manipulation; }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent-light); outline-offset: 3px; }
-[id] { scroll-margin-top: calc(var(--nav-h) + 16px); }
+[id] { scroll-margin-top: calc(var(--nav-safe-h) + 16px); }
 ::selection { background: var(--accent); color: #fff; }
 
 .skip {
@@ -180,6 +200,9 @@ button { background: none; border: 0; cursor: pointer; }
   left: 12px;
   top: -40px;
   z-index: 4000;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   padding: 8px 12px;
   background: var(--paper);
   color: var(--ink);
@@ -239,9 +262,16 @@ h1 em, h2 em, blockquote em {
 .sec { position: relative; z-index: 1; padding: clamp(80px, 10vw, 140px) 0; }
 .sec-light { background: var(--paper); color: var(--ink); }
 .sec-light h2, .sec-light h3 { color: var(--ink); }
-.sec-light .lead, .sec-light .eyebrow { color: #626860; }
+.sec-light .lead, .sec-light .eyebrow { color: #5c625b; }
 .sec-light .sec-index { color: #3f4740; }
-.sec-light { --neg: #b04a40; }
+/* Палитра для светлых секций. Переопределяем только те токены, которые в светлых секциях
+   идут по светлому фону: --accent 5,13:1 к #f7f4ec, --neg 6,35:1 к #fbf8f1.
+   --muted/--dim/--caption не трогаем: внутри светлых секций есть тёмные карточки .shot,
+   где эти токены должны остаться светлыми. */
+.sec-light {
+  --accent: #0a746c;
+  --neg: #a34238;
+}
 .sec-light h2 em, .sec-light blockquote em { color: var(--btn); }
 .sec-light .eyebrow-dot { background: var(--accent); }
 
@@ -268,7 +298,7 @@ h1 em, h2 em, blockquote em {
   border: 1px solid var(--line);
 }
 .sec-light .button-ghost { color: var(--ink); border-color: rgba(10, 11, 11, .22); }
-.button-s { min-height: 40px; padding: 0 14px; font-size: 12px; }
+.button-s { min-height: 44px; padding: 0 14px; font-size: 12px; }
 .button--form { width: 100%; margin-top: 6px; border: 0; }
 .form-progress { margin-bottom: 14px; color: #9da29b; font-size: 12px; letter-spacing: .12em; }
 .chip-label {
@@ -280,6 +310,7 @@ h1 em, h2 em, blockquote em {
 }
 .choice-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .choice-chips button {
+  min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -302,7 +333,7 @@ h1 em, h2 em, blockquote em {
     z-index: 70;
     left: 12px;
     right: 12px;
-    bottom: 12px;
+    bottom: calc(12px + var(--safe-b));
     display: flex;
     align-items: center;
     gap: 8px;
@@ -312,20 +343,20 @@ h1 em, h2 em, blockquote em {
     border-radius: 16px;
     background: #111313;
   }
-  .sticky-cta .button { flex: 1; min-height: 40px; }
+  .sticky-cta .button { flex: 1; min-height: 44px; }
   .sticky-tg {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border: 1px solid var(--line);
     border-radius: 12px;
     color: var(--paper);
   }
-  body:has(.sticky-cta.is-on) { padding-bottom: 76px; }
+  body:has(.sticky-cta.is-on) { padding-bottom: calc(76px + var(--safe-b)); }
 }
 
-.logo { display: inline-flex; gap: 10px; align-items: center; letter-spacing: -.03em; font-size: 15px; white-space: nowrap; }
+.logo { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; letter-spacing: -.03em; font-size: 15px; white-space: nowrap; }
 .logo b { color: var(--muted-2); font-weight: 400; }
 .logo-img { width: 28px; height: 28px; object-fit: contain; }
 
@@ -333,7 +364,8 @@ h1 em, h2 em, blockquote em {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 1100;
-  height: var(--nav-h);
+  height: var(--nav-safe-h);
+  padding-top: var(--safe-t);
   transition: background .4s, backdrop-filter .4s;
 }
 #nav.scrolled { background: rgba(10, 11, 11, .92); backdrop-filter: blur(18px); }
@@ -349,6 +381,9 @@ h1 em, h2 em, blockquote em {
 .nav-links { display: flex; align-items: center; gap: 2px; margin-left: auto; position: relative; }
 .nav-links a {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 10px 10px 14px;
   color: var(--muted);
   font-size: 13px;
@@ -434,7 +469,7 @@ h1 em, h2 em, blockquote em {
 }
 #scrollProgress { position: fixed; top: 0; left: 0; z-index: 1200; height: 2px; width: 0; background: var(--accent); }
 
-.hero { position: relative; z-index: 1; min-height: 100svh; display: flex; align-items: flex-start; padding: calc(var(--nav-h) + 12px) 0 28px; }
+.hero { position: relative; z-index: 1;   min-height: 100svh; display: flex; align-items: flex-start; padding: calc(var(--nav-safe-h) + 12px) 0 28px; }
 .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 36px; align-items: center; }
 .badge {
   display: inline-flex;
@@ -523,10 +558,10 @@ h1 em, h2 em, blockquote em {
   white-space: nowrap;
 }
 .ticker-group b { color: var(--paper); font-weight: 600; }
-.foot-marquee .ticker-group span { font-size: clamp(28px, 4vw, 48px); letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1px rgba(238, 234, 225, .28); }
+.foot-marquee .ticker-group span { font-size: clamp(28px, 4vw, 48px); letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1px rgba(238, 234, 225, .5); }
 
 .prob-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: start; }
-.prob-sticky { position: sticky; top: calc(var(--nav-h) + 24px); }
+.prob-sticky { position: sticky; top: calc(var(--nav-safe-h) + 24px); }
 .prob-big { margin-top: 28px; padding: 22px; border: 1px solid rgba(10, 11, 11, .12); border-radius: 16px; }
 .prob-big b { display: block; font-size: clamp(36px, 4vw, 56px); font-weight: 500; letter-spacing: -.04em; }
 .prob-big span, .prob-bridge { display: block; margin-top: 10px; color: #626860; }
@@ -534,22 +569,22 @@ h1 em, h2 em, blockquote em {
 .prob-cards { display: flex; flex-direction: column; gap: 14px; }
 .pcard {
   position: sticky;
-  top: calc(var(--nav-h) + 20px);
+  top: calc(var(--nav-safe-h) + 20px);
   padding: 24px;
   border: 1px solid rgba(10, 11, 11, .12);
   border-radius: 16px;
   background: #f7f4ec;
 }
-.pcard:nth-child(2) { top: calc(var(--nav-h) + 36px); }
-.pcard:nth-child(3) { top: calc(var(--nav-h) + 52px); }
-.pcard:nth-child(4) { top: calc(var(--nav-h) + 68px); }
+.pcard:nth-child(2) { top: calc(var(--nav-safe-h) + 36px); }
+.pcard:nth-child(3) { top: calc(var(--nav-safe-h) + 52px); }
+.pcard:nth-child(4) { top: calc(var(--nav-safe-h) + 68px); }
 .pcard p { margin-top: 8px; color: #626860; font-size: 15px; }
 .pcard > b { display: inline-block; margin-top: 14px; color: var(--accent); font-size: 13px; font-weight: 700; }
 
 .demo-stage {
   position: relative;
   min-height: 720px;
-  height: calc(100svh - var(--nav-h) - 32px);
+  height: calc(100svh - var(--nav-safe-h) - 32px);
   display: grid;
   grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
   gap: 18px;
@@ -561,6 +596,10 @@ h1 em, h2 em, blockquote em {
   right: 0;
   bottom: 8px;
   z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
   color: var(--caption);
   font-size: 13px;
   text-decoration: underline;
@@ -573,14 +612,14 @@ h1 em, h2 em, blockquote em {
   min-width: 0;
 }
 .demo-stage .device:not(.device-mini) {
-  --device-w: min(980px, max(320px, calc((100svh - var(--nav-h) - 88px) * 1.387)));
+  --device-w: min(980px, max(320px, calc((100svh - var(--nav-safe-h) - 88px) * 1.387)));
   max-width: 100%;
   margin-inline: auto;
 }
 .feat-list {
   display: grid;
   gap: 8px;
-  max-height: calc(100svh - var(--nav-h) - 80px);
+  max-height: calc(100svh - var(--nav-safe-h) - 80px);
   overflow: auto;
 }
 .feat {
@@ -599,9 +638,9 @@ h1 em, h2 em, blockquote em {
 .feat p { margin-top: 4px; color: var(--muted); font-size: 14px; }
 .feat.active { border-color: var(--accent); background: #15211f; }
 
-.ipad-stage { margin-top: 48px; perspective: 1800px; display: grid; justify-items: center; }
+.ipad-stage { margin-top: 48px; perspective: 1800px; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
 .device {
-  --device-w: min(980px, 92vw, calc((100vh - 220px) * 1.387));
+  --device-w: min(980px, 92vw, calc((100svh - 220px) * 1.387));
   --bezel: calc(var(--device-w) * 0.0416);
   --k: 0.5;
   --dyn: 1;
@@ -723,15 +762,15 @@ h1 em, h2 em, blockquote em {
   border: 1px solid var(--line);
 }
 .ipad-banner img { width: 28px; height: 28px; border-radius: 50%; }
-.ipad-banner span { display: block; color: var(--muted); font-size: 12px; }
+.ipad-banner span { display: block; color: var(--muted); font-size: calc(12px * var(--dyn)); }
 .ipad-status, .ipad-chat-head, .kb, .q-chips, .input-bar { display: flex; align-items: center; gap: 8px; }
 .ipad-status { justify-content: space-between; height: 28px; padding: 0 16px; font-size: 12px; }
 .ipad-status svg { display: block; }
 .ipad-split { display: grid; grid-template-columns: 32% 68%; height: calc(100% - 28px); }
 .ipad-chats, .ipad-chat { min-height: 0; }
 .ipad-chats { border-right: 1px solid var(--line-soft); padding: 8px; overflow: auto; }
-.ipad-search, .chat-row small, .ipad-chat-head small { color: var(--caption); font-size: 13px; }
-.ipad-chat-head b { font-size: 20px; }
+.ipad-search, .chat-row small, .ipad-chat-head small { color: var(--caption); font-size: calc(13px * var(--dyn)); }
+.ipad-chat-head b { font-size: calc(20px * var(--dyn)); }
 .chat-row {
   width: 100%;
   display: flex;
@@ -754,7 +793,7 @@ h1 em, h2 em, blockquote em {
 }
 .chat-row small,
 .ipad-chat-head small { display: block; }
-.chat-row em { margin-left: auto; min-width: 18px; padding: 1px 5px; border-radius: 99px; background: var(--btn); color: #fff; font-style: normal; font-size: 10px; }
+.chat-row em { margin-left: auto; min-width: 18px; padding: 1px 5px; border-radius: 99px; background: var(--btn); color: #fff; font-style: normal; font-size: calc(10px * var(--dyn)); }
 .ipad-chat { display: flex; flex-direction: column; background: var(--ink); }
 .chat-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ipad-chat-head { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); }
@@ -855,8 +894,16 @@ h1 em, h2 em, blockquote em {
 }
 .scene-step { display: none; justify-content: center; gap: 10px; margin-top: 12px; }
 .demo-controls, .hud { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
-.industry { display: flex; gap: 6px; }
-.industry button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+.industry { display: flex; flex-wrap: wrap; gap: 6px; }
+.industry button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+}
 .industry button[aria-pressed="true"] { color: var(--ink); background: var(--paper); }
 .hud div { min-width: 180px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; text-align: center; }
 .hud small { display: block; color: var(--caption); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
@@ -964,7 +1011,7 @@ h1 em, h2 em, blockquote em {
 .banks { display: grid; gap: 10px; }
 .bank-row h3 { font-size: 18px; }
 .bank-row p { margin: 8px 0; color: var(--muted); font-size: 14px; }
-.copy { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--accent-light); font-size: 12px; }
+.copy { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--accent-light); font-size: 12px; }
 .check-list li { display: flex; gap: 8px; }
 .check-list li::before { content: ""; width: 8px; height: 5px; margin-top: 8px; border-left: 2px solid var(--accent-light); border-bottom: 2px solid var(--accent-light); transform: rotate(-45deg); flex: none; }
 .sec-card .check-list li { display: block; position: relative; padding-left: 18px; }
@@ -978,6 +1025,7 @@ h1 em, h2 em, blockquote em {
 .case-meta { padding: 10px 14px; border: 1px solid var(--ink); font-size: 12px; letter-spacing: .06em; }
 .compare-switch { display: none; gap: 4px; margin-top: 22px; }
 .compare-switch button {
+  min-height: 44px;
   padding: 8px 16px;
   border: 1px solid rgba(10, 11, 11, .2);
   border-radius: 999px;
@@ -1028,6 +1076,8 @@ h1 em, h2 em, blockquote em {
   width: 44px;
   transform: translateX(-50%);
   cursor: ew-resize;
+  /* iOS: жест по ручке ведёт разделитель, вертикальная прокрутка страницы сохраняется. */
+  touch-action: pan-y;
 }
 .compare-handle::before {
   content: "";
@@ -1164,10 +1214,10 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 .contact-copy li svg { color: var(--accent-light); flex: none; }
 .contact-direct { display: grid; gap: 7px; padding-top: 20px; border-top: 1px solid var(--line); }
 .contact-direct span { color: var(--caption); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }
-.contact-direct a { color: var(--paper); font-size: 16px; }
+.contact-direct a { display: inline-flex; align-items: center; min-height: 44px; color: var(--paper); font-size: 16px; }
 .contact-direct p { color: var(--caption); font-size: 12px; line-height: 1.45; }
 .contact-channels, .social-icons { display: flex; gap: 8px; }
-.social-icon { display: grid; place-items: center; width: 33px; height: 33px; border: 1px solid var(--line); border-radius: 50%; color: #9ba29a; }
+.social-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; color: #9ba29a; }
 .contact-form { padding: 26px; border: 1px solid var(--line); background: rgba(17, 19, 19, .9); }
 .form-top { display: flex; justify-content: space-between; gap: 15px; padding-bottom: 21px; margin-bottom: 24px; border-bottom: 1px solid var(--line); color: var(--caption); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
 .form-top span:first-child { color: var(--accent-light); font-weight: 700; }
@@ -1195,6 +1245,10 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 .honeypot { position: absolute; left: -10000px; opacity: 0; height: 0; overflow: hidden; }
 .form-note { display: block; margin-top: 13px; color: #9da29b; text-align: center; font-size: 12px; text-transform: none; letter-spacing: 0; }
 .form-note a { color: var(--accent-light); }
+/* Инлайновые ссылки внутри текста: увеличиваем область нажатия до 44 px,
+   не меняя вид строки (WCAG 2.5.8, «Inline»-исключение). */
+.form-note a, .checkbox-label a { position: relative; display: inline-block; }
+.form-note a::after, .checkbox-label a::after { content: ""; position: absolute; inset: -12px 0; }
 .form-global-error { margin-bottom: 16px; padding: 12px 14px; border-radius: 8px; background: #2a1614; color: #f2c8c4; font-size: 13px; }
 .form-error { display: block; margin-top: 4px; color: #e7b2ac; font-size: 12px; text-transform: none; letter-spacing: 0; }
 .is-invalid { border-bottom-color: var(--neg) !important; }
@@ -1225,7 +1279,7 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 .lead-step2__submit:hover { background: var(--btn-hover); }
 .lead-step2__skip, .lead-step2__done { margin-top: 10px; font-size: 12px; color: #626860; text-align: center; }
 
-.site-footer { position: relative; z-index: 1; padding: 0 0 28px; background: #080909; border-top: 1px solid var(--line); overflow: hidden; }
+.site-footer { position: relative; z-index: 1; padding: 0 0 calc(28px + var(--safe-b)); background: #080909; border-top: 1px solid var(--line); overflow: hidden; }
 .wordmark { display: flex; align-items: center; gap: 18px; padding-top: 10px; padding-bottom: 20px; }
 .wordmark img { width: 64px; height: 64px; flex: none; }
 .wordmark-lines {
@@ -1243,9 +1297,10 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 }
 .footer-grid { display: grid; grid-template-columns: 1.35fr .75fr .85fr .65fr; gap: 28px; padding-top: 10px; }
 .footer-grid p, .footer-label { color: var(--caption); font-size: 12px; }
-.footer-grid a { color: #9ba29a; font-size: 13px; }
+.footer-grid a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: #9ba29a; font-size: 13px; }
 .footer-grid > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .footer-bottom { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; color: var(--caption); font-size: 12px; }
+.footer-bottom a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
 
 .spot { position: relative; }
 .pcard.spot { position: sticky; }
@@ -1315,18 +1370,34 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
 @media (max-width: 900px) {
   .demo-stage { display: block; height: auto; min-height: 0; }
   .grain, .lens, .cursor-glow { display: none !important; }
-  .device:not(.device-mini) { --device-w: min(440px, 92vw); }
+  /* Мобильная ширина макета: правило выше по специфичности перебивало это значение,
+     и «планшет» вылезал за экран (горизонтальная прокрутка на iPhone). */
+  .demo-stage .device:not(.device-mini) { --device-w: min(440px, 100%); }
   .device:not(.device-mini) .device-body { aspect-ratio: 178.5 / 247.6; }
   .ipad-split { grid-template-columns: minmax(0, 1fr); }
   .ipad-chat, .ipad-chats { min-width: 0; }
   .ipad-chats { display: none; }
   .ipad-chats.is-open { display: block; position: absolute; inset: 28px 0 0; z-index: 2; background: var(--ink); }
-  .chats-back { display: inline-flex; min-height: 44px; }
+  /* Внутри макета всё уменьшено на --k: высоту считаем от --k, иначе 44 px
+     превращаются в 18 px на экране и по кнопке невозможно попасть пальцем. */
+  .chats-back { display: inline-flex; align-items: center; min-height: calc(28px / var(--k)); }
   .v-window { overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
   .v-track { width: max-content; padding: 0 20px 8px; }
   .v-card { width: min(78vw, 340px); flex: none; scroll-snap-align: start; }
   .v-arrow { display: none; }
   .hero-stats { grid-template-columns: 1fr 1fr; }
+  /* Место под «Пропустить демо»: ссылка 44 px не должна накрывать кнопки отраслей. */
+  .demo-stage { padding-bottom: 54px; }
+  /* Внутри макета всё уменьшено на --k: тап-цели и отступы считаем от --k,
+     чтобы на экране они оставались ≥ 24 px (WCAG 2.5.8) и ≥ 44 px у кнопки отправки. */
+  .b-actions button, .kb button, .q-chips button {
+    min-height: calc(24px / var(--k));
+    padding: calc(7px / var(--k)) calc(10px / var(--k));
+    font-size: calc(12px * var(--dyn));
+  }
+  .kb, .q-chips, .input-bar { padding: calc(6px / var(--k)) calc(8px / var(--k)); }
+  .input-bar input { min-height: calc(44px / var(--k)); padding: calc(8px / var(--k)) calc(10px / var(--k)); }
+  .input-bar button { width: calc(44px / var(--k)); height: calc(44px / var(--k)); }
 }
 @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
   #verticals .v-window { overflow: hidden; scroll-snap-type: none; }
@@ -1341,7 +1412,7 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
   #verticals .v-progress { display: none; }
 }
 @media (max-height: 800px) and (min-width: 901px) {
-  .hero { padding-top: calc(var(--nav-h) + 8px); padding-bottom: 12px; }
+  .hero { padding-top: calc(var(--nav-safe-h) + 8px); padding-bottom: 12px; }
   .badge { margin-bottom: 8px; }
   .hstat { padding: 8px 10px; }
 }
@@ -1357,7 +1428,7 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
   .form-row, .footer-grid, .footer-bottom, .case-head { grid-template-columns: 1fr; display: grid; }
   .footer-bottom { display: flex; flex-direction: column; }
   h1 { font-size: clamp(36px, 9vw, 44px); max-width: none; }
-  .hero { padding-top: calc(var(--nav-h) + 8px); padding-bottom: 16px; }
+  .hero { padding-top: calc(var(--nav-safe-h) + 8px); padding-bottom: 16px; }
   .hero-ctas { margin-top: 14px; }
   .hero-stats { margin-top: 12px; }
 }
@@ -1369,9 +1440,14 @@ body.premium #mc-cookie-banner button {
 }
 body.premium #mc-cookie-banner [data-consent="accepted"] {
   background: #0f766e !important;
+  /* Тёмный текст на #0f766e даёт 3,6:1 — на этом фоне нужен светлый (5,47:1). */
+  color: #fff !important;
+}
+body.premium #mc-cookie-banner {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
 }
 body.premium.has-sticky #mc-cookie-banner {
-  bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   #loader { display: none; }

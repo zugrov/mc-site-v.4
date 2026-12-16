@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
   <title>maxima premium — финансовый директор для собственника | Деньги в бизнесе каждое утро</title>
   <meta name="description" content="Финансовая дирекция как сервис для бизнеса с несколькими точками: Telegram-бот собственника, платёжный календарь, прогноз кассовых разрывов и разрез по точкам. Внедрение за 14 дней, NDA до первой выгрузки.">
   <link rel="icon" href="/favicon.ico?v=20261130" sizes="48x48">
@@ -458,9 +457,9 @@
         <div class="case-head">
           <h2>Модельный сценарий. 10 дней отчётности → утро следующего дня.</h2>
         </div>
-        <div class="compare-switch" role="tablist" aria-label="До и после">
-          <button type="button" class="is-on" data-side="before" aria-selected="true">До</button>
-          <button type="button" data-side="after" aria-selected="false">После</button>
+        <div class="compare-switch" role="group" aria-label="До и после">
+          <button type="button" class="is-on" data-side="before" aria-pressed="true">До</button>
+          <button type="button" data-side="after" aria-pressed="false">После</button>
         </div>
         <div class="compare" id="compare">
           <div class="compare-wash" aria-hidden="true"></div>
@@ -728,7 +727,7 @@
                   <button type="button" data-value="coo" aria-pressed="false">Операционный директор</button>
                   <button type="button" data-value="other" aria-pressed="false">Другое</button>
                 </div>
-                <select id="role" name="role" class="visually-hidden" required>
+                <select id="role" name="role" class="visually-hidden" aria-label="Роль в компании" required>
                   <option value="">Выберите</option>
                   <option value="owner">Собственник</option>
                   <option value="ceo">Генеральный директор</option>
@@ -748,7 +747,7 @@
                   <button type="button" data-value="construction" aria-pressed="false">Строительство</button>
                   <button type="button" data-value="other" aria-pressed="false">Другое</button>
                 </div>
-                <select id="industry" name="industry" class="visually-hidden" required>
+                <select id="industry" name="industry" class="visually-hidden" aria-label="Отрасль" required>
                   <option value="">Выберите</option>
                   <option value="trade">Торговля/опт-розница</option>
                   <option value="ecommerce">E-commerce/маркетплейсы</option>
@@ -769,7 +768,7 @@
                   <button type="button" data-value="over_500" aria-pressed="false">свыше 500 млн</button>
                   <button type="button" data-value="unknown" aria-pressed="false">пока не знаю</button>
                 </div>
-                <select id="revenue" name="revenue" class="visually-hidden" required>
+                <select id="revenue" name="revenue" class="visually-hidden" aria-label="Диапазон выручки" required>
                   <option value="">Выберите</option>
                   <option value="under_20">до 20 млн ₽</option>
                   <option value="20_60">20–60 млн ₽</option>
@@ -787,7 +786,7 @@
                   <button type="button" data-value="not_urgent" aria-pressed="false">Не срочно</button>
                   <button type="button" data-value="researching" aria-pressed="false">Изучаю рынок</button>
                 </div>
-                <select id="urgency" name="urgency" class="visually-hidden" required>
+                <select id="urgency" name="urgency" class="visually-hidden" aria-label="Срочность" required>
                   <option value="">Выберите</option>
                   <option value="urgent">Срочно (нужно решение на этой неделе)</option>
                   <option value="month">В течение месяца</option>

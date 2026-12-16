@@ -246,7 +246,7 @@
       switcher.querySelectorAll('[data-side]').forEach(function (item) {
         var on = (item.getAttribute('data-side') === 'after') === mostlyAfter;
         item.classList.toggle('is-on', on);
-        item.setAttribute('aria-selected', on ? 'true' : 'false');
+        item.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
     }
 
@@ -385,12 +385,18 @@
   function initLoader(done) {
     var loader = document.getElementById('loader');
     var key = 'premium-loader-seen';
-    if (reduced || !window.gsap || sessionStorage.getItem(key)) {
+    // Без этого медленный кадр растягивает прелоадер: GSAP срезает дельту до 33 мс
+    // и на слабом устройстве анимация идёт в разы дольше реального времени.
+    if (window.gsap) window.gsap.ticker.lagSmoothing(0);
+    var seen = false;
+    // В приватном режиме Safari доступ к sessionStorage может бросить исключение.
+    try { seen = !!sessionStorage.getItem(key); } catch (e) { seen = false; }
+    if (reduced || !window.gsap || seen) {
       if (loader) loader.remove();
       done();
       return;
     }
-    sessionStorage.setItem(key, '1');
+    try { sessionStorage.setItem(key, '1'); } catch (e) { /* нет хранилища — показываем прелоадер один раз */ }
     var count = document.getElementById('loaderCount');
     var logo = loader.querySelector('.loader-logo');
     var proxy = { value: 0 };
@@ -462,9 +468,12 @@
   function initScrub() {
     if (!window.SplitText) return;
     document.querySelectorAll('[data-scrub]').forEach(function (node) {
-      var split = new window.SplitText(node, { type: 'words' });
-      window.gsap.fromTo(split.words, { opacity: 0.15 }, {
-        opacity: 1,
+      // <p> не поддерживает имя (role=paragraph) — aria-label туда не ставим (WCAG/axe).
+      var aria = node.tagName === 'P' ? false : 'auto';
+      var split = new window.SplitText(node, { type: 'words', mask: 'words', aria: aria });
+      // Проявление маской, а не прозрачностью: цвет текста остаётся контрастным (WCAG 1.4.3).
+      window.gsap.fromTo(split.words, { yPercent: 105 }, {
+        yPercent: 0,
         stagger: 0.02,
         ease: 'none',
         scrollTrigger: { trigger: node, start: 'top 80%', end: 'top 35%', scrub: true },
@@ -610,10 +619,10 @@
     if (!window.SplitText) return;
     var block = document.querySelector('.wordmark-lines');
     if (!block) return;
-    var split = new window.SplitText(block, { type: 'chars' });
+    // Декоративный вордмарк: скрываем от скринридера и не гасим текст прозрачностью.
+    var split = new window.SplitText(block, { type: 'chars', mask: 'chars', aria: 'hidden' });
     window.gsap.from(split.chars, {
       yPercent: 110,
-      opacity: 0,
       ease: 'none',
       stagger: 0.02,
       scrollTrigger: {
@@ -1145,7 +1154,6 @@
     '/premium/assets/vendor/SplitText.min.js',
     '/premium/assets/vendor/ScrambleTextPlugin.min.js',
     '/premium/assets/vendor/Flip.min.js',
-    '/premium/assets/vendor/Draggable.min.js',
   ];
 
   function loadScript(src) {
@@ -1164,7 +1172,6 @@
       window.SplitText,
       window.ScrambleTextPlugin,
       window.Flip,
-      window.Draggable,
     ].filter(Boolean);
     if (plugins.length) window.gsap.registerPlugin.apply(window.gsap, plugins);
     initHeadlines();
@@ -1219,6 +1226,11 @@
     }
     window.addEventListener('load', refreshMotion);
     window.addEventListener('resize', refreshMotion);
+    window.addEventListener('orientationchange', refreshMotion);
+    // Шрифты могут прийти после первой раскладки — пересчитываем, чтобы не было сдвига.
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(refreshMotion);
+    }
     refreshMotion();
     scheduleExtra();
   }

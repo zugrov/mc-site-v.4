@@ -20,9 +20,11 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/fonts.css?v=20261216" />
+  <link rel="preload" href="/assets/fonts/manrope-normal-200-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/manrope-normal-200-800-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/jetbrains-mono-normal-100-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/jetbrains-mono-normal-100-800-latin.woff2" as="font" type="font/woff2" crossorigin />
   <style>
 :root {
   --radius: 0.8rem;
@@ -226,14 +228,14 @@ html.js-reveal .reveal.is-visible { animation: reveal-in .72s cubic-bezier(.23,1
   border-radius: 8px;
   background: #fef2f2;
   border: 1px solid #fecaca;
-  color: #b91c1c;
+  color: #f09a92;
   font-size: 13px;
   line-height: 1.5;
 }
 .lead-thankyou__title { font-size: 22px; font-weight: 700; margin-bottom: 12px; }
-.lead-thankyou__text { font-size: 15px; color: #5a635c; line-height: 1.6; margin-bottom: 10px; }
+.lead-thankyou__text { font-size: 15px; color: #a2aba1; line-height: 1.6; margin-bottom: 10px; }
 .lead-thankyou__id { font-size: 14px; margin-bottom: 16px; }
-.lead-thankyou__list { margin: 0 0 20px 18px; font-size: 14px; color: #5a635c; line-height: 1.6; }
+.lead-thankyou__list { margin: 0 0 20px 18px; font-size: 14px; color: #a2aba1; line-height: 1.6; }
 .lead-thankyou__list a { color: #0d9488; text-decoration: underline; }
 .lead-step2 { margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(0,0,0,.12); }
 .lead-step2__title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
@@ -241,15 +243,87 @@ html.js-reveal .reveal.is-visible { animation: reveal-in .72s cubic-bezier(.23,1
 .lead-step2__form label { display: block; font-size: 12px; margin-bottom: 6px; }
 .lead-step2__form select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid rgba(0,0,0,.15); }
 .lead-step2__submit { margin-top: 8px; }
-.lead-step2__skip, .lead-step2__done { margin-top: 10px; font-size: 12px; color: #6b7280; text-align: center; }
-.form-error { display: block; margin-top: 4px; font-size: 12px; color: #b91c1c; }
+.lead-step2__skip, .lead-step2__done { margin-top: 10px; font-size: 12px; color: #9aa39a; text-align: center; }
+.lead-step2__status { margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: #a2aba1; text-align: center; }
+.lead-step2__status--error { color: #f09a92; }
+.form-error { display: block; margin-top: 4px; font-size: 12px; color: #f09a92; }
 #pricing td a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
-  </style>
+  
+/* --- WCAG 2.1 AA: touch-цели не меньше 44x44 px --- */
+.footer-social a, .footer-services a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-social, .footer-services { gap: 2px; }
+.social-icons a.social-icon, .contact-channels a.social-icon { width: 44px; height: 44px; }
+.brand { min-height: 44px; }
+.desktop-nav a:not(.button), .desktop-nav button, .header-phone { display: inline-flex; align-items: center; min-height: 44px; }
+.mobile-nav a, .mobile-nav button { min-height: 44px; }
+.button--small { min-height: 44px; }
+.form-grid input, .form-grid select, .form-grid textarea { min-height: 44px; }
+#request .contact-channels a.social-icon { width: 44px; height: 44px; }
+.footer-social a, .footer-services a, .footer-bottom a { min-width: 44px; }
+.desktop-nav a, .desktop-nav button { min-width: 44px; }
+.direct-contact a, .contact-direct a { min-height: 44px; }
+#request .direct-contact > span { color: #818d84; } /* было #6f7a72 */
+#request .form-heading small { color: #7a867d; } /* было #6f7a72 */
+#request .consent { color: #7a867d; } /* было #6f7a72 */
+#request .form-card label.consent { color: #7a867d; } /* было #6f7a72 */
+.section--ink .section-index { color: #7b8575; } /* было #778172 */
+
+/* --- WCAG 2.1 AA: элементы формы берут цвет карточки ---
+   Карточка формы светлая на лендингах услуг и тёмная на диагностике,
+   поэтому цвет текста наследуется от карточки, а не задаётся отдельно. */
+.form-card__top { color: inherit; }
+.form-card__top > span:last-child { color: inherit; }
+.form-grid label > span { color: inherit; }
+.consent { color: inherit; }
+.consent b { color: inherit; }
+.consent a { color: inherit; }
+.checkbox-ui { color: inherit; }
+.form-note { color: inherit; }
+
+/* --- WCAG 2.1 AA: touch-цели одиночных ссылок и кнопок --- */
+.breadcrumbs a { display: inline-block; box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 14px 0; }
+.text-link { min-height: 44px; align-items: flex-end; }
+.next-step-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.quiz-options button { min-height: 44px; }
+.nds-calc__more a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* --- WCAG 2.1 AA: приглушённые цвета НДС-варианта --- */
+.proof-separator { color: #748279; } /* было #444c47 */
+.memo-footer { color: #7c897f; } /* было #5f6961 */
+.memo-header { color: #7e8980; } /* было #747e76 */
+.disclaimer { color: #79867b; } /* было #5f6961 */
+.table-caption { color: #79867b; } /* было #5f6961 */
+.section-kicker { color: #79857c; } /* было #6f7a72 */
+.direct-contact > span { color: #818d84; } /* было #6f7a72 */
+.form-heading small { color: #7a867d; } /* было #6f7a72 */
+.consent { color: #7a867d; } /* было #6f7a72 */
+.threshold-scale { color: #7f8b82; } /* было #6f7b72 */
+.threshold-foot { color: #808b81; } /* было #7a857b */
+.table-index { color: #79857c; } /* было #748077 */
+th { color: #79867c; } /* было #6d786f */
+.hero-scroll { color: #748279; } /* было #647069 */
+.marquee-track { color: #79857a; } /* было #69736a */
+.scenario-metric span { color: #778177; } /* было #707970 */
+.footer-bottom { color: #718074; } /* было #58635a */
+.footer-social span, .footer-services span { color: #737f75; } /* было #5f6961 */
+
+/* --- WCAG 2.1 AA: touch-цели --- */
+.main-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.header-phone { display: inline-flex; align-items: center; min-height: 44px; }
+.button-small { min-height: 44px; }
+.source-link { min-height: 44px; align-items: flex-end; }
+/* --- WCAG 2.1 AA: touch-цели --- */
+.main-nav a { min-width: 44px; }
+.floating-cta { min-height: 44px; }
+.table-wrap td a { display: inline-flex; align-items: center; min-height: 44px; }
+
+</style>
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Service", "name": "НДС-аудит и подготовка к НДС-2026", "description": "Расчёт ставки НДС и дорожная карта перехода на данных клиента", "provider": {"@type": "Organization", "name": "maxima consulting", "url": "https://maxima-consulting.ru/"}, "areaServed": "RU", "url": "https://maxima-consulting.ru/nds-2026", "offers": {"@type": "Offer", "priceCurrency": "RUB", "description": "от 15 000 ₽"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://maxima-consulting.ru/"}, {"@type": "ListItem", "position": 2, "name": "Услуги", "item": "https://maxima-consulting.ru/uslugi"}, {"@type": "ListItem", "position": 3, "name": "НДС-аудит 2026", "item": "https://maxima-consulting.ru/nds-2026"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Вы поможете снизить НДС?", "acceptedAnswer": {"@type": "Answer", "text": "Обещаний снизить НДС не даём и серых схем не предлагаем. Мы считаем, как разные решения по цене, ставке и режиму отражаются на марже и деньгах, чтобы вы могли принять взвешенное решение. Если нужна легальная налоговая оптимизация в рамках закона, это отдельная услуга — «Налоговая оптимизация»."}}, {"@type": "Question", "name": "Это консультация по налогам?", "acceptedAnswer": {"@type": "Answer", "text": "Это финансовая, а не налоговая консультация. Вопросы, требующие юридической налоговой оценки, мы рекомендуем решать с бухгалтером или налоговым консультантом; при необходимости подскажем, на что обратить внимание."}}, {"@type": "Question", "name": "У меня оборот меньше 20 млн ₽, мне это нужно?", "acceptedAnswer": {"@type": "Answer", "text": "Порог влияет на обязанность платить НДС, но не отменяет необходимость планировать: при приближении к порогу или при росте бизнеса сценарии стоит просчитать заранее."}}, {"@type": "Question", "name": "Что я получу по итогу?", "acceptedAnswer": {"@type": "Answer", "text": "Memo со сравнением сценариев по цене, марже и движению денежных средств, и рекомендации по приоритетным следующим шагам."}}, {"@type": "Question", "name": "Сколько это стоит и как долго длится?", "acceptedAnswer": {"@type": "Answer", "text": "Стоимость и сроки уточняем после короткого звонка — они зависят от сложности бизнеса и объёма данных."}}]}]</script>
 
   <!-- Аналитика и рекламные пиксели — только после согласия -->
-  <script src="/assets/cookie-consent.js?v=20261020"></script>
+  <script src="/assets/cookie-consent.js?v=20261020" defer></script>
 
 </head>
 <body>
@@ -257,7 +331,7 @@ html.js-reveal .reveal.is-visible { animation: reveal-in .72s cubic-bezier(.23,1
     <div class="ambient ambient-one"></div>
     <div class="ambient ambient-two"></div>
     <header class="site-header">
-      <a class="brand" href="https://maxima-consulting.ru/" aria-label="Maxima Consulting — на главную"><img class="brand-logo" src="assets/logo-maxima.png?v=20261130" alt="" width="28" height="28" /><span class="brand-name">maxima<span>consulting</span></span></a>
+      <a class="brand" href="https://maxima-consulting.ru/" aria-label="Maxima Consulting — на главную"><img class="brand-logo" src="assets/logo-maxima-square.webp?v=20261216" alt="" width="28" height="28" /><span class="brand-name">maxima<span>consulting</span></span></a>
       <nav class="main-nav" aria-label="Основная навигация">
         <a href="/uslugi">Услуги</a><a href="#scenarios">Сценарии</a><a href="#pricing">Цены</a><a href="#faq">FAQ</a><a href="/gajdy">Гайды</a><a href="/blog/">Статьи</a>
       </nav>
@@ -507,13 +581,13 @@ html.js-reveal .reveal.is-visible { animation: reveal-in .72s cubic-bezier(.23,1
 
     <footer class="site-footer">
       <div class="footer-top">
-        <a class="brand" href="https://maxima-consulting.ru/"><img class="brand-logo" src="assets/logo-maxima.png?v=20261130" alt="" width="28" height="28" /><span class="brand-name">maxima<span>consulting</span></span></a>
+        <a class="brand" href="https://maxima-consulting.ru/"><img class="brand-logo" src="assets/logo-maxima-square.webp?v=20261216" alt="" width="28" height="28" /><span class="brand-name">maxima<span>consulting</span></span></a>
         <p>Финансовый партнёр<br />для МСБ</p>
         <div class="footer-social"><span>Соцсети</span><div class="social-icons"><a class="social-icon" href="https://t.me/maxima_cfo" data-tg-source="nds_s1" target="_blank" rel="noopener noreferrer" aria-label="Telegram-канал @maxima-cfo"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></a><a class="social-icon" href="https://max.ru/se14042176_biz" target="_blank" rel="noopener noreferrer" aria-label="Канал maxima consulting в MAX"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="12" y="15.2" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" font-family="system-ui,sans-serif">MAX</text></svg></a></div><a href="https://t.me/maxima_com" data-tg-source="nds_s1" target="_blank" rel="noopener noreferrer">Контакт @maxima_com</a><a href="https://vk.com/maxima_consulting" target="_blank" rel="noopener noreferrer">VK</a><a href="https://tenchat.ru/maxima_CFO" target="_blank" rel="noopener noreferrer">TenChat</a></div>
         <div class="footer-services"><span>Услуги</span><a href="/uslugi">Все услуги</a><a href="/gde-biznes-teryaet-dengi">Где бизнес теряет деньги</a><a href="/financial-diagnostics">Финансовая диагностика</a><a href="/nds-2026">НДС-2026</a><a href="/nds-2026-podgotovka">НДС-2026: полная подготовка</a><a href="/upravlenchesky-uchet">Управленческий учёт</a><a href="/cfo-light">CFO-light</a></div>
       </div>
       <div class="footer-bottom"><span>© maxima consulting, 2026</span><div><a href="nda.html">NDA</a><a href="/privacy">Политика ПД</a></div><span class="footer-signature">made by maxima lab <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg></span></div>
-      <div class="container"><p class="price-note" style="margin:14px 0 0;padding:0;font-size:11px;line-height:1.45;letter-spacing:0;text-transform:none;font-weight:400;color:#6a716a">Указанные цены не являются офертой и носят ознакомительный характер.</p></div>
+      <div class="container"><p class="price-note" style="margin:14px 0 0;padding:0;font-size:11px;line-height:1.45;letter-spacing:0;text-transform:none;font-weight:400;color:#777f77">Указанные цены не являются офертой и носят ознакомительный характер.</p></div>
     </footer>
 
     <button class="floating-cta" id="floatingCta" type="button" data-scroll-form aria-label="Оставить заявку">

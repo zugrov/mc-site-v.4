@@ -436,12 +436,15 @@
       '<label class="form-checkbox"><input type="checkbox" name="consent_recording" />' +
       '<span>Согласен(на) на запись разговора для подготовки к встрече</span></label>' +
       '<button type="submit" class="btn-submit lead-step2__submit">Отправить уточнения</button>' +
+      '<p class="lead-step2__status" data-enrich-status role="status" aria-live="polite"></p>' +
       '<p class="form-note lead-step2__skip">Можно пропустить — заявка уже принята</p>' +
       '</form>';
 
     var enrichForm = container.querySelector('[data-enrich-form]');
-    enrichForm.addEventListener('submit', function (event) {
-      event.preventDefault();
+    var enrichSubmit = enrichForm.querySelector('[type="submit"]');
+    var enrichStatus = container.querySelector('[data-enrich-status]');
+
+    function sendEnrich() {
       var payload = {};
       enrichForm.querySelectorAll('select, input').forEach(function (field) {
         if (field.type === 'checkbox') {
@@ -451,13 +454,41 @@
         }
       });
 
+      if (enrichStatus) {
+        enrichStatus.className = 'lead-step2__status';
+        enrichStatus.textContent = 'Отправляем уточнения...';
+      }
+      if (enrichSubmit) {
+        enrichSubmit.disabled = true;
+      }
+
       fetch(API_LEAD + '/' + encodeURIComponent(leadId) + '/enrich', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
-      }).finally(function () {
+      }).then(function (response) {
+        if (!response.ok) {
+          throw new Error('enrich-http-' + response.status);
+        }
+        return response;
+      }).then(function () {
         container.innerHTML = '<p class="lead-step2__done">Спасибо! Уточнения отправлены.</p>';
+      }).catch(function () {
+        // Успех показываем только при response.ok: при 429/500 данные не потеряны,
+        // пользователь видит ошибку и может повторить отправку.
+        if (enrichSubmit) {
+          enrichSubmit.disabled = false;
+        }
+        if (enrichStatus) {
+          enrichStatus.className = 'lead-step2__status lead-step2__status--error';
+          enrichStatus.textContent = 'Не получилось отправить уточнения. Проверьте соединение и нажмите «Отправить уточнения» ещё раз.';
+        }
       });
+    }
+
+    enrichForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      sendEnrich();
     });
   }
 

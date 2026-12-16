@@ -184,7 +184,7 @@
 }
 
 .nds-calc thead th {
-  color: #6d786f;
+  color: #79867c; /* было #6d786f — 3.81:1 -> 4.60:1 на #161a1b */
   font: 10px "JetBrains Mono", ui-monospace, monospace;
   letter-spacing: 0.04em;
   text-transform: uppercase;

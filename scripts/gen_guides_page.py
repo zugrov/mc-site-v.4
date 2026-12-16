@@ -1,13 +1,28 @@
 #!/usr/bin/env python3
-"""Генерация хаба /gajdy — каталог PDF и HTML-гайдов."""
+"""Генерация хаба /gajdy — каталог PDF и HTML-гайдов.
+
+Также обновляет технические мета-теги страниц гайдов (guides/<slug>/index.html):
+description, canonical, Open Graph, JSON-LD (Article + BreadcrumbList) и подключение
+локальных шрифтов вместо fonts.googleapis.com.
+
+Запуск: python3 scripts/gen_guides_page.py
+"""
 import html
+import json
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from guides_catalog import load_guides
+from guides_catalog import (
+    GUIDE_AUTHOR,
+    GUIDES_HUB,
+    guide_seo,
+    guide_url,
+    load_guides,
+)
 from pro_css import load_diag_css
 from publish_common import REVEAL_BOOT_SCRIPT, YANDEX_METRIKA, open_graph_meta
 from service_landing_common import (
@@ -28,6 +43,37 @@ I = {
 }
 
 BLOG_HREF = "/blog/"
+
+# Локальные шрифты вместо fonts.googleapis.com (решение владельца 16.12.2026).
+FONTS_CSS_HREF = "/assets/fonts.css?v=20261216"
+FONT_PRELOADS: dict[str, tuple[str, ...]] = {
+    "Inter": (
+        "/assets/fonts/inter-normal-100-900-cyrillic.woff2",
+        "/assets/fonts/inter-normal-100-900-latin.woff2",
+    ),
+    "Manrope": (
+        "/assets/fonts/manrope-normal-200-800-cyrillic.woff2",
+        "/assets/fonts/manrope-normal-200-800-latin.woff2",
+    ),
+    "JetBrains Mono": (
+        "/assets/fonts/jetbrains-mono-normal-100-800-cyrillic.woff2",
+        "/assets/fonts/jetbrains-mono-normal-100-800-latin.woff2",
+    ),
+}
+
+# Маркеры управляемых блоков в <head> страниц гайдов.
+SEO_BLOCK_START = "<!-- guides:seo -->"
+SEO_BLOCK_END = "<!-- /guides:seo -->"
+FONTS_BLOCK_START = "<!-- guides:fonts -->"
+FONTS_BLOCK_END = "<!-- /guides:fonts -->"
+
+GOOGLE_FONTS_LINK_RE = re.compile(r"<link[^>]*fonts\.googleapis\.com[^>]*>")
+GOOGLE_FONTS_PRECONNECT_RE = re.compile(
+    r"<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>"
+)
+GOOGLE_FONTS_IMPORT_RE = re.compile(
+    r"@import\s+url\([^)]*fonts\.googleapis\.com[^)]*\)\s*;?"
+)
 
 GUIDES_CSS = """
 .guides-section { padding: 0 0 80px; }
@@ -216,9 +262,7 @@ def render() -> str:
   <meta property="og:description" content="Практические гайды в PDF и HTML: чек-листы и разборы по управленческому учёту, налогам и деньгам в бизнесе МСБ." />
   <meta property="og:type" content="website" />
 {open_graph_meta(url)}
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  {fonts_link(["Manrope", "JetBrains Mono"])}
   <style>.container {{ width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 40px; }}
 {CSS}
 {HUB_PRO_THEME_CSS}
@@ -261,10 +305,159 @@ def render() -> str:
 """
 
 
+def fonts_link(families: list[str]) -> str:
+    """Локальный stylesheet шрифтов + preload ключевых woff2 (только нужных семейств)."""
+    lines = [f'<link rel="stylesheet" href="{FONTS_CSS_HREF}" />']
+    for family in families:
+        for src in FONT_PRELOADS.get(family, ()):
+            lines.append(
+                f'<link rel="preload" href="{src}" as="font" type="font/woff2" crossorigin />'
+            )
+    return "\n".join(lines)
+
+
+def _drop_tag_lines(text: str, pattern: re.Pattern[str]) -> str:
+    """Убирает тег: отдельной строкой — вместе со строкой, иначе — только сам тег."""
+    text = re.sub(r"^[ \t]*" + pattern.pattern + r"[ \t]*\r?\n", "", text, flags=re.M)
+    return pattern.sub("", text)
+
+
+def _strip_managed_head(page_html: str) -> str:
+    """Убирает управляемые генератором блоки и теги из <head> страницы гайда."""
+    text = re.sub(
+        re.escape(SEO_BLOCK_START) + ".*?" + re.escape(SEO_BLOCK_END) + r"[ \t]*\r?\n?",
+        "",
+        page_html,
+        flags=re.S,
+    )
+    text = re.sub(
+        re.escape(FONTS_BLOCK_START) + ".*?" + re.escape(FONTS_BLOCK_END) + r"[ \t]*\r?\n?",
+        "",
+        text,
+        flags=re.S,
+    )
+    text = _drop_tag_lines(text, re.compile(r'<meta\s+name="description"[^>]*>'))
+    text = _drop_tag_lines(text, re.compile(r'<link\s+rel="canonical"[^>]*>'))
+    text = _drop_tag_lines(
+        text, re.compile(r'<meta\s+property="og:(?:title|description|type|url|locale)"[^>]*>')
+    )
+    text = re.sub(
+        r'<script\s+type="application/ld\+json">.*?</script>[ \t]*\r?\n?',
+        "",
+        text,
+        flags=re.S,
+    )
+    text = _drop_tag_lines(text, GOOGLE_FONTS_LINK_RE)
+    text = _drop_tag_lines(text, GOOGLE_FONTS_PRECONNECT_RE)
+    text = _drop_tag_lines(text, GOOGLE_FONTS_IMPORT_RE)
+    return text
+
+
+def guide_seo_block(slug: str, seo: dict[str, str]) -> str:
+    """description, canonical, Open Graph и JSON-LD (Article + BreadcrumbList)."""
+    url = guide_url(slug)
+    description = seo["description"]
+    headline = seo["headline"]
+    article = {
+        "@type": "Article",
+        "headline": headline,
+        "description": description,
+        "url": url,
+        "mainEntityOfPage": {"@type": "WebPage", "@id": url},
+        "datePublished": seo["datePublished"],
+        "dateModified": seo["dateModified"],
+        "inLanguage": "ru",
+        "articleSection": "Гайды",
+        "author": GUIDE_AUTHOR,
+        "publisher": GUIDE_AUTHOR,
+        "isPartOf": {
+            "@type": "Blog",
+            "name": "Гайды maxima consulting",
+            "url": GUIDES_HUB,
+        },
+    }
+    breadcrumb = {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Главная", "item": SITE_HOME},
+            {"@type": "ListItem", "position": 2, "name": "Гайды", "item": GUIDES_HUB},
+            {"@type": "ListItem", "position": 3, "name": headline, "item": url},
+        ],
+    }
+    graph = {"@context": "https://schema.org", "@graph": [article, breadcrumb]}
+    lines = [
+        SEO_BLOCK_START,
+        f'<meta name="description" content="{html.escape(description, quote=True)}" />',
+        f'<link rel="canonical" href="{url}" />',
+        '<meta property="og:type" content="article" />',
+        f'<meta property="og:title" content="{html.escape(headline, quote=True)}" />',
+        f'<meta property="og:description" content="{html.escape(description, quote=True)}" />',
+        "\n".join(line.strip() for line in open_graph_meta(url).strip().splitlines()),
+        json_ld_script([graph]),
+        SEO_BLOCK_END,
+    ]
+    return "\n".join(lines)
+
+
+def guide_fonts_block(page_html: str) -> str:
+    """Блок локальных шрифтов — только для семейств, которые страница реально использует."""
+    families = [
+        family
+        for family in FONT_PRELOADS
+        if re.search(
+            r"font-family:\s*['\"]?" + family + r"\b", page_html
+        )
+        or f"family={family}" in page_html
+    ]
+    if not families:
+        return ""
+    return "\n".join([FONTS_BLOCK_START, fonts_link(families), FONTS_BLOCK_END])
+
+
+def patch_guide_page(path: Path, slug: str, seo: dict[str, str]) -> bool:
+    """Обновляет <head> страницы гайда. True, если файл изменился."""
+    original = path.read_text(encoding="utf-8")
+    text = _strip_managed_head(original)
+    payload = guide_seo_block(slug, seo)
+    fonts = guide_fonts_block(original)
+    if fonts:
+        payload = payload + "\n" + fonts
+    if "</title>" in text:
+        text = text.replace("</title>", "</title>\n" + payload, 1)
+    elif "<head>" in text:
+        text = text.replace("<head>", "<head>\n" + payload, 1)
+    else:
+        text = payload + text
+    head, sep, body = text.partition("</head>")
+    head = re.sub(r"[ \t]+\n", "\n", head)
+    head = re.sub(r"\n{3,}", "\n\n", head)
+    text = head + sep + body
+    if text == original:
+        return False
+    path.write_text(text, encoding="utf-8")
+    return True
+
+
+def patch_guide_pages() -> list[str]:
+    """Обновляет мета-теги и шрифты на всех страницах гайдов."""
+    updated: list[str] = []
+    for guide in load_guides():
+        slug = str(guide.get("slug", ""))
+        seo = guide_seo(slug)
+        page = ROOT / "guides" / slug / "index.html"
+        if not slug or seo is None or not page.is_file():
+            continue
+        if patch_guide_page(page, slug, seo):
+            updated.append(slug)
+    return updated
+
+
 def main() -> None:
     out = ROOT / "gajdy.html"
     out.write_text(render(), encoding="utf-8")
     print("OK", out.name)
+    updated = patch_guide_pages()
+    print(f"OK guides/{len(updated)} pages updated: {', '.join(updated) if updated else '-'}")
 
 
 if __name__ == "__main__":
