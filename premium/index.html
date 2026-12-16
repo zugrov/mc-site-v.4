@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
   <title>maxima premium — финансовый директор для собственника | Деньги в бизнесе каждое утро</title>
   <meta name="description" content="Финансовая дирекция как сервис для бизнеса с несколькими точками: Telegram-бот собственника, платёжный календарь, прогноз кассовых разрывов и разрез по точкам. Внедрение за 14 дней, NDA до первой выгрузки.">
   <link rel="icon" href="/favicon.ico?v=20261130" sizes="48x48">
@@ -22,14 +21,14 @@
   <link rel="preload" href="/premium/assets/fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/premium/assets/fonts/manrope-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/premium/assets/fonts/manrope-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/premium/assets/premium.css?v=20261214c">
-  <script src="/assets/cookie-consent.js?v=20261208c"></script>
+  <link rel="stylesheet" href="/premium/assets/premium.css?v=20261216">
+  <script src="/assets/cookie-consent.js?v=20261216"></script>
 </head>
 <body class="premium">
   <a class="skip" href="#top">К содержанию</a>
   <div id="loader" aria-hidden="true">
     <div class="loader-logo">
-      <img src="/assets/logo-maxima.png?v=20261130" alt="" width="48" height="48">
+      <img src="/assets/logo-maxima-square.webp?v=20261216" alt="" width="48" height="48">
     </div>
     <div class="loader-count" id="loaderCount">000</div>
     <div class="loader-meta">FRACTIONAL CFO • PREMIUM</div>
@@ -42,7 +41,7 @@
   <header id="nav">
     <div class="nav-in">
       <a class="logo" href="/premium/" aria-label="maxima premium — на главную">
-        <img class="logo-img" src="/assets/logo-maxima.png?v=20261130" alt="" width="28" height="28">
+        <img class="logo-img" src="/assets/logo-maxima-square.webp?v=20261216" alt="" width="28" height="28">
         <span>maxima <b>premium</b></span>
       </a>
       <nav class="nav-links" aria-label="Основная навигация">
@@ -101,7 +100,7 @@
                 <div class="device-ui">
                   <p class="hero-lock">09:00</p>
                   <div class="hero-note">
-                    <img src="/assets/logo-maxima.png?v=20261130" alt="" width="28" height="28">
+                    <img src="/assets/logo-maxima-square.webp?v=20261216" alt="" width="28" height="28">
                     <p><b>09:00</b><span>Дайджест готов</span></p>
                   </div>
                 </div>
@@ -216,7 +215,7 @@
                 <span>Вторник, 8 декабря</span>
               </div>
               <div class="ipad-banner" id="ipadBanner" hidden>
-                <img src="/assets/logo-maxima.png?v=20261130" alt="" width="28" height="28">
+                <img src="/assets/logo-maxima-square.webp?v=20261216" alt="" width="28" height="28">
                 <p><b>maxima premium</b><span>Дайджест за 7 декабря готов</span></p>
               </div>
               <div class="ipad-os" id="ipadOs" hidden>
@@ -237,7 +236,7 @@
                   <aside class="ipad-chats" id="ipadChats">
                     <p class="ipad-search">Поиск</p>
                     <button type="button" class="chat-row is-on" data-chat="bot">
-                      <img src="/assets/logo-maxima.png?v=20261130" alt="" width="28" height="28">
+                      <img src="/assets/logo-maxima-square.webp?v=20261216" alt="" width="28" height="28">
                       <span><b>maxima premium · CFO-бот</b><small>Дайджест готов</small></span>
                       <em id="ipadUnread" hidden>1</em>
                     </button>
@@ -248,7 +247,7 @@
                   <div class="ipad-chat">
                     <header class="ipad-chat-head">
                       <button type="button" class="chats-back" id="chatsBack">‹ Чаты</button>
-                      <img src="/assets/logo-maxima.png?v=20261130" alt="" width="28" height="28">
+                      <img src="/assets/logo-maxima-square.webp?v=20261216" alt="" width="28" height="28">
                       <span><b>maxima premium</b><small id="botStatus">бот · сеть «ДентаЛюкс»</small></span>
                     </header>
                     <div class="chat-wrap">
@@ -458,9 +457,9 @@
         <div class="case-head">
           <h2>Модельный сценарий. 10 дней отчётности → утро следующего дня.</h2>
         </div>
-        <div class="compare-switch" role="tablist" aria-label="До и после">
-          <button type="button" class="is-on" data-side="before" aria-selected="true">До</button>
-          <button type="button" data-side="after" aria-selected="false">После</button>
+        <div class="compare-switch" role="group" aria-label="До и после">
+          <button type="button" class="is-on" data-side="before" aria-pressed="true">До</button>
+          <button type="button" data-side="after" aria-pressed="false">После</button>
         </div>
         <div class="compare" id="compare">
           <div class="compare-wash" aria-hidden="true"></div>
@@ -728,7 +727,7 @@
                   <button type="button" data-value="coo" aria-pressed="false">Операционный директор</button>
                   <button type="button" data-value="other" aria-pressed="false">Другое</button>
                 </div>
-                <select id="role" name="role" class="visually-hidden" required>
+                <select id="role" name="role" class="visually-hidden" aria-label="Роль в компании" required>
                   <option value="">Выберите</option>
                   <option value="owner">Собственник</option>
                   <option value="ceo">Генеральный директор</option>
@@ -748,7 +747,7 @@
                   <button type="button" data-value="construction" aria-pressed="false">Строительство</button>
                   <button type="button" data-value="other" aria-pressed="false">Другое</button>
                 </div>
-                <select id="industry" name="industry" class="visually-hidden" required>
+                <select id="industry" name="industry" class="visually-hidden" aria-label="Отрасль" required>
                   <option value="">Выберите</option>
                   <option value="trade">Торговля/опт-розница</option>
                   <option value="ecommerce">E-commerce/маркетплейсы</option>
@@ -769,7 +768,7 @@
                   <button type="button" data-value="over_500" aria-pressed="false">свыше 500 млн</button>
                   <button type="button" data-value="unknown" aria-pressed="false">пока не знаю</button>
                 </div>
-                <select id="revenue" name="revenue" class="visually-hidden" required>
+                <select id="revenue" name="revenue" class="visually-hidden" aria-label="Диапазон выручки" required>
                   <option value="">Выберите</option>
                   <option value="under_20">до 20 млн ₽</option>
                   <option value="20_60">20–60 млн ₽</option>
@@ -787,7 +786,7 @@
                   <button type="button" data-value="not_urgent" aria-pressed="false">Не срочно</button>
                   <button type="button" data-value="researching" aria-pressed="false">Изучаю рынок</button>
                 </div>
-                <select id="urgency" name="urgency" class="visually-hidden" required>
+                <select id="urgency" name="urgency" class="visually-hidden" aria-label="Срочность" required>
                   <option value="">Выберите</option>
                   <option value="urgent">Срочно (нужно решение на этой неделе)</option>
                   <option value="month">В течение месяца</option>
@@ -823,13 +822,13 @@
       </div>
     </div>
     <div class="container wordmark">
-      <img src="/assets/logo-maxima.png?v=20261130" alt="" width="64" height="64">
+      <img src="/assets/logo-maxima-square.webp?v=20261216" alt="" width="64" height="64">
       <div class="wordmark-lines"><span>maxima</span><span>premium</span></div>
     </div>
     <div class="container footer-grid">
       <div>
         <a class="logo" href="/premium/" aria-label="maxima premium — на главную">
-          <img class="logo-img" src="/assets/logo-maxima.png?v=20261130" alt="" width="28" height="28">
+          <img class="logo-img" src="/assets/logo-maxima-square.webp?v=20261216" alt="" width="28" height="28">
           <span>maxima <b>premium</b></span>
         </a>
         <p>Финансовая дирекция для собственников сетей и среднего бизнеса. Порядок в деньгах — каждое утро в 09:00 МСК. Контур maxima consulting.</p>
@@ -875,9 +874,9 @@
   <script src="/premium/assets/vendor/gsap.min.js"></script>
   <script src="/premium/assets/vendor/ScrollTrigger.min.js"></script>
   <script src="/premium/assets/vendor/lenis.min.js"></script>
-  <script src="/premium/assets/ipad-sim.js?v=20261213f"></script>
-  <script src="/premium/assets/premium.js?v=20261214c"></script>
-  <script src="/assets/lead-form.js?v=20261208c"></script>
+  <script src="/premium/assets/ipad-sim.js?v=20261216"></script>
+  <script src="/premium/assets/premium.js?v=20261216"></script>
+  <script src="/assets/lead-form.js?v=20261216"></script>
   <noscript><style>#loader{display:none}</style></noscript>
 </body>
 </html>

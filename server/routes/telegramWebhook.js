@@ -1,8 +1,10 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 
 const { parseStartPayload } = require('../lib/telegramSources');
 const { handleTelegramDialog } = require('../lib/telegramDialog');
 const { findRecentByKey, buildTelegramContactKey } = require('../lib/contactsIndex');
+const { safeEqual } = require('../lib/secret');
 
 const router = express.Router();
 
@@ -10,9 +12,18 @@ function getWebhookSecret() {
   return process.env.TELEGRAM_WEBHOOK_SECRET || '';
 }
 
-router.post('/telegram/webhook/:secret', async (req, res) => {
+router.post('/telegram/webhook/:secret', rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    message: 'Слишком много запросов',
+  },
+}), async (req, res) => {
   const expectedSecret = getWebhookSecret();
-  if (!expectedSecret || req.params.secret !== expectedSecret) {
+  if (!expectedSecret || !safeEqual(req.params.secret, expectedSecret)) {
     return res.status(404).json({ status: 'not_found' });
   }
 
@@ -50,6 +61,7 @@ router.post('/telegram/webhook/:secret', async (req, res) => {
       clickId,
     });
   } catch (error) {
+    // Внутренний текст ошибки наружу не отдаём — детали в логе.
     console.error('telegram webhook error:', error);
   }
 

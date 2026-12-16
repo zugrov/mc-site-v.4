@@ -15,9 +15,11 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/fonts.css?v=20261216" />
+<link rel="preload" href="/assets/fonts/manrope-normal-200-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/manrope-normal-200-800-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/jetbrains-mono-normal-100-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/jetbrains-mono-normal-100-800-latin.woff2" as="font" type="font/woff2" crossorigin />
   <style>.container { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 40px; }
 :root {
   --radius: 0.75rem;
@@ -508,6 +510,81 @@ html.js-reveal .process-row.reveal { transition-delay: var(--row-delay, 0ms); }
 .floating-cta-price { display: block; font-size: 10px; opacity: .85; font-weight: 600; }
 @media (max-width: 900px) { .hub-grid, .fit-grid { grid-template-columns: 1fr; } }
 
+/* --- WCAG 2.1 AA: touch-цели не меньше 44x44 px --- */
+.footer-social a, .footer-services a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-social, .footer-services { gap: 2px; }
+.social-icons a.social-icon, .contact-channels a.social-icon { width: 44px; height: 44px; }
+.brand { min-height: 44px; }
+.desktop-nav a:not(.button), .desktop-nav button, .header-phone { display: inline-flex; align-items: center; min-height: 44px; }
+.mobile-nav a, .mobile-nav button { min-height: 44px; }
+.button--small { min-height: 44px; }
+.form-grid input, .form-grid select, .form-grid textarea { min-height: 44px; }
+#request .contact-channels a.social-icon { width: 44px; height: 44px; }
+.footer-social a, .footer-services a, .footer-bottom a { min-width: 44px; }
+.desktop-nav a, .desktop-nav button { min-width: 44px; }
+.direct-contact a, .contact-direct a { min-height: 44px; }
+#request .direct-contact > span { color: #818d84; } /* было #6f7a72 */
+#request .form-heading small { color: #7a867d; } /* было #6f7a72 */
+#request .consent { color: #7a867d; } /* было #6f7a72 */
+#request .form-card label.consent { color: #7a867d; } /* было #6f7a72 */
+.section--ink .section-index { color: #7b8575; } /* было #778172 */
+
+/* --- WCAG 2.1 AA: элементы формы берут цвет карточки ---
+   Карточка формы светлая на лендингах услуг и тёмная на диагностике,
+   поэтому цвет текста наследуется от карточки, а не задаётся отдельно. */
+.form-card__top { color: inherit; }
+.form-card__top > span:last-child { color: inherit; }
+.form-grid label > span { color: inherit; }
+.consent { color: inherit; }
+.consent b { color: inherit; }
+.consent a { color: inherit; }
+.checkbox-ui { color: inherit; }
+.form-note { color: inherit; }
+
+/* --- WCAG 2.1 AA: touch-цели одиночных ссылок и кнопок --- */
+.breadcrumbs a { display: inline-block; box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 14px 0; }
+.text-link { min-height: 44px; align-items: flex-end; }
+.next-step-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.quiz-options button { min-height: 44px; }
+.nds-calc__more a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* --- WCAG 2.1 AA: приглушённые цвета landing-темы --- */
+.memo-card__caption { color: #646d5d; } /* было #8c9785 */
+.memo-card__title em { color: #587330; } /* было #789d42 */
+.memo-card__top { color: #646d5e; } /* было #788371 */
+.memo-card .section-index { color: #656d61; } /* было #778172 */
+.faq-item button small { color: #63705e; } /* было #869580 */
+.faq-answer p { color: #646f61; } /* было #667263 */
+.faq-heading .section-index { color: #656f5e; } /* было #77836f */
+.faq-heading > p { color: #637060; } /* было #71806d */
+.section-note { color: #657160; } /* было #879582 */
+.section-note span { color: #547732; } /* было #5f8738 */
+.process-row__day span { color: #657161; } /* было #7d8c78 */
+.process-section .section-intro .section-index { color: #64715b; } /* было #718067 */
+.legal-note { color: #7c8879; } /* было #656f63 */
+.section-intro .section-index { color: #7b8575; } /* было #778172 */
+.charts-dashboard .section-index { color: #808b7b; } /* было #778172 */
+.case-box .section-index { color: #7d8777; } /* было #778172 */
+.request-copy .section-index { color: #7a8575; } /* было #778172 */
+.chart-axis { color: #798774; } /* было #687464 */
+.direct-contact > span { color: #818d84; } /* было #6f7a72 */
+.request-contact small { color: #798577; } /* было #727d70 */
+.bar-strip small { color: #7f8b7b; } /* было #6f7b6c */
+.mini-chart__labels { color: #768270; } /* было #697363 */
+.hero-vertical-label { color: #768273; } /* было #697366 */
+.hero-scroll { color: #778172; } /* было #6d7769 */
+.form-heading small { color: #7a867d; } /* было #6f7a72 */
+.consent { color: #7a867d; } /* было #6f7a72 */
+.footer-bottom { color: #738070; } /* было #596356 */
+.footer-social span, .footer-services span { color: #72816f; } /* было #596456 */
+
+/* --- WCAG 2.1 AA: touch-цели --- */
+.chart-tabs button { min-height: 44px; }
+.trust-card a { display: inline-flex; align-items: center; min-height: 44px; }
+/* --- WCAG 2.1 AA: touch-цели --- */
+#pricing article h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+
 .guides-section { padding: 0 0 80px; }
 .guides-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 28px; }
 .guide-card {
@@ -557,7 +634,7 @@ html.js-reveal .process-row.reveal { transition-delay: var(--row-delay, 0ms); }
 :root {
   --accent: #0d9488;
   --accent-light: #ccfbf1;
-  --accent-hover: #0f766e;
+  --accent-hover: #12a196;
   --paper: #eeeae1;
   --line: rgba(238, 234, 225, .14);
   --ease: cubic-bezier(.23, 1, .32, 1);
@@ -565,12 +642,13 @@ html.js-reveal .process-row.reveal { transition-delay: var(--row-delay, 0ms); }
   --ring: #0d9488;
 }
 body, .site-shell { background: #0a0b0b !important; color: var(--paper) !important; }
-.button--lime, .button-primary { background: var(--accent) !important; color: #fff !important; border-color: var(--accent) !important; }
+.button--lime, .button-primary { background: var(--accent) !important; color: #0a0b0b !important; border-color: var(--accent) !important; }
 .button--lime:hover:not(:disabled) { background: var(--accent-hover) !important; }
 .section-index, .text-link, .hub-card .hub-meta, .chain-row a, .breadcrumbs a:hover { color: var(--accent-light) !important; }
 .text-link:hover { color: #fff !important; }
 .quiz-options button:hover { border-color: rgba(13, 148, 136, .52) !important; color: var(--accent-light) !important; }
-.form-card__top span:first-child, .floating-cta { background: var(--accent) !important; }
+.form-card__top span:first-child { background: var(--accent) !important; color: #0a0b0b !important; }
+.floating-cta { background: var(--accent) !important; }
 .hub-card {
   position: relative;
   overflow: hidden;
@@ -746,14 +824,14 @@ a.hub-card:hover .hub-card-cta .icon { transform: translate(3px, -3px); }
 
 .social-icons { display: flex; gap: 10px; margin: 6px 0 10px; flex-wrap: wrap; }
 .social-icons a.social-icon {
-  display: grid; place-items: center; width: 34px; height: 34px;
+  display: grid; place-items: center; width: 44px; height: 44px;
   border: 1px solid rgba(226,236,214,.16); border-radius: 50%; color: #aeb6ad;
   transition: color .2s, border-color .2s;
 }
 .social-icons a.social-icon:hover { color: #d7f36b; border-color: rgba(215,243,107,.4); }
 .contact-channels { display: flex; gap: 10px; margin-top: 6px; }
 .contact-channels a.social-icon {
-  display: grid; place-items: center; width: 36px; height: 36px;
+  display: grid; place-items: center; width: 44px; height: 44px;
   border: 1px solid rgba(226,236,214,.18); border-radius: 50%; color: #e8ece4;
 }
 .contact-channels a.social-icon:hover { color: #d7f36b; border-color: rgba(215,243,107,.45); }
@@ -762,7 +840,7 @@ a.hub-card:hover .hub-card-cta .icon { transform: translate(3px, -3px); }
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Гайды maxima consulting", "description": "Практические материалы для собственников: PDF и HTML-гайды по финансам и налогам.", "url": "https://maxima-consulting.ru/gajdy"}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://maxima-consulting.ru/"}, {"@type": "ListItem", "position": 2, "name": "Гайды", "item": "https://maxima-consulting.ru/gajdy"}]}]</script>
 
   <!-- Аналитика и рекламные пиксели — только после согласия -->
-  <script src="/assets/cookie-consent.js?v=20261020"></script>
+  <script src="/assets/cookie-consent.js?v=20261216" defer></script>
 
 </head>
 <body>
@@ -770,7 +848,7 @@ a.hub-card:hover .hub-card-cta .icon { transform: translate(3px, -3px); }
 
     <header class="site-header" id="siteHeader">
       <div class="container header-inner">
-        <a class="brand" href="https://maxima-consulting.ru/"><img class="brand-logo" src="assets/logo-maxima.png?v=20261130" alt="" width="28" height="28" /><span class="brand-wordmark">maxima<span>consulting</span></span></a>
+        <a class="brand" href="https://maxima-consulting.ru/"><img class="brand-logo" src="assets/logo-maxima-square.webp?v=20261216" alt="" width="28" height="28" /><span class="brand-wordmark">maxima<span>consulting</span></span></a>
         <nav class="desktop-nav" aria-label="Основная навигация">
           <a href="/uslugi">Услуги</a><a href="/blog/">Статьи</a><a href="/gajdy" aria-current="page">Гайды</a>
         </nav>
@@ -813,13 +891,13 @@ a.hub-card:hover .hub-card-cta .icon { transform: translate(3px, -3px); }
 
       <footer class="site-footer">
         <div class="container footer-top">
-          <a class="brand" href="https://maxima-consulting.ru/"><img class="brand-logo" src="assets/logo-maxima.png?v=20261130" alt="" width="28" height="28" /><span class="brand-wordmark">maxima<span>consulting</span></span></a>
+          <a class="brand" href="https://maxima-consulting.ru/"><img class="brand-logo" src="assets/logo-maxima-square.webp?v=20261216" alt="" width="28" height="28" /><span class="brand-wordmark">maxima<span>consulting</span></span></a>
           <p>Финансовый партнёр<br />для МСБ</p>
           <div class="footer-social"><span>Соцсети</span><div class="social-icons"><a class="social-icon" href="https://t.me/maxima_cfo" data-tg-source="gajdy_s1" target="_blank" rel="noopener noreferrer" aria-label="Telegram-канал @maxima-cfo"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></a><a class="social-icon" href="https://max.ru/se14042176_biz" target="_blank" rel="noopener noreferrer" aria-label="Канал maxima consulting в MAX"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="12" y="15.2" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" font-family="system-ui,sans-serif">MAX</text></svg></a></div><a href="https://t.me/maxima_com" data-tg-source="gajdy_s1" target="_blank" rel="noopener noreferrer">Контакт @maxima_com</a><a href="https://vk.com/maxima_consulting" target="_blank" rel="noopener noreferrer">VK</a><a href="https://tenchat.ru/maxima_CFO" target="_blank" rel="noopener noreferrer">TenChat</a></div>
           <div class="footer-services"><span>Услуги</span><a href="/uslugi">Все услуги</a><a href="/financial-diagnostics">Финансовая диагностика</a><a href="/nds-2026">НДС-аудит 2026</a><a href="/upravlenchesky-uchet">Управленческий учёт</a><a href="/finansovaya-model">Финансовая модель</a><a href="/nalogovaya-optimizatsiya">Налоговая оптимизация</a><a href="/cfo-light">CFO-light</a><a href="/advisory-dlya-sobstvennika">Advisory</a></div>
         </div>
         <div class="container footer-bottom"><span>© 2026 maxima consulting</span><div><a href="nda.html">NDA</a><a href="privacy.html">Политика ПД</a></div><span>Обновлено: сентябрь 2026</span></div>
-        <div class="container"><p class="price-note" style="margin:14px 0 0;padding:0;font-size:11px;line-height:1.45;letter-spacing:0;text-transform:none;font-weight:400;color:#6a716a">Указанные цены не являются офертой и носят ознакомительный характер.</p></div>
+        <div class="container"><p class="price-note" style="margin:14px 0 0;padding:0;font-size:11px;line-height:1.45;letter-spacing:0;text-transform:none;font-weight:400;color:#777f77">Указанные цены не являются офертой и носят ознакомительный характер.</p></div>
       </footer>
 
   </div>

@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Договор о конфиденциальности (NDA) | maxima consulting</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/fonts.css?v=20261216" />
+  <link rel="preload" href="/assets/fonts/inter-normal-100-900-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter-normal-100-900-latin.woff2" as="font" type="font/woff2" crossorigin />
   <style>
     :root {
       --bg: #FAFAF8;
       --card: #FFFFFF;
       --text: #111827;
       --text-secondary: #6B7280;
-      --primary: #0D9488;
+      --primary: #0f766e;
       --primary-dark: #047163;
       --border: #E5E7EB;
     }
@@ -49,18 +49,22 @@
       color: var(--text);
       font-weight: 600;
       font-size: 17px;
+      min-height: 44px;
     }
-    .logo img { height: 32px; }
+    .logo img { width: 32px; height: 32px; object-fit: contain; }
     .back-link {
       color: var(--primary);
       text-decoration: none;
       font-size: 14px;
       font-weight: 500;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
+      min-height: 44px;
+      padding: 0 10px;
     }
     .back-link:hover { color: var(--primary-dark); }
+    .footer-doc a { display: inline-flex; align-items: center; min-height: 44px; }
     .doc-wrap {
       padding: 60px 0 80px;
     }
@@ -151,7 +155,7 @@
     }
   </style>
 
-  <script src="/assets/cookie-consent.js?v=20261020"></script>
+  <script src="/assets/cookie-consent.js?v=20261216" defer></script>
   <link rel="icon" href="/favicon.ico?v=20261130" sizes="48x48" />
   <link rel="icon" href="/assets/favicon-32.png?v=20261130" type="image/png" sizes="32x32" />
   <link rel="icon" href="/assets/favicon-16.png?v=20261130" type="image/png" sizes="16x16" />
@@ -162,7 +166,7 @@
   <header class="header">
     <div class="container header__inner">
       <a href="index.html" class="logo">
-        <img src="assets/logo.png?v=20261130" alt="maxima consulting">
+        <img src="assets/logo-maxima-square.webp?v=20261216" alt="maxima consulting" width="32" height="32" />
         maxima consulting
       </a>
       <a href="index.html" class="back-link">
@@ -258,5 +262,5 @@
   </div>
 
 </body>
-<script src="assets/lead-form.js?v=20260905"></script>
+<script src="assets/lead-form.js?v=20261216"></script>
 </html>

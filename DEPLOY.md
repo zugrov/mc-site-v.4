@@ -78,9 +78,15 @@ Certbot добавит HTTPS-блоки и настроит редирект HTT
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Скрипт выполняет `git pull origin main`, при наличии `blog-app/package.json` — **`npm ci --legacy-peer-deps && npm run build`** в `blog-app` (статика в `blog/`, обновление `sitemap.xml`), затем `rsync` в web root (без `.git`, `deploy/` и **`Visual/`**).
+Скрипт выполняет `git pull origin main`, при наличии `blog-app/package.json` — **`npm ci --legacy-peer-deps && npm run build`** в `blog-app` (статика в `blog/`, обновление `sitemap.xml`), затем `rsync` в web root.
+
+**Что попадает в web root (allowlist, с 16.12.2026).** Копируются только: корневые `*.html` (включая `404.html`), `assets/`, `blog/`, `guides/`, `premium/`, `sitemap.xml`, `robots.txt`, `favicon.ico`. Всё остальное (`server/`, `scripts/`, `blog-app/`, `content/`, `docs/`, `maxima-*-pro/`, `README.md`, `DEPLOY.md`, `.github/`, `Visual/`) в web root не публикуется и удаляется оттуда при деплое. Каталог `.well-known/` защищён фильтром `protect` — `--delete` его не сносит.
 
 Папка **`Visual/`** (~исходники и тяжёлые видео) **не коммитится** (см. `.gitignore`) и **не попадает** в web root на production.
+
+### Заголовки безопасности и HTTP/2
+
+Заголовки лежат в отдельном сниппете `deploy/nginx/snippets/security-headers.conf`; `deploy.sh` копирует его в `/etc/nginx/snippets/security-headers.conf` перед применением конфига, а сам конфиг подключает его и на уровне `server`, и в каждом `location` со своим `add_header` — в nginx вложенный `add_header` отменяет наследование от `server`-уровня. HSTS намеренно не включён: браузер запомнит его надолго, и откат получится неполным. HTTP/2 включён директивой `http2 on;` (нужен nginx ≥ 1.25.1; на сервере 1.28.x).
 
 Исключения `rsync`: `blog-app/node_modules`, `maxima-*-pro/node_modules`.
 
@@ -332,3 +338,43 @@ curl -s -X POST http://127.0.0.1:3011/api/telegram-click \
   -d '{"click_id":"test1234","source_campaign":"site_organic","client_id":"123","landing_url":"https://maxima-consulting.ru/"}'
 ```
 
+
+
+---
+
+## Откат конфигурации nginx
+
+Правки конфига вступают в силу только после `nginx -t && systemctl reload nginx`.
+`deploy/deploy.sh` сам делает снимок текущего конфига перед `git pull` и **откатывает его,
+если `nginx -t` не прошёл** (файл `.bak` во временном каталоге, в лог — причина отката).
+Ручной откат, если конфиг всё же нужно вернуть:
+
+```bash
+# 1. Положить предыдущий конфиг из git на место
+cd /opt/maxima-consulting/apps/mc-site-v.4
+git show 49381941ba6ae5a018dff3375c6aa78ade9c9bcb:deploy/nginx/maximaconsulting.conf \
+  | sudo tee /etc/nginx/sites-available/maximaconsulting.conf > /dev/null
+
+# 2. Проверить и применить
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Сниппет `/etc/nginx/snippets/security-headers.conf` после отката можно оставить: старый
+конфиг его не подключает, на работу сайта он не влияет. Удалить:
+`sudo rm -f /etc/nginx/snippets/security-headers.conf`.
+
+## Откат изменений этого набора правок
+
+Все правки лежат в одном pull request (ветка от `main` на коммите
+`49381941ba6ae5a018dff3375c6aa78ade9c9bcb`). Откат целиком:
+
+```bash
+cd /opt/maxima-consulting/apps/mc-site-v.4
+git revert <merge-commit>      # revert вернёт и удалённые файлы
+# или жёсткий откат на исходный коммит:
+# git reset --hard 49381941ba6ae5a018dff3375c6aa78ade9c9bcb
+bash deploy/deploy.sh
+```
+
+Удалённые в PR файлы (например, `premium/assets/vendor/Draggable.min.js`) при `git revert`
+возвращаются автоматически: revert отменяет удаление.

@@ -4,8 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Управленческий учёт с нуля — гайд | maxima consulting</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!-- guides:seo -->
+<meta name="description" content="Гайд по внедрению управленческого учёта с нуля: отличие от бухгалтерии, минимальный набор отчётов P&amp;L и Cash Flow, план на 8 недель и самопроверка." />
+<link rel="canonical" href="https://maxima-consulting.ru/guides/upravlenchesky-uchet-s-nulya/" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Управленческий учёт с нуля: карта внедрения для собственника" />
+<meta property="og:description" content="Гайд по внедрению управленческого учёта с нуля: отличие от бухгалтерии, минимальный набор отчётов P&amp;L и Cash Flow, план на 8 недель и самопроверка." />
+<meta property="og:url" content="https://maxima-consulting.ru/guides/upravlenchesky-uchet-s-nulya/" />
+<meta property="og:image" content="https://maxima-consulting.ru/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Управленческий учёт с нуля: карта внедрения для собственника", "description": "Гайд по внедрению управленческого учёта с нуля: отличие от бухгалтерии, минимальный набор отчётов P&L и Cash Flow, план на 8 недель и самопроверка.", "url": "https://maxima-consulting.ru/guides/upravlenchesky-uchet-s-nulya/", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://maxima-consulting.ru/guides/upravlenchesky-uchet-s-nulya/"}, "datePublished": "2026-10-05", "dateModified": "2026-10-05", "inLanguage": "ru", "articleSection": "Гайды", "author": {"@type": "Organization", "name": "maxima consulting", "url": "https://maxima-consulting.ru/"}, "publisher": {"@type": "Organization", "name": "maxima consulting", "url": "https://maxima-consulting.ru/"}, "isPartOf": {"@type": "Blog", "name": "Гайды maxima consulting", "url": "https://maxima-consulting.ru/gajdy"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://maxima-consulting.ru/"}, {"@type": "ListItem", "position": 2, "name": "Гайды", "item": "https://maxima-consulting.ru/gajdy"}, {"@type": "ListItem", "position": 3, "name": "Управленческий учёт с нуля: карта внедрения для собственника", "item": "https://maxima-consulting.ru/guides/upravlenchesky-uchet-s-nulya/"}]}]}</script>
+<!-- /guides:seo -->
+<!-- guides:fonts -->
+<link rel="stylesheet" href="/assets/fonts.css?v=20261216" />
+<link rel="preload" href="/assets/fonts/inter-normal-100-900-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/inter-normal-100-900-latin.woff2" as="font" type="font/woff2" crossorigin />
+<!-- /guides:fonts -->
 <style>
 :root{
   --primary:#0D9488; --bg:#F8F8F7; --card:#FFFFFF; --text:#111827;
@@ -49,7 +65,7 @@ body{ font-family:'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif; colo
 .dash .dots i{ width:7px; height:7px; border-radius:50%; background:#2b3648; }
 .dash .dots i:first-child{ background:var(--primary); }
 .dash .lbl{ font-size:7pt; letter-spacing:1.8px; text-transform:uppercase; color:var(--muted); }
-.dash h3{ font-size:12pt; font-weight:800; color:#fff; margin:3px 0 4mm; line-height:1.15; }
+.dash h2{ font-size:12pt; font-weight:800; color:#fff; margin:3px 0 4mm; line-height:1.15; }
 .dash .kpis{ display:flex; border-top:1px solid #1f2a3a; border-bottom:1px solid #1f2a3a; padding:3mm 0; }
 .dash .kpi{ flex:1; padding:0 3.5mm; border-right:1px solid #1f2a3a; } .dash .kpi:last-child{ border-right:0; }
 .dash .kpi .k{ font-size:7pt; color:var(--muted); } .dash .kpi .v{ font-size:12pt; font-weight:800; color:#fff; margin-top:2px; }
@@ -138,6 +154,18 @@ table.vs th{ text-align:left; font-size:7.6pt; letter-spacing:1.2px; text-transf
 table.vs td{ padding:2.6mm 3.5mm; border-bottom:1px solid var(--border); color:var(--text-alt); vertical-align:top; }
 table.vs tr:last-child td{ border-bottom:0; }
 table.vs td:first-child{ font-weight:600; color:var(--text); width:30mm; }
+
+/* --- Контраст 4,5:1 на светлом фоне (правка 16.12.2026) --- */
+.kicker,.on,.label,.tl,.t-lbl,.num{color:#0F766E !important}
+.kpi{color:#0F766E !important}
+.contact-foot,th{color:#5F6672 !important}
+.tier.ok .rng{color:#047857 !important}
+.tier.bad .rng{color:#B91C1C !important}
+.btn{background:#0F766E !important}
+
+.page-foot{color:#5F6672 !important}
+table.score td.n{color:#5F6672 !important}
+.tier.warn .rng{color:#B45309 !important}
 </style>
 </head>
 <body>
@@ -164,7 +192,7 @@ table.vs td:first-child{ font-weight:600; color:var(--text); width:30mm; }
       <div class="dash">
         <div class="dots"><i></i><i></i><i></i></div>
         <div class="lbl">Панель собственника &middot; пример</div>
-        <h3>Деньги, прибыль, капитал — на одном экране</h3>
+        <h2>Деньги, прибыль, капитал — на одном экране</h2>
         <div class="kpis">
           <div class="kpi"><div class="k">CASH FLOW</div><div class="v">4,2 млн</div></div>
           <div class="kpi"><div class="k">МАРЖА</div><div class="v">31%</div></div>
@@ -434,7 +462,7 @@ table.vs td:first-child{ font-weight:600; color:var(--text); width:30mm; }
   <p class="muted" style="margin-top:4mm; font-size:8.4pt;">maxima consulting — внешний финансовый партнёр для собственников МСБ с выручкой 5–990 млн ₽/год, которым уже недостаточно бухгалтерии, но ещё рано содержать штатного CFO. Гайд носит образовательный характер; цифры по рынку в разделе «Проблема» приведены по открытым исследованиям и требуют проверки применительно к вашему бизнесу.</p>
 </div>
 <div class="page-foot">
-  <span class="logo on-dark" style="--mark-gap:#F8F8F7;">
+  <span class="logo" style="--mark-gap:#F8F8F7;">
     <svg width="20" height="16" viewBox="0 0 240 190" aria-hidden="true">
       <path d="M40 165 V90 a40 40 0 0 1 80 0 V165" fill="none" stroke="var(--mark-active)" stroke-width="30" stroke-linecap="round"/>
       <path d="M120 165 V90 a40 40 0 0 1 80 0 V165" fill="none" stroke="var(--mark-passive)" stroke-width="30" stroke-linecap="round"/>

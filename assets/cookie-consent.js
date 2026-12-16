@@ -147,15 +147,16 @@
     style.id = 'mc-cookie-consent-style';
     var rules = [
       bannerRule(),
-      '#mc-cookie-banner p{margin:0}',
+      '#mc-cookie-banner p{margin:0;color:#eeeae1}',
       '#mc-cookie-banner a{color:#ccfbf1;text-decoration:underline}',
       '#mc-cookie-banner__actions{display:flex;flex-wrap:wrap;gap:8px;',
       'margin-top:14px}',
       '#mc-cookie-banner button{font:inherit;cursor:pointer;border-radius:8px;',
-      'min-height:40px;padding:0 14px;font-size:13px;font-weight:700}',
+      'min-height:44px;padding:0 14px;font-size:13px;font-weight:700}',
+      // Текст на бирюзовом фоне: тёмный #0a0b0b (5.26:1 на #0d9488).
       '#mc-cookie-banner [data-consent="accepted"]{border:0;background:#0d9488;',
-      'color:#fff}',
-      '#mc-cookie-banner [data-consent="accepted"]:hover{background:#0f766e}',
+      'color:#0a0b0b}',
+      '#mc-cookie-banner [data-consent="accepted"]:hover{background:#12a196}',
       '#mc-cookie-banner [data-consent="declined"]{background:transparent;',
       'color:#eeeae1;border:1px solid rgba(238,234,225,.28)}',
       '@media print{#mc-cookie-banner{display:none!important}}',

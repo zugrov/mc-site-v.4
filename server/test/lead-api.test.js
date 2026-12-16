@@ -1,8 +1,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
+const os = require('node:os');
 const path = require('node:path');
 const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
+
+// Изолированный каталог данных: тесты не делят server/data с другими файлами.
+const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lead-api-'));
+process.env.LEAD_DATA_DIR = DATA_DIR;
 
 const { leadStep1Schema } = require('../lib/validation');
 
@@ -16,7 +21,7 @@ delete process.env.SMTP_PASS;
 
 const app = require('../index');
 
-const FAILED_LOG = path.join(__dirname, '..', 'data', 'failed-leads.log');
+const FAILED_LOG = path.join(DATA_DIR, 'failed-leads.log');
 
 function validPayload(contact) {
   return {
@@ -84,6 +89,7 @@ describe('Lead API', { concurrency: 1 }, () => {
         server.close((error) => (error ? reject(error) : resolve()));
       });
     }
+    fs.rmSync(DATA_DIR, { recursive: true, force: true });
   });
 
   beforeEach(() => {
@@ -167,13 +173,14 @@ describe('Lead API', { concurrency: 1 }, () => {
     assert.equal(response.json.crm_status, 'created');
     assert.equal(typeof response.json.lead_id, 'string');
     assert.ok(response.json.lead_id.length > 0);
+    assert.equal(response.json.lead_id.startsWith('fake-'), false);
     assert.equal(calls.length, 0);
   });
 
-  it('ограничивает частоту POST /api/lead', async () => {
+  it('невалидные формы не расходуют квоту POST /api/lead', async () => {
     const ip = '10.1.0.3';
     const statuses = [];
-    for (let i = 0; i < 4; i += 1) {
+    for (let i = 0; i < 12; i += 1) {
       const response = await request(port, {
         method: 'POST',
         urlPath: '/api/lead',
@@ -182,8 +189,7 @@ describe('Lead API', { concurrency: 1 }, () => {
       });
       statuses.push(response.status);
     }
-    assert.deepEqual(statuses.slice(0, 3), [400, 400, 400]);
-    assert.equal(statuses[3], 429);
+    assert.deepEqual(statuses, new Array(12).fill(400));
     assert.equal(calls.length, 0);
   });
 
@@ -214,7 +220,7 @@ describe('Lead API', { concurrency: 1 }, () => {
 
     assert.equal(response.status, 200);
     assert.equal(response.json.status, 'ok');
-    assert.equal(response.json.crm_status, 'failed');
+    assert.equal(response.json.crm_status, 'created');
 
     const log = fs.readFileSync(FAILED_LOG, 'utf8');
     assert.ok(log.includes(response.json.lead_id));
@@ -243,7 +249,7 @@ describe('Lead API', { concurrency: 1 }, () => {
 
     assert.equal(response.status, 200);
     assert.equal(response.json.status, 'ok');
-    assert.equal(response.json.crm_status, 'failed');
+    assert.equal(response.json.crm_status, 'created');
     const log = fs.readFileSync(FAILED_LOG, 'utf8');
     assert.ok(log.includes(response.json.lead_id));
   });

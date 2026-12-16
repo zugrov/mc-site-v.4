@@ -7,7 +7,7 @@ const {
   buildWelcomeMessage,
   buildDialogNotification,
 } = require('../lib/telegram');
-const { buildLeadTitle, buildCommentsForStore } = require('../lib/bitrix');
+const { buildLeadTitle, buildCommentsForStore, buildEnrichComment } = require('../lib/bitrix');
 const { buildTaskTitle } = require('../lib/bitrixTasks');
 const { buildLeadEmailSubject } = require('../lib/leadEmail');
 const { parseStartPayload, getSourceConfig } = require('../lib/telegramSources');
@@ -89,6 +89,25 @@ describe('заявка Премиум', () => {
     assert.equal(buildLeadEmailSubject(premium, leadId), `Заявка Премиум [${leadId}]`);
     assert.equal(buildCommentsForStore(plain, leadId).includes('product:'), false);
     assert.match(buildCommentsForStore(premium, leadId), /product: premium/);
+  });
+
+  it('дозаполнение дописывается к текущим комментариям, а не заменяет их', () => {
+    const current = 'lead_id: ' + leadId + '\\n\\nКомментарий менеджера вручную';
+
+    const comment = buildEnrichComment(current, { legal_form: 'ooo_usn' }, leadId);
+
+    assert.ok(comment.startsWith(current), 'прежние комментарии должны сохраниться');
+    assert.match(comment, /Комментарий менеджера вручную/);
+    assert.match(comment, /Дозаполнение/);
+    assert.match(comment, /Юрлицо\/режим: ООО\/УСН/);
+
+    // Без прежних комментариев остаётся только блок дозаполнения.
+    const fresh = buildEnrichComment('', { budget: 'discuss' }, leadId);
+    assert.match(fresh, /Дозаполнение/);
+    assert.match(fresh, /Бюджет: обсудим на встрече/);
+
+    // Пустое дозаполнение ничего не меняет.
+    assert.equal(buildEnrichComment(current, {}, leadId), null);
   });
 
   it('разбирает start premium-abcd1234', () => {

@@ -19,7 +19,7 @@ from site_contacts import (
 SITE_HOME = "https://maxima-consulting.ru/"
 
 BRAND_INNER = (
-    '<img class="brand-logo" src="assets/logo-maxima.png?v=20261130" alt="" width="28" height="28" />'
+    '<img class="brand-logo" src="assets/logo-maxima-square.webp?v=20261216" alt="" width="28" height="28" />'
     '<span class="brand-wordmark">maxima<span>consulting</span></span>'
 )
 
@@ -33,6 +33,117 @@ SERVICE_LINKS = [
     ("/cfo-light", "CFO-light"),
     ("/advisory-dlya-sobstvennika", "Advisory"),
 ]
+
+A11Y_CSS_COMMON = """
+/* --- WCAG 2.1 AA: touch-цели не меньше 44x44 px --- */
+.footer-social a, .footer-services a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-social, .footer-services { gap: 2px; }
+.social-icons a.social-icon, .contact-channels a.social-icon { width: 44px; height: 44px; }
+.brand { min-height: 44px; }
+.desktop-nav a:not(.button), .desktop-nav button, .header-phone { display: inline-flex; align-items: center; min-height: 44px; }
+.mobile-nav a, .mobile-nav button { min-height: 44px; }
+.button--small { min-height: 44px; }
+.form-grid input, .form-grid select, .form-grid textarea { min-height: 44px; }
+#request .contact-channels a.social-icon { width: 44px; height: 44px; }
+.footer-social a, .footer-services a, .footer-bottom a { min-width: 44px; }
+.desktop-nav a, .desktop-nav button { min-width: 44px; }
+.direct-contact a, .contact-direct a { min-height: 44px; }
+#request .direct-contact > span { color: #818d84; } /* было #6f7a72 */
+#request .form-heading small { color: #7a867d; } /* было #6f7a72 */
+#request .consent { color: #7a867d; } /* было #6f7a72 */
+#request .form-card label.consent { color: #7a867d; } /* было #6f7a72 */
+.section--ink .section-index { color: #7b8575; } /* было #778172 */
+
+/* --- WCAG 2.1 AA: элементы формы берут цвет карточки ---
+   Карточка формы светлая на лендингах услуг и тёмная на диагностике,
+   поэтому цвет текста наследуется от карточки, а не задаётся отдельно. */
+.form-card__top { color: inherit; }
+.form-card__top > span:last-child { color: inherit; }
+.form-grid label > span { color: inherit; }
+.consent { color: inherit; }
+.consent b { color: inherit; }
+.consent a { color: inherit; }
+.checkbox-ui { color: inherit; }
+.form-note { color: inherit; }
+
+/* --- WCAG 2.1 AA: touch-цели одиночных ссылок и кнопок --- */
+.breadcrumbs a { display: inline-block; box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 14px 0; }
+.text-link { min-height: 44px; align-items: flex-end; }
+.next-step-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.quiz-options button { min-height: 44px; }
+.nds-calc__more a { display: inline-flex; align-items: center; min-height: 44px; }
+"""
+
+A11Y_CSS_DIAG = """
+/* --- WCAG 2.1 AA: приглушённые цвета landing-темы --- */
+.memo-card__caption { color: #646d5d; } /* было #8c9785 */
+.memo-card__title em { color: #587330; } /* было #789d42 */
+.memo-card__top { color: #646d5e; } /* было #788371 */
+.memo-card .section-index { color: #656d61; } /* было #778172 */
+.faq-item button small { color: #63705e; } /* было #869580 */
+.faq-answer p { color: #646f61; } /* было #667263 */
+.faq-heading .section-index { color: #656f5e; } /* было #77836f */
+.faq-heading > p { color: #637060; } /* было #71806d */
+.section-note { color: #657160; } /* было #879582 */
+.section-note span { color: #547732; } /* было #5f8738 */
+.process-row__day span { color: #657161; } /* было #7d8c78 */
+.process-section .section-intro .section-index { color: #64715b; } /* было #718067 */
+.legal-note { color: #7c8879; } /* было #656f63 */
+.section-intro .section-index { color: #7b8575; } /* было #778172 */
+.charts-dashboard .section-index { color: #808b7b; } /* было #778172 */
+.case-box .section-index { color: #7d8777; } /* было #778172 */
+.request-copy .section-index { color: #7a8575; } /* было #778172 */
+.chart-axis { color: #798774; } /* было #687464 */
+.direct-contact > span { color: #818d84; } /* было #6f7a72 */
+.request-contact small { color: #798577; } /* было #727d70 */
+.bar-strip small { color: #7f8b7b; } /* было #6f7b6c */
+.mini-chart__labels { color: #768270; } /* было #697363 */
+.hero-vertical-label { color: #768273; } /* было #697366 */
+.hero-scroll { color: #778172; } /* было #6d7769 */
+.form-heading small { color: #7a867d; } /* было #6f7a72 */
+.consent { color: #7a867d; } /* было #6f7a72 */
+.footer-bottom { color: #738070; } /* было #596356 */
+.footer-social span, .footer-services span { color: #72816f; } /* было #596456 */
+
+/* --- WCAG 2.1 AA: touch-цели --- */
+.chart-tabs button { min-height: 44px; }
+.trust-card a { display: inline-flex; align-items: center; min-height: 44px; }
+/* --- WCAG 2.1 AA: touch-цели --- */
+#pricing article h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+"""
+
+A11Y_CSS_NDS = """
+/* --- WCAG 2.1 AA: приглушённые цвета НДС-варианта --- */
+.proof-separator { color: #748279; } /* было #444c47 */
+.memo-footer { color: #7c897f; } /* было #5f6961 */
+.memo-header { color: #7e8980; } /* было #747e76 */
+.disclaimer { color: #79867b; } /* было #5f6961 */
+.table-caption { color: #79867b; } /* было #5f6961 */
+.section-kicker { color: #79857c; } /* было #6f7a72 */
+.direct-contact > span { color: #818d84; } /* было #6f7a72 */
+.form-heading small { color: #7a867d; } /* было #6f7a72 */
+.consent { color: #7a867d; } /* было #6f7a72 */
+.threshold-scale { color: #7f8b82; } /* было #6f7b72 */
+.threshold-foot { color: #808b81; } /* было #7a857b */
+.table-index { color: #79857c; } /* было #748077 */
+th { color: #79867c; } /* было #6d786f */
+.hero-scroll { color: #748279; } /* было #647069 */
+.marquee-track { color: #79857a; } /* было #69736a */
+.scenario-metric span { color: #778177; } /* было #707970 */
+.footer-bottom { color: #718074; } /* было #58635a */
+.footer-social span, .footer-services span { color: #737f75; } /* было #5f6961 */
+
+/* --- WCAG 2.1 AA: touch-цели --- */
+.main-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.header-phone { display: inline-flex; align-items: center; min-height: 44px; }
+.button-small { min-height: 44px; }
+.source-link { min-height: 44px; align-items: flex-end; }
+/* --- WCAG 2.1 AA: touch-цели --- */
+.main-nav a { min-width: 44px; }
+.floating-cta { min-height: 44px; }
+.table-wrap td a { display: inline-flex; align-items: center; min-height: 44px; }
+"""
 
 EXTRA_CSS = """
 .brand-logo { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
@@ -75,14 +186,14 @@ EXTRA_CSS = """
 .chain-row a { color: #d7f36b; font-weight: 600; }
 .floating-cta-price { display: block; font-size: 10px; opacity: .85; font-weight: 600; }
 @media (max-width: 900px) { .hub-grid, .fit-grid { grid-template-columns: 1fr; } }
-"""
+""" + A11Y_CSS_COMMON + A11Y_CSS_DIAG
 
 # Тема главной (teal) только для хаба /uslugi
 HUB_PRO_THEME_CSS = """
 :root {
   --accent: #0d9488;
   --accent-light: #ccfbf1;
-  --accent-hover: #0f766e;
+  --accent-hover: #12a196;
   --paper: #eeeae1;
   --line: rgba(238, 234, 225, .14);
   --ease: cubic-bezier(.23, 1, .32, 1);
@@ -90,12 +201,13 @@ HUB_PRO_THEME_CSS = """
   --ring: #0d9488;
 }
 body, .site-shell { background: #0a0b0b !important; color: var(--paper) !important; }
-.button--lime, .button-primary { background: var(--accent) !important; color: #fff !important; border-color: var(--accent) !important; }
+.button--lime, .button-primary { background: var(--accent) !important; color: #0a0b0b !important; border-color: var(--accent) !important; }
 .button--lime:hover:not(:disabled) { background: var(--accent-hover) !important; }
 .section-index, .text-link, .hub-card .hub-meta, .chain-row a, .breadcrumbs a:hover { color: var(--accent-light) !important; }
 .text-link:hover { color: #fff !important; }
 .quiz-options button:hover { border-color: rgba(13, 148, 136, .52) !important; color: var(--accent-light) !important; }
-.form-card__top span:first-child, .floating-cta { background: var(--accent) !important; }
+.form-card__top span:first-child { background: var(--accent) !important; color: #0a0b0b !important; }
+.floating-cta { background: var(--accent) !important; }
 .hub-card {
   position: relative;
   overflow: hidden;

@@ -1,6 +1,13 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
 const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
+
+// Изолированный каталог данных: тесты не делят server/data с другими файлами.
+const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lead-form-'));
+process.env.LEAD_DATA_DIR = DATA_DIR;
 
 process.env.BITRIX24_WEBHOOK_URL = 'https://example.invalid/rest/1/token/crm.lead.add.json';
 process.env.TELEGRAM_BOT_TOKEN = 'test-token';
@@ -112,6 +119,7 @@ describe('Форма заявки: реальная нагрузка с клие
     await new Promise((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));
     });
+    fs.rmSync(DATA_DIR, { recursive: true, force: true });
   });
 
   // Telegram и Bitrix подменены: наружу ничего не уходит.
@@ -238,12 +246,29 @@ describe('Форма заявки: реальная нагрузка с клие
   });
 
   it('POST /api/lead/:id/enrich: шаг 2 после заявки принимает булево согласие на запись', async () => {
+    const created = await request(port, {
+      urlPath: '/api/lead',
+      ip: '10.2.2.1',
+      body: plainPayload(phone(11)),
+    });
+    assert.equal(created.status, 200);
+
     const response = await request(port, {
-      urlPath: '/api/lead/test-lead-p0/enrich',
+      urlPath: `/api/lead/${created.json.lead_id}/enrich`,
       ip: '10.2.2.1',
       body: { legal_form: 'ooo_usn', budget: 'discuss', consent_recording: true },
     });
     assert.equal(response.status, 200);
     assert.equal(response.json.status, 'ok');
+  });
+
+  it('POST /api/lead/:id/enrich: неизвестный leadId даёт 404', async () => {
+    const response = await request(port, {
+      urlPath: '/api/lead/unknown-lead-p0/enrich',
+      ip: '10.2.2.2',
+      body: { legal_form: 'ooo_usn', budget: 'discuss', consent_recording: true },
+    });
+    assert.equal(response.status, 404);
+    assert.equal(response.json.status, 'error');
   });
 });

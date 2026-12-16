@@ -1,32 +1,24 @@
-const fs = require('fs');
-const path = require('path');
+const {
+  dataFile,
+  ensureDataDir,
+  readJsonFile,
+  writeStoreFile,
+} = require('./fileStore');
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
-const CLICKS_FILE = path.join(DATA_DIR, 'telegram-clicks.json');
 const TTL_MS = 24 * 60 * 60 * 1000;
 
-function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
+function clicksFile() {
+  return dataFile('telegram-clicks.json');
 }
 
 function readClicks() {
   ensureDataDir();
-  if (!fs.existsSync(CLICKS_FILE)) {
-    return {};
-  }
-
-  try {
-    return JSON.parse(fs.readFileSync(CLICKS_FILE, 'utf8'));
-  } catch (error) {
-    return {};
-  }
+  return readJsonFile(clicksFile(), {});
 }
 
 function writeClicks(clicks) {
   ensureDataDir();
-  fs.writeFileSync(CLICKS_FILE, JSON.stringify(clicks, null, 2), 'utf8');
+  writeStoreFile(clicksFile(), clicks);
 }
 
 function saveClick(clickId, meta) {

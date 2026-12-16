@@ -8,6 +8,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from pro_css import load_diag_css
 from publish_common import (
+    FONTS_HEAD_LANDING,
     LEAD_FORM_SCRIPT,
     LEAD_THANKYOU_CSS,
     REVEAL_BOOT_SCRIPT,
@@ -287,9 +288,7 @@ def render_product(page: dict) -> str:
   <meta property="og:description" content="{page["meta_description"]}" />
   <meta property="og:type" content="website" />
 {open_graph_meta(url)}
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+{FONTS_HEAD_LANDING}
   <style>.container {{ width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 40px; }}
 {CSS}
 {page_hero_css}
@@ -415,9 +414,7 @@ def render_hub() -> str:
   <meta property="og:description" content="НДС-аудит, финансовая диагностика, управленческий учёт, финмодель, налоговая оптимизация и CFO-light для МСБ 5–990 млн ₽. Разбор ситуации бесплатно." />
   <meta property="og:type" content="website" />
 {open_graph_meta(url)}
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+{FONTS_HEAD_LANDING}
   <style>.container {{ width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 40px; }}
 {CSS}
 {HUB_PRO_THEME_CSS}

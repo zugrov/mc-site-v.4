@@ -22,7 +22,7 @@ PRICE_NOTE = "Указанные цены не являются офертой �
 PRICE_NOTE_HTML = (
     f'<p class="price-note" style="margin:14px 0 0;padding:0;font-size:11px;'
     f'line-height:1.45;letter-spacing:0;text-transform:none;font-weight:400;'
-    f'color:#6a716a">{PRICE_NOTE}</p>'
+    f'color:#777f77">{PRICE_NOTE}</p>'
 )
 
 PHONE_E164 = "+79808488480"
@@ -54,14 +54,14 @@ def svg_max(size: int = 18) -> str:
 SOCIAL_ICONS_CSS = """
 .social-icons { display: flex; gap: 10px; margin: 6px 0 10px; flex-wrap: wrap; }
 .social-icons a.social-icon {
-  display: grid; place-items: center; width: 34px; height: 34px;
+  display: grid; place-items: center; width: 44px; height: 44px;
   border: 1px solid rgba(226,236,214,.16); border-radius: 50%; color: #aeb6ad;
   transition: color .2s, border-color .2s;
 }
 .social-icons a.social-icon:hover { color: #d7f36b; border-color: rgba(215,243,107,.4); }
 .contact-channels { display: flex; gap: 10px; margin-top: 6px; }
 .contact-channels a.social-icon {
-  display: grid; place-items: center; width: 36px; height: 36px;
+  display: grid; place-items: center; width: 44px; height: 44px;
   border: 1px solid rgba(226,236,214,.18); border-radius: 50%; color: #e8ece4;
 }
 .contact-channels a.social-icon:hover { color: #d7f36b; border-color: rgba(215,243,107,.45); }

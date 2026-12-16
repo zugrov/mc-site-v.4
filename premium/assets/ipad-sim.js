@@ -839,6 +839,8 @@
     var chatDyn = 1;
     if (portrait && window.innerWidth < 600) {
       dyn = Math.max(1.6, 11 / (17 * scale));
+      // Текст чата тоже крупным шрифтом: иначе на телефоне он выходит 6–7 px (ТЗ 5.3.3).
+      chatDyn = dyn;
     }
     if (!portrait) chatDyn = Math.max(1, 12.5 / (14.5 * scale));
     device.style.setProperty('--k', String(scale));

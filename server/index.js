@@ -9,7 +9,8 @@ const telegramWebhookRouter = require('./routes/telegramWebhook');
 
 const app = express();
 
-app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.set('trust proxy', 'loopback');
 app.use(express.json({ limit: '32kb' }));
 
 app.use('/api/internal', bitrixWebhookRouter);
@@ -22,17 +23,31 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use((err, _req, res, _next) => {
+  if (err.type === 'entity.parse.failed' || (err.status === 400 && err instanceof SyntaxError)) {
+    return res.status(400).json({
+      status: 'error',
+      message: 'Некорректный JSON в теле запроса',
+    });
+  }
+
+  if (err.type === 'entity.too.large' || err.status === 413) {
+    return res.status(413).json({
+      status: 'error',
+      message: 'Тело запроса слишком большое',
+    });
+  }
+
   console.error(err);
-  res.status(500).json({
+  return res.status(500).json({
     status: 'error',
-    message: 'Не получилось отправить заявку. Попробуйте ещё раз через минуту — или напишите нам напрямую в Telegram: https://t.me/maxima_com',
+    message: 'Не получилось отправить заявку. Попробуйте ещё раз — или напишите нам напрямую в Telegram: https://t.me/maxima_com',
   });
 });
 
 if (require.main === module) {
-  const port = Number(process.env.PORT) || 3001;
-  app.listen(port, () => {
-    console.log(`Lead API listening on port ${port}`);
+  const port = Number(process.env.PORT) || 3011;
+  app.listen(port, '127.0.0.1', () => {
+    console.log(`Lead API listening on 127.0.0.1:${port}`);
   });
 }
 
