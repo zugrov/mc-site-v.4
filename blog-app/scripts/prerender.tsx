@@ -6,21 +6,28 @@ import { renderToString } from "react-dom/server";
 import BlogIndex from "../src/pages/BlogIndex";
 import BlogPost from "../src/pages/BlogPost";
 import { indexHead, postHead } from "./seo-head";
-import {
-  buildBlogPostPayload,
-  serializeForInlineScript,
-} from "./blog-post-payload";
+import { buildBlogPostPayload } from "./blog-post-payload";
 import { loadPostSummaries } from "./blog-server";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(scriptDir, "../..");
 const outDir = path.join(repoRoot, "blog");
 
-async function renderRoute(
-  injectScript: string,
+/**
+ * Клиентские улучшения без фреймворка: фильтр по категории, пагинация
+ * списка и копирование ссылки. Инлайнится в каждую страницу —
+ * отдельного запроса и блокировки рендера нет.
+ */
+const clientEnhancements = fs.readFileSync(
+  path.join(scriptDir, "../src/client/enhancements.js"),
+  "utf-8",
+);
+
+function renderRoute(
   template: string,
   headExtra: string,
   page: React.ReactElement,
-) {
+): string {
   const body = renderToString(page);
 
   let html = template.replace(
@@ -30,7 +37,7 @@ async function renderRoute(
   html = html.replace("</head>", `${headExtra}</head>`);
   html = html.replace(
     "</body>",
-    `<script>${injectScript}</script></body>`,
+    `<script>${clientEnhancements}</script></body>`,
   );
   if (!html.includes("/assets/cookie-consent.js")) {
     html = html.replace(
@@ -44,10 +51,8 @@ async function renderRoute(
 async function main() {
   const viteTemplate = fs.readFileSync(path.join(outDir, "index.html"), "utf-8");
   const posts = loadPostSummaries();
-  const postsJson = serializeForInlineScript(posts);
 
-  const indexHtml = await renderRoute(
-    `window.__BLOG_POSTS__=${postsJson};`,
+  const indexHtml = renderRoute(
     viteTemplate,
     indexHead(),
     <BlogIndex initialPosts={posts} />,
@@ -58,11 +63,9 @@ async function main() {
     const payload = await buildBlogPostPayload(summary.slug, posts);
     if (!payload) continue;
 
-    const script = `window.__BLOG_POST__=${serializeForInlineScript(payload)};window.__BLOG_POSTS__=${postsJson};`;
-
     const slugDir = path.join(outDir, summary.slug);
     fs.mkdirSync(slugDir, { recursive: true });
-    const html = await renderRoute(script, viteTemplate, postHead(summary), (
+    const html = renderRoute(viteTemplate, postHead(summary), (
       <BlogPost initialPost={payload} />
     ));
     fs.writeFileSync(path.join(slugDir, "index.html"), html, "utf-8");

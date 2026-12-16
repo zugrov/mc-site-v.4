@@ -55,18 +55,6 @@
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://maxima-consulting.ru/gde-biznes-teryaet-dengi</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://maxima-consulting.ru/nds-2026-podgotovka</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
     <loc>https://maxima-consulting.ru/gajdy</loc>
     <lastmod>2026-10-05</lastmod>
     <changefreq>monthly</changefreq>
@@ -79,16 +67,70 @@
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://maxima-consulting.ru/nda.html</loc>
-    <lastmod>2026-07-05</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
+    <loc>https://maxima-consulting.ru/gde-biznes-teryaet-dengi</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://maxima-consulting.ru/privacy</loc>
-    <lastmod>2026-07-05</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
+    <loc>https://maxima-consulting.ru/nds-2026-podgotovka</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://maxima-consulting.ru/premium/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://maxima-consulting.ru/guides/5-shagov-nalogovoj-bezopasnosti/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://maxima-consulting.ru/guides/5-signalov-poteri-upravlyaemosti/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://maxima-consulting.ru/guides/ausn-bez-mifov/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://maxima-consulting.ru/guides/droblenie-chek-list-gruppy/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://maxima-consulting.ru/guides/kalkulyator-nds-i-pribyli/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://maxima-consulting.ru/guides/nds-i-pribyl-usn-osno/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://maxima-consulting.ru/guides/regionalnye-lgoty-usn/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://maxima-consulting.ru/guides/upravlenchesky-uchet-s-nulya/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://maxima-consulting.ru/blog/10-priznakov-narisovannye-cifry-v-otchetah/</loc>

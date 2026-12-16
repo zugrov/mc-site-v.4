@@ -14,6 +14,14 @@ function getPosts(initial?: PostSummary[]): PostSummary[] {
   return postsSnapshot;
 }
 
+function pageHref(page: number, category: string | null): string {
+  const params = new URLSearchParams();
+  if (page > 1) params.set("page", String(page));
+  if (category) params.set("category", category);
+  const query = params.toString();
+  return query ? `/blog/?${query}` : "/blog/";
+}
+
 export default function BlogIndex({
   initialPosts,
   ssrSearch = "",
@@ -35,18 +43,16 @@ export default function BlogIndex({
       ? all.filter((p) => p.category === category)
       : all;
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-    const safePage = Math.min(page, totalPages);
-    const start = (safePage - 1) * PAGE_SIZE;
     const cats = [...new Set(all.map((p) => p.category))].sort();
     return {
-      items: filtered.slice(start, start + PAGE_SIZE),
+      items: filtered,
       totalPages,
       categories: cats,
-      safePage,
     };
   }, [category, page, initialPosts]);
 
   const safePage = Math.min(page, totalPages);
+  const start = (safePage - 1) * PAGE_SIZE;
 
   return (
     <SiteLayout>
@@ -59,7 +65,10 @@ export default function BlogIndex({
       <div className="flex flex-wrap gap-2 mb-8">
         <a
           href="/blog/"
-          className={`text-sm px-3 py-1 rounded-full border ${!category ? "border-teal-500 text-teal-200" : "border-[var(--line)] text-[#9da29b]"}`}
+          data-category-link=""
+          className={`text-sm px-3 py-1 rounded-full border ${
+            !category ? "border-teal-500 text-teal-200" : "border-[var(--line)] text-[#9da29b]"
+          }`}
         >
           Все
         </a>
@@ -67,38 +76,50 @@ export default function BlogIndex({
           <a
             key={c}
             href={`/blog/?category=${encodeURIComponent(c)}`}
-            className={`text-sm px-3 py-1 rounded-full border ${category === c ? "border-teal-500 text-teal-200" : "border-[var(--line)] text-[#9da29b]"}`}
+            data-category-link={c}
+            className={`text-sm px-3 py-1 rounded-full border ${
+              category === c ? "border-teal-500 text-teal-200" : "border-[var(--line)] text-[#9da29b]"
+            }`}
           >
             {c}
           </a>
         ))}
       </div>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {items.map((p) => (
-          <PostCard key={p.slug} post={p} />
+      <div
+        className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+        data-blog-grid
+        data-page-size={PAGE_SIZE}
+      >
+        {items.map((p, i) => (
+          <PostCard
+            key={p.slug}
+            post={p}
+            priority={i === start}
+            hidden={i < start || i >= start + PAGE_SIZE}
+          />
         ))}
       </div>
       {totalPages > 1 && (
         <div className="flex justify-center gap-4 mt-10 text-sm">
-          {safePage > 1 && (
-            <a
-              href={`/blog/?page=${safePage - 1}${category ? `&category=${encodeURIComponent(category)}` : ""}`}
-              className="text-teal-300"
-            >
-              ← Назад
-            </a>
-          )}
-          <span className="text-[#6b7280]">
+          <a
+            href={pageHref(Math.max(1, safePage - 1), category)}
+            data-page-prev
+            hidden={safePage <= 1}
+            className="text-teal-300"
+          >
+            ← Назад
+          </a>
+          <span data-page-counter>
             {safePage} / {totalPages}
           </span>
-          {safePage < totalPages && (
-            <a
-              href={`/blog/?page=${safePage + 1}${category ? `&category=${encodeURIComponent(category)}` : ""}`}
-              className="text-teal-300"
-            >
-              Вперёд →
-            </a>
-          )}
+          <a
+            href={pageHref(safePage + 1, category)}
+            data-page-next
+            hidden={safePage >= totalPages}
+            className="text-teal-300"
+          >
+            Вперёд →
+          </a>
         </div>
       )}
     </SiteLayout>

@@ -1,3 +1,10 @@
+/**
+ * Клиентское React-приложение блога — только для режима разработки (npm run dev).
+ *
+ * В production блог отдаётся статикой: разметка рендерится при пререндере,
+ * в браузер уходит CSS и небольшой скрипт улучшений (src/client/enhancements.js),
+ * поэтому runtime-фреймворк в клиентский бандл не попадает.
+ */
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { Router } from "wouter";

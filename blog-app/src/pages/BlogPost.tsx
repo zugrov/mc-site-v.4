@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CTA } from "@/components/blog/CTA";
+import { coverFallback, coverSrcSet } from "@/lib/cover-image";
 import { PostMeta } from "@/components/blog/PostMeta";
 import { ShareButtons } from "@/components/blog/ShareButtons";
 import { TableOfContents } from "@/components/blog/TableOfContents";
@@ -79,12 +80,21 @@ export default function BlogPost({
       </nav>
       <div className="grid gap-10 lg:grid-cols-[1fr_240px]">
         <article>
-          <img
-            src={post.coverImage}
-            alt=""
-            className="w-full max-h-[360px] object-cover rounded-xl mb-8"
-            fetchPriority="high"
-          />
+          <picture>
+            <source
+              type="image/webp"
+              srcSet={coverSrcSet(post.coverImage)}
+              sizes="(min-width: 1024px) 832px, 100vw"
+            />
+            <img
+              src={coverFallback(post.coverImage).src}
+              alt=""
+              width={post.coverWidth ?? 1600}
+              height={post.coverHeight ?? 900}
+              className="w-full max-h-[360px] object-cover rounded-xl mb-8"
+              fetchPriority="high"
+            />
+          </picture>
           <h1 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] mb-4">
             {post.title}
           </h1>

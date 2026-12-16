@@ -71,18 +71,44 @@ const staticPages: UrlEntry[] = [
     priority: "0.85",
   },
   {
-    loc: "https://maxima-consulting.ru/nda.html",
-    lastmod: "2026-07-05",
-    changefreq: "yearly",
-    priority: "0.2",
+    loc: "https://maxima-consulting.ru/gde-biznes-teryaet-dengi",
+    lastmod: "2026-12-16",
+    changefreq: "monthly",
+    priority: "0.85",
   },
   {
-    loc: "https://maxima-consulting.ru/privacy",
-    lastmod: "2026-07-05",
-    changefreq: "yearly",
-    priority: "0.2",
+    loc: "https://maxima-consulting.ru/nds-2026-podgotovka",
+    lastmod: "2026-12-16",
+    changefreq: "monthly",
+    priority: "0.85",
+  },
+  {
+    // Решение владельца 16.12.2026: страница индексируется, noindex снят.
+    loc: "https://maxima-consulting.ru/premium/",
+    lastmod: "2026-12-16",
+    changefreq: "monthly",
+    priority: "0.8",
   },
 ];
+
+// Гайды: страницы индексируются, раньше в карту не попадали.
+const guidePages: Array<[string, string]> = [
+  ["5-shagov-nalogovoj-bezopasnosti", "2026-12-16"],
+  ["5-signalov-poteri-upravlyaemosti", "2026-12-16"],
+  ["ausn-bez-mifov", "2026-12-16"],
+  ["droblenie-chek-list-gruppy", "2026-12-16"],
+  ["kalkulyator-nds-i-pribyli", "2026-12-16"],
+  ["nds-i-pribyl-usn-osno", "2026-12-16"],
+  ["regionalnye-lgoty-usn", "2026-12-16"],
+  ["upravlenchesky-uchet-s-nulya", "2026-12-16"],
+];
+
+const guideUrls: UrlEntry[] = guidePages.map(([slug, lastmod]) => ({
+  loc: `https://maxima-consulting.ru/guides/${slug}/`,
+  lastmod,
+  changefreq: "monthly",
+  priority: "0.6",
+}));
 
 function blogUrls(): UrlEntry[] {
   if (!fs.existsSync(contentDir)) return [];
@@ -121,7 +147,7 @@ ${body}
 `;
 }
 
-const all = [...staticPages, ...blogUrls()];
+const all = [...staticPages, ...guideUrls, ...blogUrls()];
 const out = path.join(repoRoot, "sitemap.xml");
 fs.writeFileSync(out, toXml(all), "utf-8");
 console.log("Wrote sitemap.xml,", all.length, "URLs");

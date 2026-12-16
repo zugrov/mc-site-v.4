@@ -10,6 +10,8 @@ export const postFrontmatterSchema = z.object({
   category: z.string().min(1),
   tags: z.array(z.string()).min(1),
   coverImage: z.string().min(1),
+  coverWidth: z.number().int().positive().optional(),
+  coverHeight: z.number().int().positive().optional(),
   author: z.string().min(1),
   readingTimeMinutes: z.number().int().positive().optional(),
   draft: z.boolean().default(false),

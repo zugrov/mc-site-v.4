@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build && tsx scripts/prerender.tsx",
     "postbuild": "tsx scripts/generate-sitemap.ts",
     "test": "vitest run",
+    "check:links": "tsx scripts/check-built-links.ts",
     "preview": "vite preview --host"
   },
   "dependencies": {
