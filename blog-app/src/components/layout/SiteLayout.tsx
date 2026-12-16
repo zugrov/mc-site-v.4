@@ -30,21 +30,21 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           </nav>
           <a
             href="https://maxima-consulting.ru/#contact"
-            className="text-xs md:text-sm rounded-md bg-[#0d9488] px-3 py-2 text-white hover:bg-[#0f766e]"
+            className="text-xs md:text-sm rounded-md bg-[#0f766e] px-3 py-2 cta-teal hover:bg-[#115e59]"
           >
             Записаться
           </a>
         </div>
       </header>
       <main className="flex-1 mx-auto w-full max-w-6xl px-5 py-10">{children}</main>
-      <footer className="border-t border-white/10 py-8 text-center text-xs text-[#6b7280]">
+      <footer className="border-t border-white/10 py-8 text-center text-xs text-[#8b929c]">
         <div className="mb-3 flex flex-wrap items-center justify-center gap-3">
           <a
             href="https://t.me/maxima_cfo"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-[#bfc2ba] hover:border-teal-400/40 hover:text-teal-300"
-            aria-label="Telegram-канал @maxima-cfo"
+            aria-label="TG — Telegram-канал @maxima-cfo"
             title="Telegram-канал @maxima-cfo"
           >
             <span className="text-[10px] font-bold">TG</span>
@@ -78,7 +78,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             Политика ПД
           </a>
         </p>
-        <p className="mx-auto mt-3 max-w-xl text-[11px] leading-snug text-[#6b7280]">
+        <p className="mx-auto mt-3 max-w-xl text-[11px] leading-snug text-[#8b929c]">
           Указанные цены не являются офертой и носят ознакомительный характер.
         </p>
       </footer>

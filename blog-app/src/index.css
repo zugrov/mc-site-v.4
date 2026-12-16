@@ -26,6 +26,10 @@ a {
   text-decoration: none;
 }
 
+/* CTA на тёмно-бирюзовом: белый текст даёт контраст 5,5:1.
+   Правило вне @layer — иначе a { color: inherit } перебивает text-white. */
+.cta-teal { color: #fff !important; }
+
 .blog-prose {
   @apply prose prose-invert prose-headings:font-[family-name:var(--font-display)] prose-a:text-teal-300 max-w-none;
 }

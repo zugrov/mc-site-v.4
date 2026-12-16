@@ -47,7 +47,7 @@ export function PostCard({
             {post.title}
           </h2>
           <p className="text-sm text-[#898e87] line-clamp-3">{post.description}</p>
-          <p className="mt-auto pt-3 text-xs text-[#6b7280]">
+          <p className="mt-auto pt-3 text-xs text-[#8b929c]">
             {post.date} · {post.readingTimeMinutes} мин
           </p>
         </div>

@@ -65,7 +65,7 @@ body{ font-family:'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif; colo
 .dash .dots i{ width:7px; height:7px; border-radius:50%; background:#2b3648; }
 .dash .dots i:first-child{ background:var(--primary); }
 .dash .lbl{ font-size:7pt; letter-spacing:1.8px; text-transform:uppercase; color:var(--muted); }
-.dash h3{ font-size:12pt; font-weight:800; color:#fff; margin:3px 0 4mm; line-height:1.15; }
+.dash h2{ font-size:12pt; font-weight:800; color:#fff; margin:3px 0 4mm; line-height:1.15; }
 .dash .kpis{ display:flex; border-top:1px solid #1f2a3a; border-bottom:1px solid #1f2a3a; padding:3mm 0; }
 .dash .kpi{ flex:1; padding:0 3.5mm; border-right:1px solid #1f2a3a; } .dash .kpi:last-child{ border-right:0; }
 .dash .kpi .k{ font-size:7pt; color:var(--muted); } .dash .kpi .v{ font-size:12pt; font-weight:800; color:#fff; margin-top:2px; }
@@ -154,6 +154,18 @@ table.vs th{ text-align:left; font-size:7.6pt; letter-spacing:1.2px; text-transf
 table.vs td{ padding:2.6mm 3.5mm; border-bottom:1px solid var(--border); color:var(--text-alt); vertical-align:top; }
 table.vs tr:last-child td{ border-bottom:0; }
 table.vs td:first-child{ font-weight:600; color:var(--text); width:30mm; }
+
+/* --- Контраст 4,5:1 на светлом фоне (правка 16.12.2026) --- */
+.kicker,.on,.label,.tl,.t-lbl,.num{color:#0F766E !important}
+.kpi{color:#0F766E !important}
+.contact-foot,th{color:#5F6672 !important}
+.tier.ok .rng{color:#047857 !important}
+.tier.bad .rng{color:#B91C1C !important}
+.btn{background:#0F766E !important}
+
+.page-foot{color:#5F6672 !important}
+table.score td.n{color:#5F6672 !important}
+.tier.warn .rng{color:#B45309 !important}
 </style>
 </head>
 <body>
@@ -180,7 +192,7 @@ table.vs td:first-child{ font-weight:600; color:var(--text); width:30mm; }
       <div class="dash">
         <div class="dots"><i></i><i></i><i></i></div>
         <div class="lbl">Панель собственника &middot; пример</div>
-        <h3>Деньги, прибыль, капитал — на одном экране</h3>
+        <h2>Деньги, прибыль, капитал — на одном экране</h2>
         <div class="kpis">
           <div class="kpi"><div class="k">CASH FLOW</div><div class="v">4,2 млн</div></div>
           <div class="kpi"><div class="k">МАРЖА</div><div class="v">31%</div></div>
@@ -450,7 +462,7 @@ table.vs td:first-child{ font-weight:600; color:var(--text); width:30mm; }
   <p class="muted" style="margin-top:4mm; font-size:8.4pt;">maxima consulting — внешний финансовый партнёр для собственников МСБ с выручкой 5–990 млн ₽/год, которым уже недостаточно бухгалтерии, но ещё рано содержать штатного CFO. Гайд носит образовательный характер; цифры по рынку в разделе «Проблема» приведены по открытым исследованиям и требуют проверки применительно к вашему бизнесу.</p>
 </div>
 <div class="page-foot">
-  <span class="logo on-dark" style="--mark-gap:#F8F8F7;">
+  <span class="logo" style="--mark-gap:#F8F8F7;">
     <svg width="20" height="16" viewBox="0 0 240 190" aria-hidden="true">
       <path d="M40 165 V90 a40 40 0 0 1 80 0 V165" fill="none" stroke="var(--mark-active)" stroke-width="30" stroke-linecap="round"/>
       <path d="M120 165 V90 a40 40 0 0 1 80 0 V165" fill="none" stroke="var(--mark-passive)" stroke-width="30" stroke-linecap="round"/>

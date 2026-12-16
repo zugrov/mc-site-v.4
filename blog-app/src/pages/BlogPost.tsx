@@ -69,7 +69,7 @@ export default function BlogPost({
 
   return (
     <SiteLayout>
-      <nav className="text-sm text-[#6b7280] mb-6">
+      <nav className="text-sm text-[#8b929c] mb-6">
         <a href="https://maxima-consulting.ru/" className="hover:text-teal-300">
           Главная
         </a>
