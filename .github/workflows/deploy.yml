@@ -7,6 +7,15 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Два пуша подряд не должны выкладываться одновременно: деплой тянет git pull,
+# сборку блога и rsync --delete, параллельные прогоны мешают друг другу.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest

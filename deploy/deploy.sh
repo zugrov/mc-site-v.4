@@ -10,6 +10,8 @@ API_SYSTEMD_SERVICE="${API_SYSTEMD_SERVICE:-maxima-lead-api}"
 NGINX_AVAILABLE="${NGINX_AVAILABLE:-/etc/nginx/sites-available/maximaconsulting.conf}"
 NGINX_ENABLED="${NGINX_ENABLED:-/etc/nginx/sites-enabled/maximaconsulting.conf}"
 NGINX_SRC="$SRC/deploy/nginx/maximaconsulting.conf"
+NGINX_SRC_SNIPPET="$SRC/deploy/nginx/snippets/security-headers.conf"
+NGINX_SNIPPET_TARGET="/etc/nginx/snippets/security-headers.conf"
 
 NGINX_BACKUP="$(mktemp)"
 NGINX_HAD_PREVIOUS=0
@@ -41,22 +43,53 @@ if [[ -f blog-app/package.json ]]; then
 fi
 
 mkdir -p "$DST"
-rsync -av --delete "$SRC/" "$DST/" \
-  --exclude .git \
-  --exclude deploy \
-  --exclude Visual \
-  --exclude blog-app/node_modules \
-  --exclude maxima-consulting-pro/node_modules \
-  --exclude maxima-financial-diagnostics-pro/node_modules \
-  --exclude maxima-nds-2026-pro/node_modules \
-  --exclude server/node_modules \
-  --exclude server/.env \
-  --exclude server/data
+
+# В web root попадает только публичная статика (решение владельца 16.12.2026).
+# Allowlist вместо --exclude: исходники server/, scripts/, blog-app/, content/,
+# docs/ и приложения maxima-*-pro больше не публикуются и удаляются из web root.
+# .well-known защищён фильтром protect — иначе --delete сносит каталог продления
+# сертификата и продление Let's Encrypt падает.
+rsync -av --delete --delete-excluded \
+  --filter='protect /.well-known/***' \
+  --exclude='.git/' \
+  --exclude='.github/' \
+  --exclude='.cursor/' \
+  --exclude='Visual/' \
+  --exclude='server/' \
+  --exclude='scripts/' \
+  --exclude='blog-app/' \
+  --exclude='content/' \
+  --exclude='docs/' \
+  --exclude='maxima-consulting-pro/' \
+  --exclude='maxima-financial-diagnostics-pro/' \
+  --exclude='maxima-nds-2026-pro/' \
+  --exclude='node_modules/' \
+  --include='*.html' \
+  --include='assets/' \
+  --include='assets/***' \
+  --include='blog/' \
+  --include='blog/***' \
+  --include='guides/' \
+  --include='guides/***' \
+  --include='premium/' \
+  --include='premium/***' \
+  --include='sitemap.xml' \
+  --include='robots.txt' \
+  --include='favicon.ico' \
+  --exclude='*' \
+  "$SRC/" "$DST/"
 
 apply_nginx_config() {
   if [[ ! -f "$NGINX_SRC" ]]; then
     echo "Нет файла nginx-конфига: $NGINX_SRC" >&2
     return 1
+  fi
+
+  # Сниппет security-headers ставим до конфига: конфиг на него ссылается,
+  # и без файла nginx -t не пройдёт. Откат конфига описан в DEPLOY.md.
+  if [[ -f "$NGINX_SRC_SNIPPET" ]]; then
+    mkdir -p "$(dirname "$NGINX_SNIPPET_TARGET")"
+    cp "$NGINX_SRC_SNIPPET" "$NGINX_SNIPPET_TARGET"
   fi
 
   mkdir -p "$(dirname "$NGINX_AVAILABLE")"
