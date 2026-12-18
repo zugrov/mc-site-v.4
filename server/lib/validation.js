@@ -116,6 +116,8 @@ const leadStep1Schema = trackingSchema.extend({
     error:
       'Нужно согласие на обработку персональных данных, чтобы мы могли вам ответить',
   }),
+  // Отдельное согласие на рассылку: по умолчанию нет, тип только boolean.
+  consent_marketing: z.boolean().default(false),
   middle_name: z.string().max(0).optional(),
 });
 
