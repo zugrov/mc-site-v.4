@@ -1,6 +1,6 @@
 const tls = require('node:tls');
 
-const { buildLeadMessage } = require('./telegram');
+const { buildLeadMessage, buildDialogNotification } = require('./telegram');
 
 const TIMEOUT_MS = Number(process.env.EXTERNAL_TIMEOUT_MS) || 5000;
 const DEFAULT_NOTIFY_TO = 'maxima@mail.grokbot.com';
@@ -331,6 +331,22 @@ async function sendEnrichNotifyEmail(payload, leadId) {
   return deliverEmail({ to, from, subject, text });
 }
 
+function buildTelegramDialogEmailSubject(leadId) {
+  return `Обращение из Telegram с сайта [${leadId}]`;
+}
+
+async function sendTelegramDialogNotifyEmail(payload, leadId, crmStatus) {
+  if (!isLeadEmailConfigured()) {
+    return null;
+  }
+
+  const to = getLeadNotifyTo();
+  const from = getFromAddress();
+  const text = buildDialogNotification(payload, leadId, crmStatus);
+  const subject = buildTelegramDialogEmailSubject(leadId);
+  return deliverEmail({ to, from, subject, text });
+}
+
 function deliverEmail(message) {
   if (isSmtpConfigured()) {
     return sendViaSmtp(message);
@@ -352,6 +368,8 @@ module.exports = {
   DEFAULT_NOTIFY_TO,
   isLeadEmailConfigured,
   buildLeadEmailSubject,
+  buildTelegramDialogEmailSubject,
   sendLeadNotifyEmail,
   sendEnrichNotifyEmail,
+  sendTelegramDialogNotifyEmail,
 };

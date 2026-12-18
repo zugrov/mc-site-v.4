@@ -173,9 +173,14 @@ curl -s -X POST http://127.0.0.1:3011/api/lead \
 
 `POST /api/lead` и дозаполнение шлют текст заявки с ящика
 `info@maxima-consulting.ru` на `LEAD_NOTIFY_TO`
-(по умолчанию `maxima@mail.grokbot.com`). DNS менять не нужно: почта домена
-уже идёт через Mail.ru. Без `SMTP_USER` и `SMTP_PASS` заявка сохраняется как обычно,
-письмо просто не уходит. Пароль не коммитить: `deploy/deploy.sh` не перезаписывает `server/.env`.
+(по умолчанию `maxima@mail.grokbot.com`). Новый диалог Telegram с сайта
+(`telegram_dialog`) шлёт отдельное письмо с темой
+`Обращение из Telegram с сайта [lead_id]` тем же отправителем и тем же
+способом. Повторный диалог, который уже есть в индексе контактов за 30 дней,
+это письмо не дублирует: заявка формы при таком дубле письмо всё же шлёт.
+DNS менять не нужно: почта домена уже идёт через Mail.ru. Без `SMTP_USER` и
+`SMTP_PASS` заявка сохраняется как обычно, письмо просто не уходит. Пароль не
+коммитить: `deploy/deploy.sh` не перезаписывает `server/.env`.
 
 В `/opt/maxima-consulting/apps/mc-site-v.4/server/.env`:
 
@@ -325,7 +330,10 @@ curl -s "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/getWebhookInfo"
 1. Создаёт или обновляет лид в Bitrix24 с меткой `telegram_dialog`.
 2. Отправляет приветственное сообщение пользователю.
 3. Уведомляет sales owner в `TELEGRAM_CHAT_ID`.
-4. Отправляет офлайн-конверсию `telegram_dialog` в Метрику, если известен `client_id` или `yclid`.
+4. Для нового контакта отправляет письмо на `LEAD_NOTIFY_TO`. Дубль контакта
+   за 30 дней письмо не шлёт. Сбой почты пишется в `lead_email_error`
+   и не отменяет шаги 1–3.
+5. Отправляет офлайн-конверсию `telegram_dialog` в Метрику, если известен `client_id` или `yclid`.
 
 Таблица соответствия кодов источников: `server/config/telegram-sources.json`.
 Клики хранятся в `server/data/telegram-clicks.json` (TTL 24 часа).
