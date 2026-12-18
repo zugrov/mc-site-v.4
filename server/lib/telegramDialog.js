@@ -16,6 +16,7 @@ const { uploadConversions } = require('./metrikaOfflineConversions');
 const { isExported, markExported } = require('./conversionExportStore');
 const { logLeadAttempt, logConversionExport } = require('./logger');
 const { saveLeadMeta } = require('./leadStore');
+const { sendTelegramDialogNotifyEmail } = require('./leadEmail');
 
 const TELEGRAM_DIALOG_GOAL = 'telegram_dialog';
 const processedChats = new Map();
@@ -125,6 +126,7 @@ async function handleTelegramDialog(message, options) {
   let bitrixError = null;
   let telegramError = null;
   let conversionError = null;
+  let leadEmailError = null;
 
   const duplicate = findRecentByKey(contactKey);
 
@@ -167,6 +169,15 @@ async function handleTelegramDialog(message, options) {
     telegramError = telegramError || error.message;
   }
 
+  // Письмо уходит и для нового диалога, и для дубля контакта за 30 дней.
+  // В теме новый lead_id этой попытки, как у формы. Короткий повтор чата
+  // за 60 секунд сюда не доходит. Ошибка почты не откатывает Bitrix и Telegram.
+  try {
+    await sendTelegramDialogNotifyEmail(payload, leadId, crmStatus);
+  } catch (error) {
+    leadEmailError = error.message;
+  }
+
   if (crmStatus === 'created' || crmStatus === 'duplicate') {
     try {
       await exportTelegramDialogConversion(leadId, payload);
@@ -190,6 +201,7 @@ async function handleTelegramDialog(message, options) {
     bitrix_error: bitrixError,
     telegram_error: telegramError,
     conversion_error: conversionError,
+    lead_email_error: leadEmailError,
     duplicate_of: duplicate?.lead_id || null,
     source_campaign: payload.source_campaign,
     click_id: options.clickId || null,
