@@ -131,7 +131,7 @@ npm run build
 - `blog/index.html` — карточка новой статьи;
 - `blog/{slug}/index.html` — текст, обложка, meta в `<head>`.
 
-Пересборка главной и лендингов вместе с блогом:
+Пересборка блога и лендингов услуг (`index.html` скрипт не трогает):
 
 ```bash
 python3 scripts/publish_landings.py
@@ -205,7 +205,7 @@ python3 scripts/publish_landings.py
 | Обложки из Visual | `scripts/generate-blog-covers.sh` |
 | Новые MDX-компоненты, вёрстка | `blog-app/src/`, `blog-app/src/lib/mdx-components.tsx` |
 | Схема frontmatter | `blog-app/shared/blog-types.ts` |
-| Пункт «Статьи» на главной | `variant-pro.html` → `python3 scripts/publish_landings.py` |
+| Пункт «Статьи» на главной | `index.html` |
 | Nginx для `/blog/` | `deploy/nginx/maximaconsulting.conf` |
 | Тесты frontmatter | `blog-app/tests/` |
 
