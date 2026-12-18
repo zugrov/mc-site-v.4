@@ -169,14 +169,13 @@ async function handleTelegramDialog(message, options) {
     telegramError = telegramError || error.message;
   }
 
-  // Дубль контакта второе письмо-заявку не создаёт. Ошибка почты не откатывает
-  // уже записанные Bitrix и Telegram и не меняет ответ пользователю.
-  if (!duplicate) {
-    try {
-      await sendTelegramDialogNotifyEmail(payload, leadId, crmStatus);
-    } catch (error) {
-      leadEmailError = error.message;
-    }
+  // Письмо уходит и для нового диалога, и для дубля контакта за 30 дней.
+  // В теме новый lead_id этой попытки, как у формы. Короткий повтор чата
+  // за 60 секунд сюда не доходит. Ошибка почты не откатывает Bitrix и Telegram.
+  try {
+    await sendTelegramDialogNotifyEmail(payload, leadId, crmStatus);
+  } catch (error) {
+    leadEmailError = error.message;
   }
 
   if (crmStatus === 'created' || crmStatus === 'duplicate') {

@@ -145,7 +145,7 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
     assert.equal(log.crm_status, 'created');
   });
 
-  it('дубль контакта не создаёт второе письмо', async () => {
+  it('дубль контакта шлёт письмо с новым lead_id и пометкой дубля', async () => {
     mock.timers.enable({ apis: ['Date'], now: 1_700_000_000_000 });
 
     const first = await handleTelegramDialog(dialogMessage({
@@ -172,11 +172,17 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
     assert.equal(second.status, 'ok');
     assert.equal(second.crm_status, 'duplicate');
     assert.notEqual(second.lead_id, first.lead_id);
-    assert.equal(emailCalls().length, 1);
+    assert.equal(emailCalls().length, 2);
+
+    const duplicateEmail = emailCalls()[1].body;
     assert.equal(
-      emailCalls()[0].body.subject,
-      `Обращение из Telegram с сайта [${first.lead_id}]`,
+      duplicateEmail.subject,
+      `Обращение из Telegram с сайта [${second.lead_id}]`,
     );
+    assert.equal(duplicateEmail.from, 'info@maxima-consulting.ru');
+    assert.deepEqual(duplicateEmail.to, ['maxima@mail.grokbot.com']);
+    assert.match(duplicateEmail.text, /Статус CRM: ↻ обновлена \(дубль контакта\)/);
+    assert.match(duplicateEmail.text, new RegExp(second.lead_id));
 
     assert.ok(calls.some((call) => call.url.includes('crm.lead.update')));
     const telegramCalls = calls.filter((call) => call.url.includes('api.telegram.org'));
@@ -187,6 +193,106 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
     assert.equal(log.crm_status, 'duplicate');
     assert.equal(log.duplicate_of, first.lead_id);
     assert.equal(log.lead_email_error, null);
+  });
+
+  it('после сбоя первого письма дубль досылает письмо', async () => {
+    mock.timers.enable({ apis: ['Date'], now: 1_700_000_000_000 });
+    resendShouldFail = true;
+
+    const first = await handleTelegramDialog(dialogMessage({
+      chatId: 41004,
+      userId: 41004,
+      username: 'galina_fictional',
+      text: 'Первое письмо не должно уйти',
+    }), { sourceCampaign: 'site_organic' });
+
+    assert.equal(first.crm_status, 'created');
+    assert.equal(emailCalls().length, 1);
+    const firstLog = readLeadLogs().find((entry) => entry.lead_id === first.lead_id);
+    assert.equal(firstLog.lead_email_error, 'почтовый шлюз недоступен');
+
+    resendShouldFail = false;
+    mock.timers.tick(61 * 1000);
+
+    const second = await handleTelegramDialog(dialogMessage({
+      chatId: 41004,
+      userId: 41004,
+      username: 'galina_fictional',
+      text: 'Повтор после сбоя почты',
+    }), { sourceCampaign: 'site_organic' });
+
+    assert.equal(second.status, 'ok');
+    assert.equal(second.crm_status, 'duplicate');
+    assert.equal(emailCalls().length, 2);
+    assert.equal(
+      emailCalls()[1].body.subject,
+      `Обращение из Telegram с сайта [${second.lead_id}]`,
+    );
+    assert.match(emailCalls()[1].body.text, /дубль контакта/);
+
+    const secondLog = readLeadLogs().find((entry) => entry.lead_id === second.lead_id);
+    assert.equal(secondLog.lead_email_error, null);
+    assert.equal(secondLog.duplicate_of, first.lead_id);
+  });
+
+  it('повтор того же чата в течение 60 секунд письмо не шлёт', async () => {
+    const first = await handleTelegramDialog(dialogMessage({
+      chatId: 41005,
+      userId: 41005,
+      username: 'denis_fictional',
+      text: 'Первое обращение',
+    }), { sourceCampaign: 'site_organic' });
+
+    assert.equal(first.crm_status, 'created');
+    assert.equal(emailCalls().length, 1);
+
+    const second = await handleTelegramDialog(dialogMessage({
+      chatId: 41005,
+      userId: 41005,
+      username: 'denis_fictional',
+      text: 'Повтор слишком скоро',
+    }), { sourceCampaign: 'site_organic' });
+
+    assert.equal(second.status, 'ignored');
+    assert.equal(second.reason, 'duplicate_update');
+    assert.equal(emailCalls().length, 1);
+    const bitrixCalls = calls.filter((call) => call.url.includes('example.invalid'));
+    assert.equal(bitrixCalls.length, 1);
+  });
+
+  it('сбой почты при дубле не ломает Bitrix и Telegram', async () => {
+    mock.timers.enable({ apis: ['Date'], now: 1_700_000_000_000 });
+
+    const first = await handleTelegramDialog(dialogMessage({
+      chatId: 41006,
+      userId: 41006,
+      username: 'elena_fictional',
+      text: 'Первое обращение дошло',
+    }), { sourceCampaign: 'site_organic' });
+
+    assert.equal(first.crm_status, 'created');
+    mock.timers.tick(61 * 1000);
+    resendShouldFail = true;
+
+    const second = await handleTelegramDialog(dialogMessage({
+      chatId: 41006,
+      userId: 41006,
+      username: 'elena_fictional',
+      text: 'Повтор, почта снова недоступна',
+    }), { sourceCampaign: 'site_organic' });
+
+    assert.equal(second.status, 'ok');
+    assert.equal(second.crm_status, 'duplicate');
+    assert.equal(emailCalls().length, 2);
+    assert.ok(calls.some((call) => call.url.includes('crm.lead.update')));
+    const telegramCalls = calls.filter((call) => call.url.includes('api.telegram.org'));
+    assert.equal(telegramCalls.length, 4);
+
+    const log = readLeadLogs().find((entry) => entry.lead_id === second.lead_id);
+    assert.equal(log.lead_email_error, 'почтовый шлюз недоступен');
+    assert.equal(log.bitrix_error, null);
+    assert.equal(log.telegram_error, null);
+    assert.equal(log.bitrix_id, 4242);
   });
 
   it('сбой почты не ломает ответ, Bitrix и Telegram', async () => {
