@@ -89,6 +89,7 @@ function buildComments(payload, leadId) {
     `utm_campaign_name: ${payload.utm_campaign_name || ''}`,
     `yclid: ${payload.yclid || ''}`,
     `client_id: ${payload.client_id || ''}`,
+    `Согласие на рассылку: ${payload.consent_marketing ? 'да' : 'нет'}`,
   ];
 
   if (payload.product === 'premium') {

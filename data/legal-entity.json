@@ -1,0 +1,34 @@
+{
+  "regime": "npd",
+  "brand": "maxima consulting",
+  "operator_name": "Зугров Максим Евгеньевич",
+  "operator_status_full": "Плательщик налога на профессиональный доход (ПНнПД / самозанятый)",
+  "operator_status_short": "плательщик НПД",
+  "operator_status_abbr": "ПНнПД",
+  "operator_status_line": "Плательщик налога на профессиональный доход",
+  "inn": "690808516657",
+  "ogrn": null,
+  "kpp": null,
+  "legal_address": null,
+  "phone_display": "+7 980 848-84-80",
+  "phone_e164": "+79808488480",
+  "telegram": "https://t.me/maxima_com",
+  "sites": ["maxima-consulting.ru", "maximaconsulting.ru"],
+  "pending_ooo": {
+    "intended_name": "ООО «Максима»",
+    "intended_tax_regime": "АУСН-Доходы",
+    "note": "Документов ООО ещё нет. Пока поле null, оно не попадает в HTML. После получения документов заполните поля и выполните: node scripts/legal-entity.js --sync",
+    "fields_to_fill": [
+      "regime",
+      "operator_name",
+      "operator_status_full",
+      "operator_status_short",
+      "operator_status_abbr",
+      "operator_status_line",
+      "inn",
+      "ogrn",
+      "kpp",
+      "legal_address"
+    ]
+  }
+}
