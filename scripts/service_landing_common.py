@@ -411,7 +411,7 @@ def footer_html(tg_start: str) -> str:
 
 
 def lead_form_html(tg_start: str, submit_label: str, aur: str) -> str:
-    from publish_common import LEAD_FORM_HIDDEN_FIELDS
+    from publish_common import LEAD_FORM_HIDDEN_FIELDS, MARKETING_CONSENT_LABEL
 
     return f"""
             <form id="lead-form" data-lead-form novalidate>
@@ -427,6 +427,7 @@ def lead_form_html(tg_start: str, submit_label: str, aur: str) -> str:
                 <label class="form-full"><span>Главный вопрос <b>*</b></span><textarea id="question" name="question" placeholder="Что сейчас больше всего мешает принимать решения?" required></textarea></label>
               </div>
               <label class="consent"><input type="checkbox" name="consent_pdn" required /><span class="checkbox-ui">✓</span><span>Согласен(на) на обработку персональных данных в соответствии с <a href="privacy.html" target="_blank" rel="noopener">Политикой обработки персональных данных</a> <b>*</b></span></label>
+              <label class="consent"><input type="checkbox" name="consent_marketing" /> <span>{MARKETING_CONSENT_LABEL}</span></label>
               <button class="button button--lime button--submit" type="submit" disabled>{submit_label} {aur}</button>
               <p class="form-note" style="margin-top:12px;font-size:12px;color:#8a9189;">Или напишите: <a href="{PHONE_TEL}">{PHONE_DISPLAY}</a> · <a href="{TELEGRAM_CONTACT_URL}" data-tg-source="{tg_start}" target="_blank" rel="noopener">{TELEGRAM_CONTACT_HANDLE}</a></p>
             </form>
@@ -452,7 +453,15 @@ def breadcrumb_ld(name: str, url: str) -> dict[str, Any]:
     }
 
 
-def service_ld(name: str, description: str, url: str, price_from: str) -> dict[str, Any]:
+def offer_description(price_label: str) -> str:
+    """Подпись цены как на карточке: вилка без лишнего «от», нижняя граница — с «от»."""
+    label = price_label.strip()
+    if label.startswith("от ") or "–" in label or "—" in label:
+        return label
+    return f"от {label}"
+
+
+def service_ld(name: str, description: str, url: str, price_label: str) -> dict[str, Any]:
     return {
         "@context": "https://schema.org",
         "@type": "Service",
@@ -464,7 +473,7 @@ def service_ld(name: str, description: str, url: str, price_from: str) -> dict[s
         "offers": {
             "@type": "Offer",
             "priceCurrency": "RUB",
-            "description": f"от {price_from}",
+            "description": offer_description(price_label),
         },
     }
 

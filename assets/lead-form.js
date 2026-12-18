@@ -22,6 +22,8 @@
     'referrer',
   ];
 
+  // Метки рекламы живут в sessionStorage вкладки: переход между страницами
+  // сайта их не стирает, новая сессия браузера начинается без старых меток.
   var STORAGE_KEY = 'mc_tracking_params';
 
   var ERROR_MESSAGES = {
@@ -58,7 +60,7 @@
 
   function loadStoredParams() {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
+      var raw = sessionStorage.getItem(STORAGE_KEY);
       return raw ? JSON.parse(raw) : {};
     } catch (error) {
       return {};
@@ -67,9 +69,9 @@
 
   function saveParams(params) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(params));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(params));
     } catch (error) {
-      // ignore
+      // Приватный режим может запретить sessionStorage.
     }
   }
 
@@ -300,6 +302,9 @@
       if (field.type === 'checkbox') {
         if (field.name === 'consent_pdn') {
           data.consent_pdn = field.checked;
+        }
+        if (field.name === 'consent_marketing') {
+          data.consent_marketing = field.checked;
         }
         return;
       }

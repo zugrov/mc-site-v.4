@@ -11,6 +11,7 @@ from publish_common import (
     LEAD_FORM_HIDDEN_FIELDS,
     LEAD_FORM_SCRIPT,
     LEAD_THANKYOU_CSS,
+    MARKETING_CONSENT_LABEL,
     REVEAL_BOOT_SCRIPT,
     YANDEX_METRIKA,
     open_graph_meta,
@@ -94,7 +95,7 @@ faqs = [
     ("Это проверка по стандартам аудита?", "Нет. Диагностика — управленческий инструмент: она показывает картину прибыли и денег для принятия решений, а не формирует заключение по стандартам аудиторской деятельности."),
     ("Какие данные нужны от меня?", "Список зависит от вашей учётной системы; типично — управленческая или бухгалтерская отчётность за последние периоды и доступ к банковским выпискам. Точный список пришлём после заявки."),
     ("Что если данных не хватает?", "Мы отметим такие зоны в memo как ограничения анализа, а не будем додумывать цифры. Вы увидите не только выводы, но и степень их надёжности."),
-    ("Сколько это стоит?", "Диагностика — от 20 000 ₽ в зависимости от объёма бизнеса и состояния данных. Точную стоимость подтверждаем после короткого звонка."),
+    ("Сколько это стоит?", "Диагностика — 20 000 – 45 000 ₽ в зависимости от объёма бизнеса и состояния данных. Точную стоимость подтверждаем после короткого звонка."),
     ("Что будет после диагностики?", "Вы получаете memo и roadmap. Дальше — на ваш выбор: внедрять решения самостоятельно, заказать постановку управленческого учёта или перейти к формату CFO-light."),
     ("Подходит ли это моему бизнесу?", "Формат ориентирован на собственников торговых, e-commerce, производственных компаний и компаний услуг с действующей выручкой. Если у вас стартап без выручки или крупный холдинг — напишите нам, подберём подходящий формат отдельно."),
 ]
@@ -234,7 +235,7 @@ html = f"""<!DOCTYPE html>
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="canonical" href="https://maxima-consulting.ru/financial-diagnostics" />
   <title>Финансовая диагностика бизнеса за 7 дней — maxima consulting</title>
-  <meta name="description" content="Карта зон потерь в рублях, матрица рисков и топ-3 действия на 30 дней. Экспресс — от 15 000 ₽, полная — 7 дней, от 20 000 ₽." />
+  <meta name="description" content="Карта зон потерь в рублях, матрица рисков и топ-3 действия на 30 дней. Экспресс — от 15 000 ₽, полная — 7 дней, 20 000 – 45 000 ₽." />
   <meta property="og:title" content="Финансовая диагностика за 7 дней — maxima consulting" />
   <meta property="og:description" content="Прибыль, деньги, риски и приоритеты — в одном понятном отчёте для собственника." />
   <meta property="og:type" content="website" />
@@ -245,7 +246,7 @@ html = f"""<!DOCTYPE html>
 {CSS}
   </style>
 {json_ld_script([
-    service_ld("Финансовая диагностика бизнеса", "Карта потерь в рублях и приоритеты на 30 дней", "https://maxima-consulting.ru/financial-diagnostics", "15 000 ₽"),
+    service_ld("Финансовая диагностика бизнеса", "Карта потерь в рублях и приоритеты на 30 дней", "https://maxima-consulting.ru/financial-diagnostics", "20 000 – 45 000 ₽"),
     breadcrumb_ld("Финансовая диагностика", "https://maxima-consulting.ru/financial-diagnostics"),
     faq_ld(faqs),
 ])}
@@ -426,6 +427,7 @@ html = f"""<!DOCTYPE html>
                 <label class="form-full"><span>Главный вопрос <b>*</b></span><textarea id="question" name="question" placeholder="Что сейчас больше всего мешает принимать решения?" required></textarea></label>
               </div>
               <label class="consent"><input type="checkbox" name="consent_pdn" required /><span class="checkbox-ui">{I["chk"]}</span><span>Согласен(на) на обработку персональных данных в соответствии с <a href="/privacy" target="_blank" rel="noopener">Политикой обработки персональных данных</a> <b>*</b></span></label>
+              <label class="consent"><input type="checkbox" name="consent_marketing" /> <span>{MARKETING_CONSENT_LABEL}</span></label>
               <button class="button button--lime button--submit" type="submit" disabled>Разобрать цифры {I["aur"]}</button>
               <p class="form-note" style="margin-top:12px;font-size:12px;color:#8a9189;">Или напишите: <a href="tel:+79808488480">+7 980 848-84-80</a> · <a href="https://t.me/maxima_com" data-tg-source="diag_s1" target="_blank" rel="noopener">@maxima_com</a></p>
             </form>

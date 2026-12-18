@@ -248,10 +248,21 @@ def header_block(is_hub: bool = False) -> str:
 """
 
 
+def offer_label(page: dict) -> str:
+    pricing = page.get("pricing") or []
+    featured = next((item["price"] for item in pricing if item.get("featured")), None)
+    if featured:
+        return featured
+    if pricing:
+        return pricing[0]["price"]
+    return page["price_from"]
+
+
 def render_product(page: dict) -> str:
     url = f"{SITE_HOME}{page['slug']}"
+    price_label = offer_label(page)
     schema = [
-        service_ld(page["service_name"], page["meta_description"], url, page["price_from"]),
+        service_ld(page["service_name"], page["meta_description"], url, price_label),
         breadcrumb_ld(page["breadcrumb"], url),
         faq_ld(page["faqs"]),
     ]
@@ -362,7 +373,7 @@ def render_product(page: dict) -> str:
   </div>
   <button class="floating-cta" id="floatingCta" type="button" data-scroll="request" hidden>
     <span>Разобрать ситуацию</span>
-    <span class="floating-cta-price">от {page["price_from"]}</span>
+    <span class="floating-cta-price">{price_label}</span>
   </button>
   <script>{BASE_JS}</script>
   {LEAD_FORM_SCRIPT}
@@ -374,13 +385,13 @@ def render_product(page: dict) -> str:
 def render_hub() -> str:
     url = f"{SITE_HOME}uslugi"
     services = [
-        ("Базовый", "НДС-аудит", "Порог, ставка 22%/5%/7%, риски", "3–5 дней", "от 15 000 ₽", "/nds-2026"),
-        ("Базовый", "Финансовая диагностика", "Где теряются деньги в рублях", "7 дней", "от 20 000 ₽", "/financial-diagnostics"),
-        ("Проект", "Управленческий учёт", "P&L, ДДС, KPI-дашборд", "4–8 недель", "от 60 000 ₽", "/upravlenchesky-uchet"),
-        ("Проект", "Финансовая модель", "3 сценария, NPV/IRR, точка безубыточности", "2–4 недели", "от 40 000 ₽", "/finansovaya-model"),
-        ("Проект", "Налоговая оптимизация", "Законные методы, без серых схем", "3–5 недель", "от 60 000 ₽", "/nalogovaya-optimizatsiya"),
-        ("Подписка", "CFO-light", "Дашборд и интерпретация цифр", "ежемесячно", "от 20 000 ₽/мес", "/cfo-light"),
-        ("Подписка", "Advisory", "Финансовый спарринг собственника", "ежемесячно", "от 40 000 ₽/мес", "/advisory-dlya-sobstvennika"),
+        ("Базовый", "НДС-аудит", "Порог, ставка 22%/5%/7%, риски", "3–5 дней", "15 000 – 30 000 ₽", "/nds-2026"),
+        ("Базовый", "Финансовая диагностика", "Где теряются деньги в рублях", "7 дней", "20 000 – 45 000 ₽", "/financial-diagnostics"),
+        ("Проект", "Управленческий учёт", "P&L, ДДС, KPI-дашборд", "4–8 недель", "60 000 – 150 000 ₽", "/upravlenchesky-uchet"),
+        ("Проект", "Финансовая модель", "3 сценария, NPV/IRR, точка безубыточности", "2–4 недели", "40 000 – 100 000 ₽", "/finansovaya-model"),
+        ("Проект", "Налоговая оптимизация", "Законные методы, без серых схем", "3–5 недель", "60 000 – 130 000 ₽", "/nalogovaya-optimizatsiya"),
+        ("Подписка", "CFO-light", "Дашборд и интерпретация цифр", "ежемесячно", "20 000 – 55 000 ₽/мес", "/cfo-light"),
+        ("Подписка", "Advisory", "Финансовый спарринг собственника", "ежемесячно", "40 000 – 80 000 ₽/мес", "/advisory-dlya-sobstvennika"),
     ]
     cards = "".join(
         hub_card_html(tier, title, desc, term, price, href, center=(href == "/advisory-dlya-sobstvennika"))

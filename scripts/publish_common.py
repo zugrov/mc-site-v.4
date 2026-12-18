@@ -27,7 +27,14 @@ YANDEX_METRIKA = """
   <script src="/assets/cookie-consent.js?v=20261216" defer></script>
 """
 
-LEAD_FORM_SCRIPT = '<script src="assets/lead-form.js?v=20261216"></script>'
+LEAD_FORM_SCRIPT = '<script src="assets/lead-form.js?v=20261218"></script>'
+
+# Отдельное необязательное согласие на рассылку (ч. 1 ст. 18 38-ФЗ).
+# Не ставить required и не отмечать по умолчанию.
+MARKETING_CONSENT_LABEL = (
+    "Согласен(на) получать информационные и рекламные сообщения "
+    "об услугах maxima consulting. Необязательно, на отправку заявки не влияет."
+)
 
 # Класс js-reveal включает анимацию появления. Без него блоки видны сразу:
 # страница остаётся читаемой без JavaScript и без IntersectionObserver.

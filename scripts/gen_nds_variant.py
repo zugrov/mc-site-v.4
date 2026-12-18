@@ -11,6 +11,7 @@ from publish_common import (
     LEAD_FORM_HIDDEN_FIELDS,
     LEAD_FORM_SCRIPT,
     LEAD_THANKYOU_CSS,
+    MARKETING_CONSENT_LABEL,
     REVEAL_BOOT_SCRIPT,
     YANDEX_METRIKA,
     open_graph_meta,
@@ -209,7 +210,7 @@ html = f"""<!DOCTYPE html>
 {CSS}
   </style>
 {json_ld_script([
-    service_ld("НДС-аудит и подготовка к НДС-2026", "Расчёт ставки НДС и дорожная карта перехода на данных клиента", "https://maxima-consulting.ru/nds-2026", "15 000 ₽"),
+    service_ld("НДС-аудит и подготовка к НДС-2026", "Расчёт ставки НДС и дорожная карта перехода на данных клиента", "https://maxima-consulting.ru/nds-2026", "15 000 – 30 000 ₽"),
     breadcrumb_ld("НДС-аудит 2026", "https://maxima-consulting.ru/nds-2026"),
     faq_ld(faqs),
 ])}
@@ -406,6 +407,7 @@ html = f"""<!DOCTYPE html>
                 <label class="full-width">Главный вопрос *<textarea id="question" required name="question" placeholder="Что хотите просчитать в первую очередь?" rows="3"></textarea></label>
               </div>
               <label class="consent"><input type="checkbox" name="consent_pdn" required /> <span>Согласен(на) на обработку персональных данных в соответствии с <a href="/privacy" target="_blank" rel="noopener">Политикой обработки персональных данных</a> *</span></label>
+              <label class="consent"><input type="checkbox" name="consent_marketing" /> <span>{MARKETING_CONSENT_LABEL}</span></label>
               <button class="button button-primary submit-button" type="submit" disabled>Проверить сценарий {I["aur18"]}</button>
               <p class="form-note" style="margin-top:12px;font-size:12px;opacity:.75;">Или напишите: <a href="tel:+79808488480">+7 980 848-84-80</a> · <a href="https://t.me/maxima_com" data-tg-source="nds_s1" target="_blank" rel="noopener">@maxima_com</a></p>
             </form>
@@ -417,7 +419,7 @@ html = f"""<!DOCTYPE html>
     <button class="floating-cta" id="floatingCta" type="button" data-scroll-form aria-label="Оставить заявку">
       <span class="floating-cta-pulse"></span>
       {I["snd"]}
-      <span>Оставить заявку · от 15 000 ₽</span>
+      <span>Оставить заявку · 15 000 – 30 000 ₽</span>
       {I["aur"]}
     </button>
   </div>
