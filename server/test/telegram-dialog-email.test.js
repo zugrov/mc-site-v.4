@@ -6,7 +6,6 @@ const { describe, it, beforeEach, afterEach, mock } = require('node:test');
 
 const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'tg-dialog-email-'));
 process.env.LEAD_DATA_DIR = DATA_DIR;
-process.env.BITRIX24_WEBHOOK_URL = 'https://example.invalid/rest/1/token/crm.lead.add.json';
 process.env.TELEGRAM_BOT_TOKEN = 'test-token';
 process.env.TELEGRAM_CHAT_ID = '111';
 process.env.LEAD_EMAIL_FROM = 'info@maxima-consulting.ru';
@@ -84,21 +83,6 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
         };
       }
 
-      if (target.includes('example.invalid')) {
-        if (target.includes('crm.lead.get')) {
-          return {
-            ok: true,
-            json: async () => ({ result: { COMMENTS: 'Существующий комментарий' } }),
-          };
-        }
-        if (target.includes('crm.lead.add')) {
-          return { ok: true, json: async () => ({ result: 4242 }) };
-        }
-        if (target.includes('crm.lead.update')) {
-          return { ok: true, json: async () => ({ result: true }) };
-        }
-      }
-
       throw new Error(`неожиданный внешний вызов: ${new URL(target).host}`);
     };
   });
@@ -121,7 +105,8 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
     }), { sourceCampaign: 'site_organic' });
 
     assert.equal(result.status, 'ok');
-    assert.equal(result.crm_status, 'created');
+    assert.equal(result.is_duplicate, false);
+    assert.equal(result.crm_status, undefined);
     assert.equal(emailCalls().length, 1);
 
     const email = emailCalls()[0].body;
@@ -134,15 +119,16 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
     assert.match(email.text, new RegExp(result.lead_id));
     assert.equal(email.subject.includes('Заявка с сайта'), false);
     assert.equal(email.subject.includes('Дозаполнение'), false);
+    assert.equal(/Статус CRM/.test(email.text), false);
 
-    assert.ok(calls.some((call) => call.url.includes('crm.lead.add')));
     const telegramCalls = calls.filter((call) => call.url.includes('api.telegram.org'));
     assert.equal(telegramCalls.length, 2);
 
     const log = readLeadLogs().find((entry) => entry.lead_id === result.lead_id);
     assert.ok(log);
     assert.equal(log.lead_email_error, null);
-    assert.equal(log.crm_status, 'created');
+    assert.equal(log.is_duplicate, false);
+    assert.equal(log.crm_status, undefined);
   });
 
   it('дубль контакта шлёт письмо с новым lead_id и пометкой дубля', async () => {
@@ -155,7 +141,7 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
       text: 'Первое обращение с сайта',
     }), { sourceCampaign: 'site_organic' });
 
-    assert.equal(first.crm_status, 'created');
+    assert.equal(first.is_duplicate, false);
     assert.equal(emailCalls().length, 1);
 
     // Тот же чат повторно раньше 60 с не доходит до индекса контактов.
@@ -170,7 +156,7 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
     }), { sourceCampaign: 'site_organic' });
 
     assert.equal(second.status, 'ok');
-    assert.equal(second.crm_status, 'duplicate');
+    assert.equal(second.is_duplicate, true);
     assert.notEqual(second.lead_id, first.lead_id);
     assert.equal(emailCalls().length, 2);
 
@@ -181,16 +167,17 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
     );
     assert.equal(duplicateEmail.from, 'info@maxima-consulting.ru');
     assert.deepEqual(duplicateEmail.to, ['maxima@mail.grokbot.com']);
-    assert.match(duplicateEmail.text, /Статус CRM: ↻ обновлена \(дубль контакта\)/);
+    assert.match(duplicateEmail.text, /Повторное обращение: дубль контакта/);
+    assert.equal(/Статус CRM/.test(duplicateEmail.text), false);
     assert.match(duplicateEmail.text, new RegExp(second.lead_id));
 
-    assert.ok(calls.some((call) => call.url.includes('crm.lead.update')));
     const telegramCalls = calls.filter((call) => call.url.includes('api.telegram.org'));
     assert.equal(telegramCalls.length, 4);
+    assert.ok(telegramCalls.some((call) => /дубль контакта/.test(call.body.text || '')));
 
     const log = readLeadLogs().find((entry) => entry.lead_id === second.lead_id);
     assert.ok(log);
-    assert.equal(log.crm_status, 'duplicate');
+    assert.equal(log.is_duplicate, true);
     assert.equal(log.duplicate_of, first.lead_id);
     assert.equal(log.lead_email_error, null);
   });
@@ -206,7 +193,7 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
       text: 'Первое письмо не должно уйти',
     }), { sourceCampaign: 'site_organic' });
 
-    assert.equal(first.crm_status, 'created');
+    assert.equal(first.is_duplicate, false);
     assert.equal(emailCalls().length, 1);
     const firstLog = readLeadLogs().find((entry) => entry.lead_id === first.lead_id);
     assert.equal(firstLog.lead_email_error, 'почтовый шлюз недоступен');
@@ -222,7 +209,7 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
     }), { sourceCampaign: 'site_organic' });
 
     assert.equal(second.status, 'ok');
-    assert.equal(second.crm_status, 'duplicate');
+    assert.equal(second.is_duplicate, true);
     assert.equal(emailCalls().length, 2);
     assert.equal(
       emailCalls()[1].body.subject,
@@ -243,7 +230,7 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
       text: 'Первое обращение',
     }), { sourceCampaign: 'site_organic' });
 
-    assert.equal(first.crm_status, 'created');
+    assert.equal(first.is_duplicate, false);
     assert.equal(emailCalls().length, 1);
 
     const second = await handleTelegramDialog(dialogMessage({
@@ -256,11 +243,9 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
     assert.equal(second.status, 'ignored');
     assert.equal(second.reason, 'duplicate_update');
     assert.equal(emailCalls().length, 1);
-    const bitrixCalls = calls.filter((call) => call.url.includes('example.invalid'));
-    assert.equal(bitrixCalls.length, 1);
   });
 
-  it('сбой почты при дубле не ломает Bitrix и Telegram', async () => {
+  it('сбой почты при дубле не ломает Telegram', async () => {
     mock.timers.enable({ apis: ['Date'], now: 1_700_000_000_000 });
 
     const first = await handleTelegramDialog(dialogMessage({
@@ -270,7 +255,7 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
       text: 'Первое обращение дошло',
     }), { sourceCampaign: 'site_organic' });
 
-    assert.equal(first.crm_status, 'created');
+    assert.equal(first.is_duplicate, false);
     mock.timers.tick(61 * 1000);
     resendShouldFail = true;
 
@@ -282,20 +267,17 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
     }), { sourceCampaign: 'site_organic' });
 
     assert.equal(second.status, 'ok');
-    assert.equal(second.crm_status, 'duplicate');
+    assert.equal(second.is_duplicate, true);
     assert.equal(emailCalls().length, 2);
-    assert.ok(calls.some((call) => call.url.includes('crm.lead.update')));
     const telegramCalls = calls.filter((call) => call.url.includes('api.telegram.org'));
     assert.equal(telegramCalls.length, 4);
 
     const log = readLeadLogs().find((entry) => entry.lead_id === second.lead_id);
     assert.equal(log.lead_email_error, 'почтовый шлюз недоступен');
-    assert.equal(log.bitrix_error, null);
     assert.equal(log.telegram_error, null);
-    assert.equal(log.bitrix_id, 4242);
   });
 
-  it('сбой почты не ломает ответ, Bitrix и Telegram', async () => {
+  it('сбой почты не ломает ответ и Telegram', async () => {
     resendShouldFail = true;
 
     const result = await handleTelegramDialog(dialogMessage({
@@ -306,11 +288,10 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
     }), { sourceCampaign: 'diag_s1' });
 
     assert.equal(result.status, 'ok');
-    assert.equal(result.crm_status, 'created');
+    assert.equal(result.is_duplicate, false);
     assert.equal(result.lead_id.length > 0, true);
     assert.equal(emailCalls().length, 1);
 
-    assert.ok(calls.some((call) => call.url.includes('crm.lead.add')));
     const telegramCalls = calls.filter((call) => call.url.includes('api.telegram.org'));
     assert.equal(telegramCalls.length, 2);
     assert.ok(telegramCalls.some((call) => String(call.body.chat_id) === '41003'));
@@ -319,8 +300,6 @@ describe('письмо по диалогу Telegram', { concurrency: 1 }, () => 
     const log = readLeadLogs().find((entry) => entry.lead_id === result.lead_id);
     assert.ok(log);
     assert.equal(log.lead_email_error, 'почтовый шлюз недоступен');
-    assert.equal(log.bitrix_id, 4242);
-    assert.equal(log.bitrix_error, null);
     assert.equal(log.telegram_error, null);
   });
 });

@@ -26,7 +26,7 @@ pull request. Не мержите pull request в `main`, пока страни�
 | `blog-app/` | Сборка блога (Vite + пререндер) |
 | `blog/` | Результат сборки. **В git не хранится**: его создаёт `npm run build` на VPS и локально |
 | `sitemap.xml` | Карта сайта. Её перезаписывает сборка блога |
-| `server/` | Lead API: формы сайта → Bitrix24 и Telegram |
+| `server/` | Lead API: формы сайта → Telegram и почта |
 | `deploy/` | nginx и `deploy/deploy.sh` |
 | `assets/` | Стили, скрипты, медиа |
 | `preview-*.html`, `variant-*.html` | Черновики. В `<head>` стоит `noindex, nofollow` |

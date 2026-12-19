@@ -11,7 +11,6 @@ process.env.LEAD_DATA_DIR = DATA_DIR;
 
 const { leadStep1Schema } = require('../lib/validation');
 
-process.env.BITRIX24_WEBHOOK_URL = 'https://example.invalid/rest/1/token/crm.lead.add.json';
 process.env.TELEGRAM_BOT_TOKEN = 'test-token';
 process.env.TELEGRAM_CHAT_ID = '111';
 process.env.TELEGRAM_FALLBACK_ALERT_CHAT_ID = '222';
@@ -113,7 +112,7 @@ describe('Lead API', { concurrency: 1 }, () => {
           json: async () => ({ ok: false, description: 'telegram down' }),
         };
       }
-      throw new Error('bitrix down');
+      throw new Error(`неожиданный внешний вызов: ${url}`);
     };
   });
 
@@ -170,7 +169,7 @@ describe('Lead API', { concurrency: 1 }, () => {
     });
     assert.equal(response.status, 200);
     assert.equal(response.json.status, 'ok');
-    assert.equal(response.json.crm_status, 'created');
+    assert.equal(response.json.crm_status, undefined);
     assert.equal(typeof response.json.lead_id, 'string');
     assert.ok(response.json.lead_id.length > 0);
     assert.equal(response.json.lead_id.startsWith('fake-'), false);
@@ -220,7 +219,7 @@ describe('Lead API', { concurrency: 1 }, () => {
 
     assert.equal(response.status, 200);
     assert.equal(response.json.status, 'ok');
-    assert.equal(response.json.crm_status, 'created');
+    assert.equal(response.json.crm_status, undefined);
 
     const log = fs.readFileSync(FAILED_LOG, 'utf8');
     assert.ok(log.includes(response.json.lead_id));
@@ -249,7 +248,7 @@ describe('Lead API', { concurrency: 1 }, () => {
 
     assert.equal(response.status, 200);
     assert.equal(response.json.status, 'ok');
-    assert.equal(response.json.crm_status, 'created');
+    assert.equal(response.json.crm_status, undefined);
     const log = fs.readFileSync(FAILED_LOG, 'utf8');
     assert.ok(log.includes(response.json.lead_id));
   });

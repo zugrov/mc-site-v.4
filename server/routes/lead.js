@@ -8,15 +8,7 @@ const {
   formatValidationError,
 } = require('../lib/validation');
 const {
-  createLead,
-  updateLead,
-  appendDuplicateLeadComment,
-  getLeadComments,
-  buildCommentsForStore,
-} = require('../lib/bitrix');
-const {
   sendLeadMessage,
-  editMessageMarkCrmOk,
   sendEnrichMessage,
   notifyFailedLeadFallback,
   notifyManagerNewTask,
@@ -25,9 +17,6 @@ const { logLeadAttempt } = require('../lib/logger');
 const { saveFailedLead } = require('../lib/fallbackStore');
 const { saveLeadMeta, getLeadMeta } = require('../lib/leadStore');
 const { findRecent, upsert } = require('../lib/contactsIndex');
-const { getSlaDeadline } = require('../lib/businessHours');
-const { createFirstContactTask } = require('../lib/bitrixTasks');
-const { saveTask } = require('../lib/slaStore');
 const {
   sendLeadNotifyEmail,
   sendEnrichNotifyEmail,
@@ -44,31 +33,6 @@ function getClientIp(req) {
   return req.ip || 'unknown';
 }
 
-async function handleSlaWorkflow(bitrixId, leadId, payload) {
-  const deadlineIso = getSlaDeadline(new Date());
-  const ownerId = process.env.BITRIX_DEFAULT_OWNER_ID;
-
-  const taskId = await createFirstContactTask({
-    bitrixLeadId: bitrixId,
-    leadId,
-    payload,
-    deadlineIso,
-    ownerId,
-  });
-
-  await notifyManagerNewTask(payload, leadId, deadlineIso);
-
-  saveTask({
-    lead_id: leadId,
-    bitrix_id: bitrixId,
-    bitrix_task_id: taskId,
-    name: payload.name,
-    deadline: deadlineIso,
-    escalated: false,
-    completed: false,
-  });
-}
-
 // Хоноупот и валидация идут до лимитера: ловушка для ботов и ошибки формы
 // не должны расходовать квоту заявок с одного IP.
 function prepareLeadBody(req, res, next) {
@@ -81,7 +45,6 @@ function prepareLeadBody(req, res, next) {
     return res.json({
       status: 'ok',
       lead_id: generateHoneypotLeadId(),
-      crm_status: 'created',
     });
   }
 
@@ -111,81 +74,48 @@ router.post('/lead', prepareLeadBody, rateLimit({
   const payload = req.leadPayload;
   const leadId = generateLeadId();
   const timestamp = new Date().toISOString();
-  let crmStatus = 'failed';
-  let bitrixId = null;
   let telegramResult = null;
-  let bitrixError = null;
   let telegramError = null;
-  let slaError = null;
   let leadEmailError = null;
+  let emailSent = false;
+  let managerNotifyError = null;
 
   const duplicate = findRecent(payload.contact);
+  const isDuplicate = Boolean(duplicate);
 
-  if (duplicate) {
-    try {
-      const existingComments = await getLeadComments(duplicate.bitrix_id);
-      await appendDuplicateLeadComment(
-        duplicate.bitrix_id,
-        payload,
-        leadId,
-        existingComments,
-      );
-      bitrixId = duplicate.bitrix_id;
-      crmStatus = 'duplicate';
-    } catch (error) {
-      bitrixError = error.message;
-    }
-  } else {
-    try {
-      bitrixId = await createLead(payload, leadId);
-      crmStatus = 'created';
-      upsert(payload.contact, {
-        lead_id: leadId,
-        bitrix_id: bitrixId,
-      });
-    } catch (error) {
-      bitrixError = error.message;
-    }
+  // Индекс контактов локальный: повтор за 30 дней помечаем, но письмо
+  // и Telegram всё равно отправляем с новым lead_id этой попытки.
+  if (!isDuplicate) {
+    upsert(payload.contact, { lead_id: leadId });
   }
 
   try {
-    telegramResult = await sendLeadMessage(payload, leadId, crmStatus);
+    telegramResult = await sendLeadMessage(payload, leadId, isDuplicate);
   } catch (error) {
     telegramError = error.message;
   }
 
   try {
-    await sendLeadNotifyEmail(payload, leadId, crmStatus);
+    const emailResult = await sendLeadNotifyEmail(payload, leadId, isDuplicate);
+    emailSent = Boolean(emailResult);
   } catch (error) {
     leadEmailError = error.message;
   }
 
-  if (crmStatus === 'created' && telegramResult) {
+  if (!isDuplicate) {
     try {
-      await editMessageMarkCrmOk(
-        telegramResult.chatId,
-        telegramResult.messageId,
-        telegramResult.text,
-      );
+      await notifyManagerNewTask(payload, leadId);
     } catch (error) {
-      // Не блокируем ответ пользователю
+      managerNotifyError = error.message;
     }
   }
 
-  if (crmStatus === 'created' && bitrixId) {
-    try {
-      await handleSlaWorkflow(bitrixId, leadId, payload);
-    } catch (error) {
-      slaError = error.message;
-    }
-  }
-
-  if (!bitrixId && !telegramResult) {
+  if (!telegramResult && !emailSent) {
     saveFailedLead({
       lead_id: leadId,
       payload,
-      bitrix_error: bitrixError,
       telegram_error: telegramError,
+      lead_email_error: leadEmailError,
       ip: getClientIp(req),
     });
 
@@ -193,8 +123,8 @@ router.post('/lead', prepareLeadBody, rateLimit({
       await notifyFailedLeadFallback(leadId, {
         name: payload.name,
         contact: payload.contact,
-        bitrixError,
         telegramError,
+        emailError: leadEmailError,
       });
     } catch (error) {
       logLeadAttempt({
@@ -206,33 +136,28 @@ router.post('/lead', prepareLeadBody, rateLimit({
   }
 
   saveLeadMeta(leadId, {
-    bitrix_id: bitrixId,
     telegram_message_id: telegramResult?.messageId,
     telegram_chat_id: telegramResult?.chatId,
     payload,
-    comments: buildCommentsForStore(payload, leadId),
     duplicate_of: duplicate?.lead_id || null,
   });
 
   logLeadAttempt({
     lead_id: leadId,
-    crm_status: crmStatus,
-    bitrix_id: bitrixId,
-    bitrix_error: bitrixError,
+    is_duplicate: isDuplicate,
     telegram_error: telegramError,
-    sla_error: slaError,
     lead_email_error: leadEmailError,
+    manager_notify_error: managerNotifyError,
     duplicate_of: duplicate?.lead_id || null,
     ip: getClientIp(req),
     timestamp,
     fast_submit: payload.fast_submit || false,
   });
 
-  // Признак дублирования наружу не отдаём: снаружи заявка всегда «создана».
+  // Признак дублирования наружу не отдаём: снаружи заявка всегда принята.
   return res.json({
     status: 'ok',
     lead_id: leadId,
-    crm_status: 'created',
   });
 });
 
@@ -276,39 +201,6 @@ router.post('/lead/:leadId/enrich', rateLimit({
       status: 'error',
       message: 'Заявка не найдена',
     });
-  }
-
-  if (meta.bitrix_id) {
-    let currentComments = null;
-
-    try {
-      // Актуальные комментарии карточки: снимок из индекса мог устареть,
-      // а комментарии менеджера затирать нельзя.
-      currentComments = await getLeadComments(meta.bitrix_id);
-    } catch (error) {
-      logLeadAttempt({
-        lead_id: leadId,
-        event: 'enrich_comments_read_error',
-        error: error.message,
-      });
-    }
-
-    if (currentComments !== null) {
-      try {
-        await updateLead(
-          meta.bitrix_id,
-          enrichPayload,
-          leadId,
-          currentComments || meta.comments || '',
-        );
-      } catch (error) {
-        logLeadAttempt({
-          lead_id: leadId,
-          event: 'enrich_bitrix_error',
-          error: error.message,
-        });
-      }
-    }
   }
 
   try {

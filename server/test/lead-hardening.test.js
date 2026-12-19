@@ -8,7 +8,6 @@ const { describe, it, before, after, beforeEach, afterEach } = require('node:tes
 const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lead-harden-'));
 process.env.LEAD_DATA_DIR = DATA_DIR;
 
-process.env.BITRIX24_WEBHOOK_URL = 'https://example.invalid/rest/1/token/crm.lead.add.json';
 process.env.TELEGRAM_BOT_TOKEN = 'test-token';
 process.env.TELEGRAM_CHAT_ID = '111';
 process.env.EXTERNAL_TIMEOUT_MS = '1000';
@@ -104,20 +103,7 @@ describe('Ответ API и дозаполнение', { concurrency: 1 }, () =>
         };
       }
 
-      if (target.includes('crm.lead.get')) {
-        return {
-          ok: true,
-          json: async () => ({
-            result: { ID: 555, COMMENTS: 'Комментарий менеджера после создания лида' },
-          }),
-        };
-      }
-
-      if (target.includes('crm.lead.add')) {
-        return { ok: true, json: async () => ({ result: 555 }) };
-      }
-
-      return { ok: true, json: async () => ({ result: body.fields ? { id: 4 } : 555 }) };
+      throw new Error(`неожиданный внешний вызов: ${target}`);
     };
   });
 
@@ -125,10 +111,10 @@ describe('Ответ API и дозаполнение', { concurrency: 1 }, () =>
     global.fetch = originalFetch;
   });
 
-  it('дубль контакта наружу отдаёт crm_status created', async () => {
+  it('дубль контакта наружу отдаёт status ok без crm_status', async () => {
     const contact = '@dupcontact';
 
-    upsert(contact, { lead_id: 'lead-dup-1', bitrix_id: 555 });
+    upsert(contact, { lead_id: 'lead-dup-1' });
 
     const response = await request(port, {
       method: 'POST',
@@ -139,7 +125,7 @@ describe('Ответ API и дозаполнение', { concurrency: 1 }, () =>
 
     assert.equal(response.status, 200);
     assert.equal(response.json.status, 'ok');
-    assert.equal(response.json.crm_status, 'created');
+    assert.equal(response.json.crm_status, undefined);
     assert.ok(response.json.lead_id);
     assert.equal(response.json.lead_id === 'lead-dup-1', false);
 
@@ -149,11 +135,12 @@ describe('Ответ API и дозаполнение', { concurrency: 1 }, () =>
     ));
     assert.ok(telegramCall);
     assert.match(telegramCall.body.text, /дубль/i);
+    assert.equal(/Статус CRM/.test(telegramCall.body.text), false);
 
     // И в логе заявок.
     const leadsLog = path.join(DATA_DIR, 'leads.log');
     const log = fs.readFileSync(leadsLog, 'utf8');
-    assert.match(log, /"crm_status":"duplicate"/);
+    assert.match(log, /"is_duplicate":true/);
     assert.match(log, /"duplicate_of":"lead-dup-1"/);
   });
 
@@ -167,18 +154,16 @@ describe('Ответ API и дозаполнение', { concurrency: 1 }, () =>
 
     assert.equal(response.status, 404);
     assert.equal(response.json.status, 'error');
-    assert.equal(calls.length, 0, 'ни Telegram, ни письмо, ни Bitrix отправляться не должны');
+    assert.equal(calls.length, 0, 'ни Telegram, ни письмо отправляться не должны');
 
     const leadsLog = fs.readFileSync(path.join(DATA_DIR, 'leads.log'), 'utf8');
     assert.match(leadsLog, /"event":"enrich_not_found"/);
   });
 
-  it('dозаполнение дописывается к свежим комментариям карточки', async () => {
+  it('дозаполнение уходит в Telegram без внешних вызовов кроме Telegram', async () => {
     const leadId = 'lead-enrich-1';
     saveLeadMeta(leadId, {
-      bitrix_id: 555,
       payload: validPayload('@enrichcontact'),
-      comments: 'Старый снимок комментариев из индекса',
     });
 
     const response = await request(port, {
@@ -191,12 +176,13 @@ describe('Ответ API и дозаполнение', { concurrency: 1 }, () =>
     assert.equal(response.status, 200);
     assert.equal(response.json.status, 'ok');
 
-    const updateCall = calls.find((call) => call.url.includes('crm.lead.update'));
-    assert.ok(updateCall, 'ожидался вызов crm.lead.update');
-    assert.match(updateCall.body.fields.COMMENTS, /Комментарий менеджера после создания лида/);
-    assert.match(updateCall.body.fields.COMMENTS, /Дозаполнение/);
-    assert.match(updateCall.body.fields.COMMENTS, /Юрлицо\/режим/);
-    assert.equal(/Старый снимок комментариев из индекса/.test(updateCall.body.fields.COMMENTS), false);
+    const telegramCall = calls.find((call) => (
+      call.url.includes('api.telegram.org') && String(call.body.chat_id) === '111'
+    ));
+    assert.ok(telegramCall, 'ожидалось уведомление о дозаполнении');
+    assert.match(telegramCall.body.text, /Дозаполнение заявки/);
+    assert.match(telegramCall.body.text, /Юрлицо\/режим/);
+    assert.equal(calls.every((call) => call.url.includes('api.telegram.org')), true);
   });
 
   it(' honeypot-id — обычный UUID без префикса fake-', async () => {
@@ -208,7 +194,8 @@ describe('Ответ API и дозаполнение', { concurrency: 1 }, () =>
     });
 
     assert.equal(response.status, 200);
-    assert.equal(response.json.crm_status, 'created');
+    assert.equal(response.json.status, 'ok');
+    assert.equal(response.json.crm_status, undefined);
     assert.match(
       response.json.lead_id,
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
@@ -236,6 +223,7 @@ describe('Ответ API и дозаполнение', { concurrency: 1 }, () =>
     });
 
     assert.equal(response.status, 200);
-    assert.equal(response.json.crm_status, 'created');
+    assert.equal(response.json.status, 'ok');
+    assert.equal(response.json.crm_status, undefined);
   });
 });

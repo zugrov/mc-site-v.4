@@ -7,8 +7,6 @@ const {
   buildWelcomeMessage,
   buildDialogNotification,
 } = require('../lib/telegram');
-const { buildLeadTitle, buildCommentsForStore, buildEnrichComment } = require('../lib/bitrix');
-const { buildTaskTitle } = require('../lib/bitrixTasks');
 const { buildLeadEmailSubject } = require('../lib/leadEmail');
 const { parseStartPayload, getSourceConfig } = require('../lib/telegramSources');
 
@@ -45,14 +43,16 @@ describe('заявка Премиум', () => {
     const plain = basePayload();
     const premium = { ...basePayload(), product: 'premium' };
 
-    const plainMessage = buildLeadMessage(plain, leadId, 'created');
+    const plainMessage = buildLeadMessage(plain, leadId, false);
     assert.match(plainMessage, /^Новая заявка \[lead_id: abcd1234/);
     assert.equal(plainMessage.includes('ПРЕМИУМ'), false);
     assert.equal(plainMessage.includes('maxima premium'), false);
+    assert.equal(/Статус CRM/.test(plainMessage), false);
 
-    const premiumMessage = buildLeadMessage(premium, leadId, 'created');
+    const premiumMessage = buildLeadMessage(premium, leadId, false);
     assert.match(premiumMessage, /^ПРЕМИУМ · Новая заявка/);
     assert.match(premiumMessage, /Продукт: maxima premium/);
+    assert.equal(/Статус CRM/.test(premiumMessage), false);
 
     const oldWelcome = buildWelcomeMessage('страницы диагностики');
     assert.match(oldWelcome, /Это Maxima Consulting/);
@@ -66,48 +66,21 @@ describe('заявка Премиум', () => {
     const oldDialog = buildDialogNotification(
       { source_campaign: 'site_organic', name: 'Иван' },
       leadId,
-      'created',
+      false,
     );
     assert.match(oldDialog, /^Новый Telegram-диалог/);
     assert.equal(oldDialog.includes('ПРЕМИУМ'), false);
+    assert.equal(/Статус CRM/.test(oldDialog), false);
 
     const dialog = buildDialogNotification(
       { source_campaign: 'premium', name: 'Иван' },
       leadId,
-      'created',
+      false,
     );
     assert.match(dialog, /^ПРЕМИУМ · Новый Telegram-диалог/);
 
-    assert.equal(buildLeadTitle(plain, leadId), 'Заявка abcd1234 — Иван');
-    assert.equal(buildLeadTitle(premium, leadId), 'Премиум abcd1234 — Иван');
-    assert.equal(buildTaskTitle(plain, leadId), 'Первый контакт с лидом Иван [abcd1234]');
-    assert.equal(
-      buildTaskTitle(premium, leadId),
-      'Первый контакт · Премиум · Иван [abcd1234]',
-    );
     assert.equal(buildLeadEmailSubject(plain, leadId), `Заявка с сайта [${leadId}]`);
     assert.equal(buildLeadEmailSubject(premium, leadId), `Заявка Премиум [${leadId}]`);
-    assert.equal(buildCommentsForStore(plain, leadId).includes('product:'), false);
-    assert.match(buildCommentsForStore(premium, leadId), /product: premium/);
-  });
-
-  it('дозаполнение дописывается к текущим комментариям, а не заменяет их', () => {
-    const current = 'lead_id: ' + leadId + '\\n\\nКомментарий менеджера вручную';
-
-    const comment = buildEnrichComment(current, { legal_form: 'ooo_usn' }, leadId);
-
-    assert.ok(comment.startsWith(current), 'прежние комментарии должны сохраниться');
-    assert.match(comment, /Комментарий менеджера вручную/);
-    assert.match(comment, /Дозаполнение/);
-    assert.match(comment, /Юрлицо\/режим: ООО\/УСН/);
-
-    // Без прежних комментариев остаётся только блок дозаполнения.
-    const fresh = buildEnrichComment('', { budget: 'discuss' }, leadId);
-    assert.match(fresh, /Дозаполнение/);
-    assert.match(fresh, /Бюджет: обсудим на встрече/);
-
-    // Пустое дозаполнение ничего не меняет.
-    assert.equal(buildEnrichComment(current, {}, leadId), null);
   });
 
   it('разбирает start premium-abcd1234', () => {
