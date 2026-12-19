@@ -123,7 +123,7 @@ sudo apt-get install -y nodejs
 cd /opt/maxima-consulting/apps/mc-site-v.4/server
 npm install
 cp ../.env.example .env
-# Заполнить BITRIX24_WEBHOOK_URL, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+# Заполнить TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID и SMTP_*
 nano .env
 ```
 
@@ -177,7 +177,7 @@ curl -s -X POST http://127.0.0.1:3011/api/lead \
 (`telegram_dialog`) и повтор того же контакта за 30 дней шлют отдельное
 письмо с темой `Обращение из Telegram с сайта [lead_id]` тем же отправителем
 и тем же способом. В теме новый `lead_id` этой попытки, как у заявки формы.
-В тексте дубля строка `Статус CRM: ↻ обновлена (дубль контакта)`. Повтор того
+В тексте дубля строка `Повторное обращение: дубль контакта`. Повтор того
 же чата в течение 60 секунд письмо не шлёт.
 DNS менять не нужно: почта домена уже идёт через Mail.ru. Без `SMTP_USER` и
 `SMTP_PASS` заявка сохраняется как обычно, письмо просто не уходит. Пароль не
@@ -208,12 +208,10 @@ sudo systemctl restart maxima-lead-api
 Запасной путь без SMTP: `RESEND_API_KEY` или `BREVO_API_KEY` и `LEAD_EMAIL_FROM`.
 Если задан SMTP, используется он.
 
-## Экспорт офлайн-конверсий в Яндекс.Метрику
+## Офлайн-конверсия Telegram-диалога в Яндекс.Метрику
 
-Основной путь — **триггер по событию** (робот Bitrix24 → HTTP-вебхук на наш сервер).
-Fallback — **ночной cron** (гарантия «не реже раза в сутки»).
-
-Дедупликация ведётся по `lead_id` (серверный UUID), а не по ID сделки в CRM.
+При новом диалоге с сайта сервер отправляет цель `telegram_dialog`, если известен
+`client_id` или `yclid`. Дедупликация ведётся по `lead_id` (серверный UUID).
 
 ### 1. Переменные окружения
 
@@ -223,81 +221,23 @@ Fallback — **ночной cron** (гарантия «не реже раза в
 YANDEX_METRIKA_COUNTER_ID=112291401
 YANDEX_METRIKA_OAUTH_TOKEN=your_oauth_token
 YANDEX_METRIKA_CURRENCY=RUB
-BITRIX_CONVERSION_GOALS={"C2:UC_QUALIFIED":"qualified_lead","C2:UC_MEETING":"meeting_held","C2:WON":"won_diagnostic"}
-BITRIX_UF_CLIENT_ID_CODE=
-BITRIX_UF_YCLID_CODE=
-BITRIX_UF_LEAD_ID_CODE=
-BITRIX_WEBHOOK_SECRET=your_random_secret
-BITRIX_LEAD_FIELD_CODES={"utm_source":"UF_CRM_UTM_SOURCE","client_id":"UF_CRM_CLIENT_ID","lead_id":"UF_CRM_LEAD_ID"}
-BITRIX_DEFAULT_OWNER_ID=
 TELEGRAM_MANAGER_CHAT_ID=
-TELEGRAM_ESCALATION_CHAT_ID=
-```
-
-- `BITRIX_CONVERSION_GOALS` — JSON: ключ = `STATUS_ID` сделки, значение = идентификатор цели в Метрике.
-- Для целей `won_*` передаётся сумма сделки (`OPPORTUNITY`) в офлайн-конверсии.
-
-### 2. Робот Bitrix24 → вебхук (предпочтительно)
-
-В CRM → Роботы и триггеры на нужных стадиях сделки добавить действие
-«Исходящий вебхук» / «HTTP-запрос»:
-
-```
-POST https://maxima-consulting.ru/api/internal/bitrix-webhook?secret=YOUR_SECRET
-Content-Type: application/json
-
-{"deal_id":"{=Document:ID}","status_id":"{=Document:STATUS_ID}"}
-```
-
-Если робот недоступен на тарифе — работает только ночной cron (см. ниже).
-
-### 3. Ручной запуск fallback-экспорта
-
-```bash
-cd /opt/maxima-consulting/apps/mc-site-v.4/server
-npm run export:conversions
 ```
 
 Логи: `server/data/conversion-export.log`
 
-### 4. Cron fallback (ежедневно в 04:00 UTC)
+## Уведомление менеджера
 
-```cron
-0 4 * * * cd /opt/maxima-consulting/apps/mc-site-v.4/server && /usr/bin/node scripts/export-offline-conversions.js >> data/conversion-export-cron.log 2>&1
-```
+При новой заявке с формы сервер отправляет уведомление в `TELEGRAM_MANAGER_CHAT_ID`,
+если переменная задана. Повтор того же контакта за 30 дней это уведомление не шлёт:
+письмо и сообщение в основной `TELEGRAM_CHAT_ID` при этом всё равно уходят.
 
-### 5. Проверка
+## Дедупликация заявок
 
-1. Перевести сделку в стадию из `BITRIX_CONVERSION_GOALS` (или вызвать вебхук вручную).
-2. Проверить `conversion-export.log` — статус `uploaded`, ключ `lead_id:goal`.
-3. В Метрике — офлайн-конверсии (задержка до нескольких часов).
-
-## SLA: автозадача и эскалация
-
-При создании нового лида сервер автоматически:
-1. Создаёт задачу в Bitrix24 (`tasks.task.add`) с дедлайном по SLA (15 мин в рабочее время).
-2. Отправляет уведомление менеджеру в `TELEGRAM_MANAGER_CHAT_ID`.
-3. Сохраняет задачу в `server/data/sla-tasks.json`.
-
-Cron эскалации (каждые 5 минут):
-
-```cron
-*/5 * * * * cd /opt/maxima-consulting/apps/mc-site-v.4/server && /usr/bin/node scripts/check-sla-escalation.js >> data/sla-escalation-cron.log 2>&1
-```
-
-При просрочке SLA — уведомление в `TELEGRAM_ESCALATION_CHAT_ID`.
-
-Ручная проверка:
-
-```bash
-cd /opt/maxima-consulting/apps/mc-site-v.4/server
-npm run check:sla
-```
-
-## Дедупликация лидов
-
-Повторная заявка с тем же телефоном/Telegram за 30 дней не создаёт новый лид в Bitrix —
-добавляется комментарий к существующей карточке, в ответе API `crm_status: duplicate`.
+Повторная заявка с тем же телефоном/Telegram за 30 дней не создаёт новую запись
+в индексе контактов. Письмо и уведомление в Telegram уходят с новым `lead_id`
+этой попытки и пометкой `Повторное обращение: дубль контакта`.
+Ответ API: `{ "status": "ok", "lead_id": "..." }`.
 Индекс контактов: `server/data/contacts-index.json`.
 
 ## Telegram deep-link и захват диалога (Этап 5)
@@ -328,14 +268,13 @@ curl -s "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/getWebhookInfo"
 ```
 
 При `/start <payload>` бот:
-1. Создаёт или обновляет лид в Bitrix24 с меткой `telegram_dialog`.
-2. Отправляет приветственное сообщение пользователю.
-3. Уведомляет sales owner в `TELEGRAM_CHAT_ID`.
-4. Отправляет письмо на `LEAD_NOTIFY_TO` и для нового контакта, и для дубля
+1. Отправляет приветственное сообщение пользователю.
+2. Уведомляет sales owner в `TELEGRAM_CHAT_ID`.
+3. Отправляет письмо на `LEAD_NOTIFY_TO` и для нового контакта, и для дубля
    за 30 дней. В теме новый `lead_id` этой попытки. Повтор того же чата
    в течение 60 секунд письмо не шлёт. Сбой почты пишется в `lead_email_error`
-   и не отменяет шаги 1–3.
-5. Отправляет офлайн-конверсию `telegram_dialog` в Метрику, если известен `client_id` или `yclid`.
+   и не отменяет шаги 1–2.
+4. Отправляет офлайн-конверсию `telegram_dialog` в Метрику, если известен `client_id` или `yclid`.
 
 Таблица соответствия кодов источников: `server/config/telegram-sources.json`.
 Клики хранятся в `server/data/telegram-clicks.json` (TTL 24 часа).
