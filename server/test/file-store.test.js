@@ -33,43 +33,43 @@ describe('Файловые хранилища', () => {
   });
 
   it('запись индекса атомарна: временный файл не остаётся', () => {
-    saveLeadMeta('lead-1', { bitrix_id: 1, payload: { name: 'Иван' } });
+    saveLeadMeta('lead-1', { payload: { name: 'Иван' } });
 
     const files = fs.readdirSync(DATA_DIR);
     assert.equal(files.includes('leads-index.json'), true);
     assert.equal(files.some((file) => file.endsWith('.tmp')), false);
 
     const parsed = JSON.parse(fs.readFileSync(indexFile(), 'utf8'));
-    assert.equal(parsed['lead-1'].bitrix_id, 1);
+    assert.equal(parsed['lead-1'].payload.name, 'Иван');
   });
 
   it('битый JSON восстанавливается из .bak, а не обнуляется', () => {
-    saveLeadMeta('lead-1', { bitrix_id: 1, payload: { name: 'Иван' } });
-    saveLeadMeta('lead-2', { bitrix_id: 2, payload: { name: 'Пётр' } });
+    saveLeadMeta('lead-1', { payload: { name: 'Иван' } });
+    saveLeadMeta('lead-2', { payload: { name: 'Пётр' } });
 
     // Порча основного файла: следующая запись не должна затереть индекс.
     fs.writeFileSync(indexFile(), '{ битый json', 'utf8');
 
     const meta = getLeadMeta('lead-1');
     assert.ok(meta, 'данные должны восстановиться из резервной копии');
-    assert.equal(meta.bitrix_id, 1);
+    assert.equal(meta.payload.name, 'Иван');
   });
 
   it('после восстановления из .bak новая запись сохраняет прежние данные', () => {
-    saveLeadMeta('lead-1', { bitrix_id: 1, payload: { name: 'Иван' } });
-    saveLeadMeta('lead-2', { bitrix_id: 2, payload: { name: 'Пётр' } });
+    saveLeadMeta('lead-1', { payload: { name: 'Иван' } });
+    saveLeadMeta('lead-2', { payload: { name: 'Пётр' } });
 
     fs.writeFileSync(indexFile(), 'не json вовсе', 'utf8');
 
-    saveLeadMeta('lead-3', { bitrix_id: 3, payload: { name: 'Анна' } });
+    saveLeadMeta('lead-3', { payload: { name: 'Анна' } });
 
     assert.ok(getLeadMeta('lead-3'));
     assert.ok(getLeadMeta('lead-1') || getLeadMeta('lead-2'), 'старые записи не должны исчезнуть');
   });
 
   it('индекс контактов не обнуляется при битом JSON', () => {
-    upsert('@contact-one', { lead_id: 'lead-a', bitrix_id: 10 });
-    upsert('@contact-two', { lead_id: 'lead-b', bitrix_id: 11 });
+    upsert('@contact-one', { lead_id: 'lead-a' });
+    upsert('@contact-two', { lead_id: 'lead-b' });
 
     const contactsFile = path.join(DATA_DIR, 'contacts-index.json');
     fs.writeFileSync(contactsFile, '{broken', 'utf8');

@@ -77,7 +77,7 @@ describe('leadEmail', () => {
         consent_pdn: true,
       },
       'lead-test-1',
-      'created',
+      false,
     );
 
     assert.equal(result, null);
@@ -104,7 +104,7 @@ describe('leadEmail', () => {
         consent_pdn: true,
       },
       'lead-test-2',
-      'created',
+      false,
     );
 
     assert.equal(fetchCalls.length, 1);
@@ -113,6 +113,7 @@ describe('leadEmail', () => {
     assert.equal(body.to[0], DEFAULT_NOTIFY_TO);
     assert.match(body.text, /lead-test-2/);
     assert.match(body.text, /Пётр/);
+    assert.equal(/Статус CRM/.test(body.text), false);
   });
 
   it('через SMTP шлёт текст заявки на адрес уведомления', async () => {
@@ -226,7 +227,7 @@ describe('leadEmail', () => {
           consent_pdn: true,
         },
         'lead-smtp-1',
-        'created',
+        false,
       );
     } finally {
       await new Promise((resolve) => server.close(resolve));
@@ -238,6 +239,7 @@ describe('leadEmail', () => {
     assert.match(messages[0], /maxima@mail\.grokbot\.com/);
     assert.match(messages[0], /lead-smtp-1/);
     assert.match(messages[0], /Анна/);
+    assert.equal(/Статус CRM/.test(messages[0]), false);
     assert.equal(fetchCalls.length, 0);
   });
 });

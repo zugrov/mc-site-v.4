@@ -9,7 +9,6 @@ const { describe, it, before, after, beforeEach, afterEach } = require('node:tes
 const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lead-limits-'));
 process.env.LEAD_DATA_DIR = DATA_DIR;
 
-process.env.BITRIX24_WEBHOOK_URL = 'https://example.invalid/rest/1/token/crm.lead.add.json';
 process.env.TELEGRAM_BOT_TOKEN = 'test-token';
 process.env.TELEGRAM_CHAT_ID = '111';
 process.env.EXTERNAL_TIMEOUT_MS = '1000';
@@ -100,19 +99,7 @@ describe('Лимит заявок', { concurrency: 1 }, () => {
         };
       }
 
-      if (target.includes('crm.lead.add')) {
-        return { ok: true, json: async () => ({ result: 777 }) };
-      }
-
-      if (target.includes('crm.lead.get')) {
-        return { ok: true, json: async () => ({ result: { ID: 777, COMMENTS: 'комментарий менеджера' } }) };
-      }
-
-      if (target.includes('crm.lead.update') || target.includes('tasks.task.add')) {
-        return { ok: true, json: async () => ({ result: body.fields ? { id: 9 } : 777 }) };
-      }
-
-      return { ok: true, json: async () => ({ result: 777 }) };
+      throw new Error(`неожиданный внешний вызов: ${target}`);
     };
   });
 
@@ -177,7 +164,8 @@ describe('Лимит заявок', { concurrency: 1 }, () => {
         body: { middle_name: 'bot' },
       });
       assert.equal(response.status, 200);
-      assert.equal(response.json.crm_status, 'created');
+      assert.equal(response.json.status, 'ok');
+      assert.equal(response.json.crm_status, undefined);
       assert.equal(response.json.lead_id.startsWith('fake-'), false);
     }
 

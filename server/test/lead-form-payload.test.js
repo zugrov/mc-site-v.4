@@ -9,7 +9,6 @@ const { describe, it, before, after, beforeEach, afterEach } = require('node:tes
 const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lead-form-'));
 process.env.LEAD_DATA_DIR = DATA_DIR;
 
-process.env.BITRIX24_WEBHOOK_URL = 'https://example.invalid/rest/1/token/crm.lead.add.json';
 process.env.TELEGRAM_BOT_TOKEN = 'test-token';
 process.env.TELEGRAM_CHAT_ID = '111';
 process.env.TELEGRAM_FALLBACK_ALERT_CHAT_ID = '222';
@@ -21,8 +20,8 @@ delete process.env.RESEND_API_KEY;
 const { leadStep1Schema } = require('../lib/validation');
 const app = require('../index');
 
-// Каждый запуск берёт новые номера: server/data хранит индекс контактов,
-// а повтор того же контакта даёт crm_status "duplicate".
+// Каждый запуск берёт новые номера: индекс контактов помечает повтор
+// того же контакта как дубль, но ответ API остаётся status ok.
 const RUN = String(Date.now()).slice(-6);
 function phone(n) {
   const area = `9${String(n).padStart(2, '0')}`;
@@ -122,7 +121,7 @@ describe('Форма заявки: реальная нагрузка с клие
     fs.rmSync(DATA_DIR, { recursive: true, force: true });
   });
 
-  // Telegram и Bitrix подменены: наружу ничего не уходит.
+  // Telegram подменён: наружу ничего не уходит.
   beforeEach(() => {
     calls.length = 0;
     originalFetch = global.fetch;
@@ -135,7 +134,7 @@ describe('Форма заявки: реальная нагрузка с клие
           json: async () => ({ ok: true, result: { message_id: 7, chat: { id: 111 } } }),
         };
       }
-      return { ok: true, json: async () => ({ result: 4242 }) };
+      throw new Error(`неожиданный внешний вызов: ${url}`);
     };
   });
 
@@ -177,7 +176,7 @@ describe('Форма заявки: реальная нагрузка с клие
     });
     assert.equal(response.status, 200);
     assert.equal(response.json.status, 'ok');
-    assert.equal(response.json.crm_status, 'created');
+    assert.equal(response.json.crm_status, undefined);
     assert.ok(calls.some((call) => call.url.includes('api.telegram.org')));
   });
 
@@ -189,7 +188,7 @@ describe('Форма заявки: реальная нагрузка с клие
     });
     assert.equal(response.status, 200);
     assert.equal(response.json.status, 'ok');
-    assert.equal(response.json.crm_status, 'created');
+    assert.equal(response.json.crm_status, undefined);
   });
 
   it('POST /api/lead: заявка с обычной страницы, оба варианта клиента', async () => {

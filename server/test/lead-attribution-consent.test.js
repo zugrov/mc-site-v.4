@@ -8,7 +8,6 @@ const { describe, it, before, after, beforeEach, afterEach } = require('node:tes
 
 const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lead-attr-'));
 process.env.LEAD_DATA_DIR = DATA_DIR;
-process.env.BITRIX24_WEBHOOK_URL = 'https://example.invalid/rest/1/token/crm.lead.add.json';
 process.env.TELEGRAM_BOT_TOKEN = 'test-token';
 process.env.TELEGRAM_CHAT_ID = '111';
 process.env.TELEGRAM_FALLBACK_ALERT_CHAT_ID = '222';
@@ -78,12 +77,6 @@ function request(port, body, ip) {
   });
 }
 
-function bitrixComments(calls) {
-  const call = calls.find((item) => String(item.url).includes('crm.lead.add'));
-  assert.ok(call, 'нет вызова Bitrix');
-  return call.body.fields.COMMENTS;
-}
-
 function telegramText(calls) {
   const call = calls.find((item) => String(item.url).includes('api.telegram.org'));
   assert.ok(call, 'нет вызова Telegram');
@@ -121,7 +114,7 @@ describe('UTM, yclid и согласие на рассылку', () => {
           json: async () => ({ ok: true, result: { message_id: 9, chat: { id: 111 } } }),
         };
       }
-      return { ok: true, json: async () => ({ result: 5150 }) };
+      throw new Error(`неожиданный внешний вызов: ${url}`);
     };
   });
 
@@ -129,20 +122,11 @@ describe('UTM, yclid и согласие на рассылку', () => {
     global.fetch = originalFetch;
   });
 
-  it('пробрасывает UTM и yclid в Bitrix и Telegram', async () => {
+  it('пробрасывает UTM и yclid в Telegram', async () => {
     const body = payload(phone(1));
     const response = await request(port, body, '10.9.0.1');
     assert.equal(response.status, 200);
     assert.equal(response.json.status, 'ok');
-
-    const comments = bitrixComments(calls);
-    assert.match(comments, /utm_source: yandex/);
-    assert.match(comments, /utm_medium: cpc/);
-    assert.match(comments, /utm_campaign: nds-2026/);
-    assert.match(comments, /utm_content: banner-a/);
-    assert.match(comments, /utm_term: ндс усн/);
-    assert.match(comments, /yclid: 1234567890/);
-    assert.match(comments, /Согласие на рассылку: нет/);
 
     const text = telegramText(calls);
     assert.match(text, /Источник: yandex\/cpc/);
@@ -168,7 +152,6 @@ describe('UTM, yclid и согласие на рассылку', () => {
       '10.9.0.3',
     );
     assert.equal(accepted.status, 200);
-    assert.match(bitrixComments(calls), /Согласие на рассылку: да/);
     assert.match(telegramText(calls), /Рассылка: да/);
   });
 
