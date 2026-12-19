@@ -3,7 +3,6 @@ require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 const express = require('express');
 
 const leadRouter = require('./routes/lead');
-const bitrixWebhookRouter = require('./routes/bitrixWebhook');
 const telegramClickRouter = require('./routes/telegramClick');
 const telegramWebhookRouter = require('./routes/telegramWebhook');
 
@@ -13,7 +12,6 @@ app.disable('x-powered-by');
 app.set('trust proxy', 'loopback');
 app.use(express.json({ limit: '32kb' }));
 
-app.use('/api/internal', bitrixWebhookRouter);
 app.use('/api', telegramClickRouter);
 app.use('/api', telegramWebhookRouter);
 app.use('/api', leadRouter);

@@ -307,14 +307,14 @@ function buildEnrichEmailText(payload, leadId) {
   return lines.join('\n');
 }
 
-async function sendLeadNotifyEmail(payload, leadId, crmStatus) {
+async function sendLeadNotifyEmail(payload, leadId, isDuplicate) {
   if (!isLeadEmailConfigured()) {
     return null;
   }
 
   const to = getLeadNotifyTo();
   const from = getFromAddress();
-  const text = buildLeadMessage(payload, leadId, crmStatus);
+  const text = buildLeadMessage(payload, leadId, isDuplicate);
   const subject = buildLeadEmailSubject(payload, leadId);
   return deliverEmail({ to, from, subject, text });
 }
@@ -335,14 +335,14 @@ function buildTelegramDialogEmailSubject(leadId) {
   return `Обращение из Telegram с сайта [${leadId}]`;
 }
 
-async function sendTelegramDialogNotifyEmail(payload, leadId, crmStatus) {
+async function sendTelegramDialogNotifyEmail(payload, leadId, isDuplicate) {
   if (!isLeadEmailConfigured()) {
     return null;
   }
 
   const to = getLeadNotifyTo();
   const from = getFromAddress();
-  const text = buildDialogNotification(payload, leadId, crmStatus);
+  const text = buildDialogNotification(payload, leadId, isDuplicate);
   const subject = buildTelegramDialogEmailSubject(leadId);
   return deliverEmail({ to, from, subject, text });
 }

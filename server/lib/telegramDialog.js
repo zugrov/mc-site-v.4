@@ -1,9 +1,4 @@
 const { generateLeadId } = require('./leadId');
-const {
-  createTelegramDialogLead,
-  appendTelegramDialogComment,
-  getLeadComments,
-} = require('./bitrix');
 const { sendWelcomeMessage, notifyManagerNewDialog } = require('./telegram');
 const {
   findRecentByKey,
@@ -121,40 +116,15 @@ async function handleTelegramDialog(message, options) {
   const contactKey = buildTelegramContactKey(username, userId);
   const leadId = generateLeadId();
 
-  let crmStatus = 'failed';
-  let bitrixId = null;
-  let bitrixError = null;
   let telegramError = null;
   let conversionError = null;
   let leadEmailError = null;
 
   const duplicate = findRecentByKey(contactKey);
+  const isDuplicate = Boolean(duplicate);
 
-  if (duplicate) {
-    try {
-      const existingComments = await getLeadComments(duplicate.bitrix_id);
-      await appendTelegramDialogComment(
-        duplicate.bitrix_id,
-        payload,
-        leadId,
-        existingComments,
-      );
-      bitrixId = duplicate.bitrix_id;
-      crmStatus = 'duplicate';
-    } catch (error) {
-      bitrixError = error.message;
-    }
-  } else {
-    try {
-      bitrixId = await createTelegramDialogLead(payload, leadId);
-      crmStatus = 'created';
-      upsertByKey(contactKey, {
-        lead_id: leadId,
-        bitrix_id: bitrixId,
-      });
-    } catch (error) {
-      bitrixError = error.message;
-    }
+  if (!isDuplicate) {
+    upsertByKey(contactKey, { lead_id: leadId });
   }
 
   try {
@@ -164,30 +134,27 @@ async function handleTelegramDialog(message, options) {
   }
 
   try {
-    await notifyManagerNewDialog(payload, leadId, crmStatus);
+    await notifyManagerNewDialog(payload, leadId, isDuplicate);
   } catch (error) {
     telegramError = telegramError || error.message;
   }
 
   // Письмо уходит и для нового диалога, и для дубля контакта за 30 дней.
   // В теме новый lead_id этой попытки, как у формы. Короткий повтор чата
-  // за 60 секунд сюда не доходит. Ошибка почты не откатывает Bitrix и Telegram.
+  // за 60 секунд сюда не доходит. Ошибка почты не откатывает Telegram.
   try {
-    await sendTelegramDialogNotifyEmail(payload, leadId, crmStatus);
+    await sendTelegramDialogNotifyEmail(payload, leadId, isDuplicate);
   } catch (error) {
     leadEmailError = error.message;
   }
 
-  if (crmStatus === 'created' || crmStatus === 'duplicate') {
-    try {
-      await exportTelegramDialogConversion(leadId, payload);
-    } catch (error) {
-      conversionError = error.message;
-    }
+  try {
+    await exportTelegramDialogConversion(leadId, payload);
+  } catch (error) {
+    conversionError = error.message;
   }
 
   saveLeadMeta(leadId, {
-    bitrix_id: bitrixId,
     payload,
     duplicate_of: duplicate?.lead_id || null,
     channel: 'telegram_dialog',
@@ -196,9 +163,7 @@ async function handleTelegramDialog(message, options) {
   logLeadAttempt({
     event: 'telegram_dialog',
     lead_id: leadId,
-    crm_status: crmStatus,
-    bitrix_id: bitrixId,
-    bitrix_error: bitrixError,
+    is_duplicate: isDuplicate,
     telegram_error: telegramError,
     conversion_error: conversionError,
     lead_email_error: leadEmailError,
@@ -212,7 +177,7 @@ async function handleTelegramDialog(message, options) {
   return {
     status: 'ok',
     lead_id: leadId,
-    crm_status: crmStatus,
+    is_duplicate: isDuplicate,
   };
 }
 

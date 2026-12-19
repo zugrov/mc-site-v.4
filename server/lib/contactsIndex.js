@@ -61,7 +61,6 @@ function findEntry(index, key, days) {
 
   return {
     lead_id: entry.lead_id,
-    bitrix_id: entry.bitrix_id,
     updated_at: entry.updated_at,
   };
 }

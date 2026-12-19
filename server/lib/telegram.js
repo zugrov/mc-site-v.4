@@ -37,13 +37,7 @@ async function telegramRequest(method, body) {
   }
 }
 
-function buildLeadMessage(payload, leadId, crmStatus) {
-  const statusLine = crmStatus === 'created'
-    ? '✅ создана'
-    : crmStatus === 'duplicate'
-      ? '↻ дубль контакта'
-      : '⚠ ошибка записи — завести вручную';
-
+function buildLeadMessage(payload, leadId, isDuplicate) {
   const lines = [
     payload.product === 'premium'
       ? `ПРЕМИУМ · Новая заявка [lead_id: ${leadId}]`
@@ -63,23 +57,26 @@ function buildLeadMessage(payload, leadId, crmStatus) {
     `Рассылка: ${payload.consent_marketing ? 'да' : 'нет'}`,
     `Страница: ${payload.landing_url || '—'}`,
     `Время: ${new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' })}`,
-    `Статус CRM: ${statusLine}`,
   ];
 
   if (payload.product === 'premium') {
     lines.splice(1, 0, 'Продукт: maxima premium');
   }
 
+  if (isDuplicate) {
+    lines.push('Повторное обращение: дубль контакта');
+  }
+
   return lines.join('\n');
 }
 
-async function sendLeadMessage(payload, leadId, crmStatus) {
+async function sendLeadMessage(payload, leadId, isDuplicate) {
   const { chatId } = getTelegramConfig();
   if (!chatId) {
     throw new Error('TELEGRAM_CHAT_ID не настроен');
   }
 
-  const text = buildLeadMessage(payload, leadId, crmStatus);
+  const text = buildLeadMessage(payload, leadId, isDuplicate);
   const result = await telegramRequest('sendMessage', {
     chat_id: chatId,
     text,
@@ -90,19 +87,6 @@ async function sendLeadMessage(payload, leadId, crmStatus) {
     chatId: result.chat.id,
     text,
   };
-}
-
-async function editMessageMarkCrmOk(chatId, messageId, originalText) {
-  const updatedText = originalText.replace(
-    /Статус CRM: .+/,
-    'Статус CRM: ✅ создана',
-  );
-
-  await telegramRequest('editMessageText', {
-    chat_id: chatId,
-    message_id: messageId,
-    text: updatedText,
-  });
 }
 
 async function sendEnrichMessage(payload, leadId) {
@@ -165,47 +149,29 @@ async function notifyFailedLeadFallback(leadId, details) {
   }
 
   const text = [
-    '⚠ Заявка не попала ни в Bitrix, ни в основной Telegram',
+    '⚠ Заявка не попала ни в основной Telegram, ни на почту',
     `lead_id: ${leadId}`,
     `Имя: ${details.name || '—'}`,
     `Контакт: ${details.contact || '—'}`,
-    `Bitrix: ${details.bitrixError || '—'}`,
     `Telegram: ${details.telegramError || '—'}`,
+    `Почта: ${details.emailError || '—'}`,
     'Резервная копия: server/data/failed-leads.log',
   ].join('\n');
 
   return sendToChat(chatId, text);
 }
 
-async function notifyManagerNewTask(payload, leadId, deadlineIso) {
+async function notifyManagerNewTask(payload, leadId) {
   const chatId = process.env.TELEGRAM_MANAGER_CHAT_ID;
   if (!chatId) {
     return null;
   }
 
   const text = [
-    `Новая задача на первый контакт [lead_id: ${leadId}]`,
+    `Новая заявка на первый контакт [lead_id: ${leadId}]`,
     `Имя: ${payload.name}`,
     `Контакт: ${payload.contact}`,
     `Вопрос: ${payload.question}`,
-    `Дедлайн SLA: ${new Date(deadlineIso).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' })}`,
-  ].join('\n');
-
-  return sendToChat(chatId, text);
-}
-
-async function notifySlaEscalation(task) {
-  const chatId = process.env.TELEGRAM_ESCALATION_CHAT_ID || process.env.TELEGRAM_CHAT_ID;
-  if (!chatId) {
-    throw new Error('TELEGRAM_ESCALATION_CHAT_ID не настроен');
-  }
-
-  const text = [
-    '⚠ SLA просрочен: первый контакт не выполнен',
-    `lead_id: ${task.lead_id}`,
-    `Задача Bitrix: ${task.bitrix_task_id || '—'}`,
-    `Дедлайн: ${new Date(task.deadline).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' })}`,
-    `Имя: ${task.name || '—'}`,
   ].join('\n');
 
   return sendToChat(chatId, text);
@@ -239,14 +205,8 @@ async function sendWelcomeMessage(chatId, pageLabel, sourceCampaign) {
   });
 }
 
-function buildDialogNotification(payload, leadId, crmStatus) {
-  const statusLine = crmStatus === 'created'
-    ? '✅ создана'
-    : crmStatus === 'duplicate'
-      ? '↻ обновлена (дубль контакта)'
-      : '⚠ ошибка записи — завести вручную';
-
-  return [
+function buildDialogNotification(payload, leadId, isDuplicate) {
+  const lines = [
     payload.source_campaign === 'premium'
       ? `ПРЕМИУМ · Новый Telegram-диалог [lead_id: ${leadId}]`
       : `Новый Telegram-диалог [lead_id: ${leadId}]`,
@@ -258,17 +218,22 @@ function buildDialogNotification(payload, leadId, crmStatus) {
     `Страница: ${payload.landing_url || '—'}`,
     `Сообщение: ${payload.first_message || '—'}`,
     `Время: ${new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' })}`,
-    `Статус CRM: ${statusLine}`,
-  ].join('\n');
+  ];
+
+  if (isDuplicate) {
+    lines.push('Повторное обращение: дубль контакта');
+  }
+
+  return lines.join('\n');
 }
 
-async function notifyManagerNewDialog(payload, leadId, crmStatus) {
+async function notifyManagerNewDialog(payload, leadId, isDuplicate) {
   const { chatId } = getTelegramConfig();
   if (!chatId) {
     throw new Error('TELEGRAM_CHAT_ID не настроен');
   }
 
-  const text = buildDialogNotification(payload, leadId, crmStatus);
+  const text = buildDialogNotification(payload, leadId, isDuplicate);
   return sendToChat(chatId, text);
 }
 
@@ -277,11 +242,9 @@ module.exports = {
   buildWelcomeMessage,
   buildDialogNotification,
   sendLeadMessage,
-  editMessageMarkCrmOk,
   sendEnrichMessage,
   notifyFailedLeadFallback,
   notifyManagerNewTask,
-  notifySlaEscalation,
   sendWelcomeMessage,
   notifyManagerNewDialog,
 };

@@ -53,20 +53,7 @@ function markExported(entries) {
   writeState(state);
 }
 
-function setLastRunAt(isoDate) {
-  const state = readState();
-  state.last_run_at = isoDate;
-  writeState(state);
-}
-
-function getLastRunAt(defaultIso) {
-  const state = readState();
-  return state.last_run_at || defaultIso;
-}
-
 module.exports = {
-  getLastRunAt,
   isExported,
   markExported,
-  setLastRunAt,
 };
