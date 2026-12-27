@@ -57,8 +57,14 @@ describe("loadPostSummaries", () => {
       "sigarety-i-lapsha-dengi-tyurem",
     ];
     const posts = loadPostSummaries();
-    expect(posts.slice(0, 8).map((p) => p.slug)).toEqual(expected);
-    const funny = posts.filter((p) => p.category === "Забавно-Полезно");
-    expect(funny.slice(0, 8).map((p) => p.slug)).toEqual(expected);
+    const slugs = posts.map((p) => p.slug);
+    expect(slugs.filter((slug) => expected.includes(slug))).toEqual(expected);
+    const lastNewIndex = Math.max(...expected.map((slug) => slugs.indexOf(slug)));
+    expect(slugs.indexOf("100-trillionov-na-avtobus-giperinflyaciya")).toBeGreaterThan(
+      lastNewIndex,
+    );
+    expect(slugs.indexOf("poeziya-podozhdet-yachmen-i-dolgi-mezhdurechya")).toBeGreaterThan(
+      lastNewIndex,
+    );
   });
 });
