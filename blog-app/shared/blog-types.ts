@@ -17,6 +17,7 @@ export const postFrontmatterSchema = z.object({
   coverLicenseUrl: z.string().url().optional(),
   coverModificationNote: z.string().min(1).optional(),
   coverFit: z.enum(["cover", "contain"]).optional(),
+  listOrder: z.number().int().positive().optional(),
   author: z.string().min(1),
   readingTimeMinutes: z.number().int().positive().optional(),
   draft: z.boolean().default(false),

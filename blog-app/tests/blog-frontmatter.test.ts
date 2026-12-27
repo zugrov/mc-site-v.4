@@ -44,4 +44,21 @@ describe("loadPostSummaries", () => {
     expect(posts.every((p) => p.draft !== true)).toBe(true);
     expect(posts.every((p) => p.title.length > 0)).toBe(true);
   });
+
+  it("держит восемь новых статей Забавно-Полезно в порядке listOrder", () => {
+    const expected = [
+      "buhgalterskaya-kniga-tamplierov",
+      "kamennye-dengi-ostrova-yap",
+      "dengi-ne-pahnut-absurdnye-nalogi",
+      "kak-poyavilis-pervye-shtrafy",
+      "kreslo-iz-kozhi-sudi",
+      "pochemu-zoloto-stalo-dengami",
+      "poddelnye-dengi-nyuton-bernhard",
+      "sigarety-i-lapsha-dengi-tyurem",
+    ];
+    const posts = loadPostSummaries();
+    expect(posts.slice(0, 8).map((p) => p.slug)).toEqual(expected);
+    const funny = posts.filter((p) => p.category === "Забавно-Полезно");
+    expect(funny.slice(0, 8).map((p) => p.slug)).toEqual(expected);
+  });
 });
