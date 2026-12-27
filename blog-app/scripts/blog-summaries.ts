@@ -33,9 +33,18 @@ export function loadPostSummaries(): PostSummary[] {
       parsed.readingTimeMinutes ?? readingTimeMinutes(content);
     posts.push({ ...parsed, readingTimeMinutes: minutes });
   }
-  return posts.sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  );
+  return posts.sort((a, b) => {
+    const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
+    if (dateDiff !== 0) return dateDiff;
+    const aOrder = a.listOrder;
+    const bOrder = b.listOrder;
+    // Явный listOrder поднимает статьи одной даты и задаёт их порядок.
+    // Без listOrder относительный порядок существующих статей не меняется.
+    if (aOrder != null && bOrder != null) return aOrder - bOrder;
+    if (aOrder != null) return -1;
+    if (bOrder != null) return 1;
+    return 0;
+  });
 }
 
 export function serializeForInlineScript(data: unknown): string {
