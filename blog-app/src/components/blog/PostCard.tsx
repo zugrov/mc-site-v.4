@@ -34,7 +34,7 @@ export function PostCard({
             width={post.coverWidth ?? fallback.width}
             height={post.coverHeight ?? fallback.width}
             className={
-              post.coverCredit
+              post.coverCredit || post.coverFit === "contain"
                 ? "h-44 w-full object-contain bg-[#111313]"
                 : "h-44 w-full object-cover"
             }
