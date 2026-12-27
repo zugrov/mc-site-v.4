@@ -33,7 +33,11 @@ export function PostCard({
             alt=""
             width={post.coverWidth ?? fallback.width}
             height={post.coverHeight ?? fallback.width}
-            className="h-44 w-full object-cover"
+            className={
+              post.coverCredit
+                ? "h-44 w-full object-contain bg-[#111313]"
+                : "h-44 w-full object-cover"
+            }
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             decoding="async"

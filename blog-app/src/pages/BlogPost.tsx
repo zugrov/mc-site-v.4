@@ -22,6 +22,58 @@ function devSlugFromWindow(): string | null {
   return m?.[1] ?? null;
 }
 
+function CoverCredit({ post }: { post: BlogPostPayload }) {
+  const credit = post.coverCredit ?? "";
+  const sourceLabel = "Wikimedia Commons";
+  const licenseLabel = "CC BY-SA 4.0";
+  const sourceIndex = credit.indexOf(sourceLabel);
+  const licenseIndex = credit.indexOf(licenseLabel);
+
+  const creditNode =
+    sourceIndex >= 0 && licenseIndex > sourceIndex ? (
+      <>
+        {credit.slice(0, sourceIndex)}
+        {post.coverSourceUrl ? (
+          <a
+            href={post.coverSourceUrl}
+            className="underline hover:text-teal-300"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {sourceLabel}
+          </a>
+        ) : (
+          sourceLabel
+        )}
+        {credit.slice(sourceIndex + sourceLabel.length, licenseIndex)}
+        {post.coverLicenseUrl ? (
+          <a
+            href={post.coverLicenseUrl}
+            className="underline hover:text-teal-300"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {licenseLabel}
+          </a>
+        ) : (
+          licenseLabel
+        )}
+        {credit.slice(licenseIndex + licenseLabel.length)}
+      </>
+    ) : (
+      credit
+    );
+
+  return (
+    <>
+      {creditNode}
+      {post.coverModificationNote
+        ? `${/[.!?]$/.test(credit) ? " " : ". "}${post.coverModificationNote}`
+        : null}
+    </>
+  );
+}
+
 export default function BlogPost({
   initialPost,
 }: {
@@ -66,6 +118,7 @@ export default function BlogPost({
   const canonical =
     post.canonicalUrl ?? `https://maxima-consulting.ru/blog/${post.slug}/`;
   const pageUrl = canonical;
+  const hasCoverCredit = Boolean(post.coverCredit);
 
   return (
     <SiteLayout>
@@ -80,21 +133,44 @@ export default function BlogPost({
       </nav>
       <div className="grid gap-10 lg:grid-cols-[1fr_240px]">
         <article>
-          <picture>
-            <source
-              type="image/webp"
-              srcSet={coverSrcSet(post.coverImage)}
-              sizes="(min-width: 1024px) 832px, 100vw"
-            />
-            <img
-              src={coverFallback(post.coverImage).src}
-              alt=""
-              width={post.coverWidth ?? 1600}
-              height={post.coverHeight ?? 900}
-              className="w-full max-h-[360px] object-cover rounded-xl mb-8"
-              fetchPriority="high"
-            />
-          </picture>
+          {hasCoverCredit ? (
+            <figure className="mb-8">
+              <picture>
+                <source
+                  type="image/webp"
+                  srcSet={coverSrcSet(post.coverImage)}
+                  sizes="(min-width: 1024px) 832px, 100vw"
+                />
+                <img
+                  src={coverFallback(post.coverImage).src}
+                  alt=""
+                  width={post.coverWidth ?? 1600}
+                  height={post.coverHeight ?? 900}
+                  className="w-full max-h-[560px] object-contain rounded-xl bg-[#111313]"
+                  fetchPriority="high"
+                />
+              </picture>
+              <figcaption className="mt-2 text-xs leading-relaxed text-[#8b929c]">
+                <CoverCredit post={post} />
+              </figcaption>
+            </figure>
+          ) : (
+            <picture>
+              <source
+                type="image/webp"
+                srcSet={coverSrcSet(post.coverImage)}
+                sizes="(min-width: 1024px) 832px, 100vw"
+              />
+              <img
+                src={coverFallback(post.coverImage).src}
+                alt=""
+                width={post.coverWidth ?? 1600}
+                height={post.coverHeight ?? 900}
+                className="w-full max-h-[360px] object-cover rounded-xl mb-8"
+                fetchPriority="high"
+              />
+            </picture>
+          )}
           <h1 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] mb-4">
             {post.title}
           </h1>
