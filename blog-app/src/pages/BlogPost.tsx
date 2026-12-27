@@ -119,6 +119,7 @@ export default function BlogPost({
     post.canonicalUrl ?? `https://maxima-consulting.ru/blog/${post.slug}/`;
   const pageUrl = canonical;
   const hasCoverCredit = Boolean(post.coverCredit);
+  const showFullCover = hasCoverCredit || post.coverFit === "contain";
 
   return (
     <SiteLayout>
@@ -133,7 +134,7 @@ export default function BlogPost({
       </nav>
       <div className="grid gap-10 lg:grid-cols-[1fr_240px]">
         <article>
-          {hasCoverCredit ? (
+          {showFullCover ? (
             <figure className="mb-8">
               <picture>
                 <source
@@ -150,9 +151,11 @@ export default function BlogPost({
                   fetchPriority="high"
                 />
               </picture>
-              <figcaption className="mt-2 text-xs leading-relaxed text-[#8b929c]">
-                <CoverCredit post={post} />
-              </figcaption>
+              {hasCoverCredit ? (
+                <figcaption className="mt-2 text-xs leading-relaxed text-[#8b929c]">
+                  <CoverCredit post={post} />
+                </figcaption>
+              ) : null}
             </figure>
           ) : (
             <picture>
