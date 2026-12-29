@@ -33,6 +33,33 @@ pull request. Не мержите pull request в `main`, пока страни�
 | `robots.txt` | Правила для публичного сайта. Черновики им не закрываются |
 | `docs/BLOG-CONTENT.md` | Как добавлять статьи |
 
+## Версия «Бизнес в разрезе»
+
+Главная, каталог, услуги, гайды и `premium/index.html` используют `assets/cutaway/`.
+Правьте публичные HTML напрямую, не пересобирайте их старым
+`scripts/publish_landings.py`. В nginx ресурсы `/assets/` кешируются на 30 дней:
+после изменения стилей или скриптов обновите `?v=` (первые 12 знаков SHA-256 файла)
+во всех подключениях, включая `blog-app/scripts/journal.html`.
+
+Журнал собирается из `content/blog/` в статические страницы.
+Оформление статей меняется в `blog-app/src/pages/Journal.tsx`, общие шапка, форма
+и подвал в `blog-app/scripts/journal.html`. Проверяйте результат сборки, а не dev-роутер.
+
+На формах `data-stepped` шагами управляет `assets/cutaway/site.js`.
+Только последний шаг вызывает `submitLead` из `assets/lead-form.js` на рабочем домене.
+Согласие на рекламу необязательно. При проверке подменяйте POST на локальный
+обработчик, чтобы не создавать заявки в почте и Telegram.
+
+Перед публикацией из корня (после установки зависимостей):
+
+```bash
+npm --prefix server test
+npm --prefix blog-app test
+npm --prefix blog-app run build
+npm --prefix blog-app run check:links
+node scripts/legal-entity.js
+```
+
 ## Локально
 
 Блог (результат в `blog/`, обновляется `sitemap.xml`):

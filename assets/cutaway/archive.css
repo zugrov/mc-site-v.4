@@ -1,0 +1,90 @@
+/* A single strip of details; each crop and the print in the reader come
+   from the same photograph. */
+.cabinet{display:grid;grid-template-columns:minmax(max-content,28%) minmax(0,1fr);margin-top:clamp(58px,6.4vw,128px);background:#0d302a;color:var(--paper)}
+.cabinet-copy{padding:clamp(24px,2.55vw,50px);display:flex;flex-flow:column;align-items:flex-start;justify-content:space-between;gap:1.55em}
+.cabinet-copy h3{font:515 clamp(43px,4.45vw,86px)/.91 var(--display);letter-spacing:-.055em;white-space:nowrap;flex:none}
+.cabinet-copy .line{color:var(--mint)}
+.negatives{display:flex;align-items:stretch;min-height:16vw}
+.negatives a{flex:1 1 0%;position:relative;min-width:0;overflow:hidden;cursor:zoom-in}
+.negatives img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.negatives a:focus-visible,.inspect-photo:focus-visible{outline-offset:-5px;outline-color:#bdffdf;z-index:1}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .negatives a{transition:flex-grow .66s var(--ease)}
+ .negatives a:is(:hover,:focus-visible){flex-grow:1.37}
+ .negatives img{transition:transform .8s var(--ease)}
+ .negatives a:is(:hover,:focus-visible) img{transform:scale(1.09)}
+}
+html:has(#collection[open]){overflow:hidden}
+#collection{width:min(94vw,1300px,178svh);max-width:none;max-height:94svh;background:#fafaf5;color:var(--ink);border:0;padding:0;overscroll-behavior:contain;text-align:left}
+#collection::backdrop{background:rgba(4,29,24,.79)}
+.room-spread{display:grid;grid-template-columns:60% minmax(0,1fr);align-items:center;position:relative}
+.room-spread .close{background:none;color:var(--ink);top:.9em;right:.9em}
+.plate{min-width:0;width:100%;background:#0d302a;color:var(--paper)}
+.inspect-photo{display:block;width:100%;position:relative;aspect-ratio:3/2;overflow:hidden;cursor:zoom-in;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.inspect-photo[aria-pressed=true]{cursor:none;touch-action:pinch-zoom}
+.inspect-photo img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.inspect-photo canvas{position:absolute;left:0;top:0;pointer-events:none}
+#lens-help{position:absolute;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap;overflow:hidden}
+.plate-tools,.plate-tools>div,.plate-tools button,.museum-copy .line{display:flex;align-items:center;justify-content:space-between}
+.plate-tools{font-size:var(--sm);line-height:1.35;gap:.8em;min-height:64px;padding:.45em 1.4em .45em 2em}
+.plate-tools button{min-height:44px;min-width:44px;justify-content:center;color:var(--paper);gap:.53em;transition:color .2s}
+.plate-tools button:is(:hover,:focus-visible){color:var(--mint)}
+.plate-tools svg{width:1.43em;height:1.43em}
+.plate-tools button[data-shift="1"] svg{transform:rotate(45deg)}
+.plate-tools button[data-shift="-1"] svg{transform:rotate(-135deg)}
+.plate-tools .plate-count{min-width:4.4em;text-align:center;font-variant-numeric:tabular-nums}
+.museum-copy{padding:3.9em clamp(24px,3vw,58px) 2.35em}
+.museum-copy h3{font:540 clamp(44px,4.4vw,72px)/.96 var(--display);letter-spacing:-.052em;text-wrap:balance}
+.museum-copy .note{margin-block:.9em 2em;line-height:1.35}
+.museum-copy .line{display:inline-flex;text-align:left;color:var(--accent);line-height:1.35;margin-top:1.25em}
+.museum-copy .plate-origin{margin-top:2.2em;font-size:var(--sm);color:var(--muted)}
+.plate-origin a{text-decoration:underline;text-decoration-thickness:from-font;text-underline-offset:.18em}
+.plate-origin a:hover{color:var(--accent)}
+@media(max-width:1050px),(max-height:625px) and (orientation:landscape){
+ .room-spread{grid-template-columns:56% minmax(0,1fr)}
+ .room-spread .close{top:.35em;right:.5em}
+ .museum-copy{padding:3.15em 1.6em 1.45em}
+ .museum-copy .note{margin-block:.7em 1.3em}
+ .museum-copy .line{margin-top:.8em}
+ .museum-copy .plate-origin{margin-top:1.4em}
+}
+@media(max-width:860px){
+ .cabinet-copy{padding:1.43em;gap:1.15em}
+ .cabinet-copy h3{font-size:clamp(34px,5.3vw,43px)}
+ .cabinet-copy .line{font-size:var(--sm)}
+}
+@media(max-width:760px),(max-width:950px) and (orientation:portrait){
+ #collection{width:min(95vw,600px);max-height:95svh}
+ .room-spread{display:block}
+ .room-spread .close{background:var(--paper);right:.68em;top:.72em;border-radius:50%;color:var(--ink)}
+ .room-spread .close .plus{width:1.16em}
+ .museum-copy{padding:1.55em 1.5em}
+ .museum-copy h3{font-size:clamp(36px,8.6vw,48px)}
+ .museum-copy .note{margin-block:.6em 1em}
+ .museum-copy .plate-origin{margin-top:1em}
+ .plate-tools{padding:.25em .64em .25em 1.48em;min-height:52px}
+ .plate-tools .plate-count{min-width:3.5em}
+}
+@media(max-width:710px){
+ .cabinet{display:block;margin-top:2.5em}
+ .cabinet-copy{flex-flow:row wrap;align-items:center;padding:1.2em 1.22em;gap:.48em}
+ .cabinet-copy h3{font-size:clamp(34px,9.7vw,44px)}
+ .negatives{min-height:0;aspect-ratio:2.38}
+ .negatives a:nth-child(2) img{object-position:67% 50%}
+ .plate-tools button{gap:.3em}
+}
+@media(max-width:375px){
+ .museum-copy{padding:1.25em 1.1em}
+ .plate-tools{padding-left:.95em}
+ .cabinet-copy{padding:1.05em}
+ .cabinet-copy .line{gap:.39em}
+ .cabinet-copy .line svg{width:1.36em}
+ .museum-copy .plate-origin{font-size:var(--sm)}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #collection{width:min(94vw,900px)}
+ .plate{align-self:start}
+ .museum-copy{padding-right:1.7em;padding-top:2em}
+ .museum-copy h3{font-size:var(--sub);margin-right:.85em}
+ .museum-copy .note,.museum-copy .line,.museum-copy .plate-origin{margin-block:.5em}
+}

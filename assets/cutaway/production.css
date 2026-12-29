@@ -1,0 +1,106 @@
+/* Live-site controls use the same type and palette as the interactive edition. */
+body[data-cutaway] #mc-cookie-banner{
+  inset:auto 1.15rem max(1rem,env(safe-area-inset-bottom)) auto;
+  display:block;max-width:min(410px,calc(100vw - 2rem));width:100%;
+  border:1px solid #ffffff29;border-radius:16px;padding:16px 18px;
+  background:#0b342f;color:#fff;box-shadow:0 8px 32px #05251f26;
+  font:425 14px/1.4 var(--font);letter-spacing:-.012em;
+}
+body[data-cutaway] #mc-cookie-banner p{font:inherit;line-height:inherit;color:#f5f9f7}
+body[data-cutaway] #mc-cookie-banner a{color:var(--mint);text-underline-offset:3px}
+body[data-cutaway] #mc-cookie-banner__actions{gap:10px;margin-top:12px;display:flex;flex-wrap:wrap}
+body[data-cutaway] #mc-cookie-banner button{
+  font:550 14px/1.1 var(--font);min-height:44px;padding:0 18px;
+  border:1px solid #b3f1cb80;color:#fff;border-radius:999px;
+}
+body[data-cutaway] #mc-cookie-banner [data-consent=accepted]{background:var(--mint);color:var(--ink)}
+body[data-cutaway] #mc-cookie-banner button:hover{border-color:#fff}
+body[data-cutaway]:has(.sitehead.open,.dialogue:focus-within) #mc-cookie-banner{visibility:hidden}
+/* Between the link and the business picker on a wide cover. On a phone,
+   wait for the next scene rather than masking the thumbnail rail. */
+body[data-cutaway] #mc-cookie-banner.on-cover{display:none}
+@media(min-width:1240px) and (min-height:720px){
+  body[data-cutaway] #mc-cookie-banner.on-cover{
+    display:block;left:max(16vw,50vw - 678px);right:auto;max-width:min(358px,28vw);
+    padding:10px 14px;font-size:13px;line-height:1.3;
+  }
+  body[data-cutaway] #mc-cookie-banner.on-cover #mc-cookie-banner__actions{margin-top:7px}
+}
+.direct+.requisites{margin-top:1.35em;color:var(--muted);font-size:var(--sm);max-width:26em}
+.dialogue [aria-busy=true]{opacity:.78}
+.dialogue [aria-busy=true] button{cursor:wait}
+.lead-thankyou{font-size:var(--sm);overflow-wrap:anywhere}
+.lead-thankyou>*+*{margin-top:1em}
+.lead-thankyou__title:focus{outline:0}
+.lead-thankyou__text,.lead-step2__title{font-size:var(--base)}
+.lead-thankyou__list{padding-left:1.3em}
+.lead-thankyou__list li+li{margin-top:.5em}
+.lead-thankyou__list a,.article-tools a,.article-tools button,.journal-toc a{color:var(--mint);text-decoration:underline;text-underline-offset:.18em}
+.lead-mark svg{height:52px;fill:none;stroke:var(--mint);stroke-width:2}
+.lead-step2{border-top:1px solid var(--hair);padding-top:1.6em;margin-top:1.8em}
+.lead-step2__form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;margin-top:1.15em}
+.lead-step2 .form-group{display:flex;flex-direction:column;justify-content:space-between}
+.lead-step2__form>*:not(.form-group){grid-column:1/-1}
+.lead-step2 .form-checkbox{display:flex;gap:.7em;cursor:pointer}
+.lead-step2 .form-checkbox input{accent-color:var(--mint);flex-shrink:0;width:20px;height:20px}
+.lead-step2__status:empty{display:none}
+.lead-step2__status--error{color:#ffc2a0}
+.lead-step2__submit{
+  justify-self:start;color:var(--ink);background:var(--mint);
+  border-radius:99px;padding:.9em 1.3em;font-size:var(--base);font-weight:555;
+}
+.lead-step2__skip{color:var(--muted)}
+.lead-step2__done{font-size:var(--lead);color:var(--mint)}
+.journal-toc{margin-block:1.8em;border-block:1px solid var(--hair)}
+.journal-toc summary{font-size:var(--base);display:flex;align-items:center;justify-content:space-between;padding:1em 0;cursor:pointer}
+.journal-toc [data-level="3"]{margin-left:1.3em}
+.journal-toc .answer{padding-bottom:1.25em}
+.journal-toc a,.article-tools a,.article-tools button{color:var(--accent);text-align:left}
+.journal-toc .answer a{display:block;padding:.36em 0}
+.article-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.4em 1.1em;margin-block:2.4em 0;font-size:var(--sm)}
+.article-tools :is(a,button){line-height:2.5}
+.article-tools input{flex-basis:100%;width:100%}
+.article .art-caption a{text-underline-offset:3px;text-decoration:underline}
+.article [id]{scroll-margin-top:1em}
+.journal-body .border-l-4{border-left:3px solid var(--accent);background:var(--mist);padding:.1em 1.1em;margin-block:1.4em}
+.journal-body .border-l-4[class*=amber]{border-color:#996632;background:#efe9dc}
+.journal-body .tablewrap{max-width:100%;overscroll-behavior-x:contain}
+.journal-body :is(tr,td,th){overflow-wrap:normal}
+#trust .lead{margin-block:1.2em}
+#trust .line,.service-reference .line{color:var(--accent);justify-content:start}
+#trust .line{max-width:100%}
+.service-reference{margin-top:2em;border-top:1px solid var(--hair);padding-top:1em}
+.service-reference p,.service-reference li{font-size:var(--base)}
+.service-reference .note{font-size:var(--sm);margin-top:1.2em}
+.service-reference h3{margin:0 0 .75em}
+.nds-calc{--primary:#b3f1cb;--foreground:#fff;--muted:#d3e0db;--card:#143e37;background:#082f2a}
+.nds-calc__panel{max-width:1220px}
+.nds-calc__grid{gap:17px 25px}
+.nds-calc label,.nds-calc .card p,.nds-calc .card small,.nds-calc .card h3,.nds-calc thead th{
+  font:450 var(--sm)/1.4 var(--font);color:#d3e0db;letter-spacing:-.012em;text-transform:none;
+}
+.nds-calc input:not([type=range]),.nds-calc select{font:450 var(--base)/1.3 var(--font);background-color:#0c312b;color:white;min-height:48px;margin:0}
+.nds-calc .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nds-calc .card{min-width:0}
+.nds-calc .amount{font-size:clamp(20px,2vw,28px);overflow-wrap:anywhere}
+.nds-calc__btn{font:550 var(--sm)/1.3 var(--font);min-height:46px}
+.nds-calc__btn:disabled{opacity:.55;cursor:not-allowed}
+.nds-calc #error:not([hidden]) ~ :is(#summary,#cards,.nds-calc__table-wrap,#price){display:none}
+.nds-calc__table-wrap{overscroll-behavior-x:contain}
+.nds-calc .nds-calc__head p,.nds-calc .nds-calc__limits,.nds-calc .nds-calc__more{font-size:var(--sm)}
+.nds-calc .nds-calc__limits{max-width:900px}
+.nds-calc__head{max-width:1000px}
+.nds-calc__more a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){
+  .nds-calc .cards{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  body[data-cutaway] #mc-cookie-banner{
+    width:calc(100% - 24px);max-width:none;left:12px;bottom:max(12px,env(safe-area-inset-bottom));
+    padding:12px 14px;font-size:13px;border-radius:13px;line-height:1.34;
+  }
+  body[data-cutaway] #mc-cookie-banner__actions{margin-top:9px}
+  body[data-cutaway] #mc-cookie-banner button{padding:0 10px;flex:1}
+  .lead-step2__form{grid-template-columns:1fr}
+  .nds-calc .nds-calc__grid{grid-template-columns:minmax(0,1fr)}
+}

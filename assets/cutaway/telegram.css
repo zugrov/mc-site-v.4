@@ -1,0 +1,394 @@
+/* The window in the bakery becomes the glass of the tablet. Only the
+   chapter reader sticks, and only while the entire reader fits. */
+.morning-pair{position:relative;overflow:clip;isolation:isolate;background:#0a211e}
+.morning-pair .morning{background:transparent;overflow:visible}
+.morning-pair .sun{transform-origin:0 0;overflow:clip}
+.daylight{position:absolute;inset:0}
+.day-actions{display:flex;gap:.45em 1.65em;align-items:center;flex-wrap:wrap;margin-top:2.1em}
+.day-actions .button{margin:0}
+.to-messenger{font-size:var(--base);color:#fff}
+.to-messenger svg,.tg-skip svg,.in-chat svg{width:1.16em;height:1.16em;transition:transform .38s var(--ease)}
+.to-messenger:hover svg,.tg-skip:hover svg{transform:translateY(3px)}
+.brief-foot{display:flex;align-items:center;justify-content:space-between;column-gap:.75em}
+.in-chat{color:var(--accent);white-space:nowrap}
+.in-chat:hover svg{transform:translate(2px,-2px)}
+.tg-handoff,.tg-hour{font-weight:355;letter-spacing:-.064em;line-height:.96;font-variant-numeric:tabular-nums;white-space:nowrap;color:white}
+.tg-handoff{position:absolute;left:0;top:0;z-index:2;pointer-events:none;font-size:180px;transform-origin:0 0}
+.is-passing:has(>.tg-handoff:not([hidden])) :is(.day time,.tg-hour){opacity:0}
+.is-passing .sun:before{content:"";position:absolute;inset:0;z-index:2;background:#031916;opacity:var(--dimming)}
+.is-passing .sun:after{opacity:calc(1 - var(--dimming))}
+.is-passing .tg-console{opacity:var(--reveal);transform:translateY(var(--lift));pointer-events:none}
+.is-passing.has-panel .tg-console,.is-passing .tg-console:focus-within{pointer-events:auto}
+.is-passing .tg-console:focus-within{opacity:1}
+.is-passing .pause-film:not(:focus-visible){opacity:calc(1 - var(--reveal))}
+.is-passing .tg-lock .tg-date{opacity:var(--reveal)}
+.tg-lock .tg-banner{opacity:var(--notify,1);translate:0 calc(23px * (var(--notify,1) - 1))}
+.tg-lock .tg-banner:focus-visible{opacity:1}
+.tg-lock .tg-date,.tg-lock .tg-hour{opacity:var(--clock-in,1)}
+.tg-demo{position:relative;background:transparent;color:#f2f5ee;--muted:#b8cbc5;--soft:#dce7df;--teal:#94edd6}
+.tg-layout{
+  display:grid;align-content:center;align-items:center;min-height:100svh;
+  padding-block:calc(14px + min(1.5svh,26px)) 14px;
+  grid-template-columns:34% minmax(0,1fr);column-gap:5.2%;row-gap:clamp(16px,2.5svh,36px);
+  grid-template-areas:"title device" "index device" "more foot"
+}
+.tg-layout>*{min-width:0}
+.tg-intro{grid-area:title;align-self:end}
+#tgTitle{font-size:min(var(--title),8.7svh);margin-left:-.045em}
+.tg-guide{display:flex;align-items:center;gap:.6em;margin-top:clamp(12px,2.2svh,28px);font-size:var(--sm);color:var(--muted)}
+.tg-guide svg{display:none;width:1.35em;height:1.35em;color:var(--mint)}
+.tg-rail{height:2px;flex:1;background:#36524c;margin-inline:.3em}
+.tg-rail i{display:block;height:100%;background:var(--mint);transform:scaleX(0);transform-origin:left;transition:transform .24s var(--ease)}
+.tg-counter{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tg-counter b{font-weight:560;color:var(--mint)}
+.tg-demo.is-live .tg-layout{position:sticky;top:0}
+.tg-demo.is-live:after{content:"";display:block;height:var(--run)}
+.tg-marker{position:absolute;left:0;width:0;height:0;pointer-events:none}
+/* On the return trip the navigation bar would cover the top of the glass.
+   Keyboard access to the site navigation stays available. */
+.film-on:has(.tg-demo.is-reading) .sitehead.returned:not(.open):not(:focus-within){
+  transform:translateY(-110%);pointer-events:none
+}
+@media(hover:hover) and (pointer:fine){
+ .tg-guide svg{display:block}
+}
+.tg-index{grid-area:index;display:flex;flex-direction:column;align-self:start;gap:clamp(0px,.45svh,8px)}
+.tg-step{
+  width:100%;position:relative;display:grid;grid-template-columns:1.5em 1fr 1.4em;gap:.83em;
+  min-height:48px;align-items:center;padding:.62em 0;line-height:1.18;text-align:left;color:var(--soft);
+  transition:color .3s
+}
+.tg-step svg{width:1.32em;height:1.32em}
+.tg-step span{display:block}
+.tg-step b{display:block;font-size:clamp(18px,1.45vw,25px);font-weight:510;letter-spacing:-.033em}
+.tg-step small{display:block;margin-top:.28em;font-size:clamp(14px,1.02vw,17px);line-height:1.35;letter-spacing:-.012em}
+.tg-step em{display:none;font-style:normal}
+.tg-step svg:first-child{align-self:start;margin:.04em auto 0 0;color:var(--muted)}
+.tg-step svg:last-child{transition:transform .44s var(--ease),opacity .3s;transform:translateX(-55%);opacity:0}
+.tg-step:is(:focus-visible,[aria-pressed=true]),.tg-step[aria-pressed=true] svg:first-child,.tg-more a{color:var(--mint)}
+.tg-step:is(:focus-visible,[aria-pressed=true]) svg:last-child{opacity:1;transform:translateX(0)}
+.tg-step.is-aimed,.tg-step.is-aimed svg:first-child{color:white}
+.tg-step[aria-pressed=true] small{color:var(--soft)}
+.tg-more{grid-area:more}
+.tg-foot{grid-area:foot;display:flex;align-items:center;gap:1em;justify-content:space-between}
+.tg-skip{flex:none;font-size:var(--sm)}
+.tg-foot small{font-size:var(--sm)}
+.tg-console{grid-area:device}
+
+/* The bezel shifts behind a fixed plane of glass. Unlike moving the
+   whole device this keeps text, touch targets and the film endpoints sharp. */
+.tg-shell{
+  --rim:clamp(17px,1.64vw,30px);--corner:calc(var(--rim)*1.94);
+  position:relative;isolation:isolate;width:100%;height:clamp(453px,min(40.8vw,65svh),760px);
+  padding:calc(var(--rim) + 2px);border-radius:var(--corner);touch-action:pan-y pinch-zoom;
+  --body:clamp(15px,1.12vw,19px);--small:clamp(14px,.98vw,16px);
+  --focus:clamp(28px,2.56vw,48px);--action:44px;
+  color:white;font-size:var(--body);letter-spacing:-.016em;line-height:1.36
+}
+.tg-shell:after{content:"";position:absolute;inset:0;z-index:-1;background:#080d0e;border:2px solid #687b78;border-radius:inherit;pointer-events:none}
+.tg-shell:before{content:"";background:#1d323b;position:absolute;top:calc(2px + var(--rim)*.5);left:50%;transform:translate(-50%,-50%);width:6px;height:6px;border:2px solid #111b1d;border-radius:50%}
+.tg-shell.is-looking:after{
+  transform:translate3d(calc(-5px * var(--look-x)),calc(-3px * var(--look-y)),0);
+  border-color:color-mix(in srgb,#687b78,#c8fff0 calc(-55% * var(--look-y)))
+    color-mix(in srgb,#687b78,#c8fff0 calc(55% * var(--look-x)))
+    color-mix(in srgb,#687b78,#c8fff0 calc(55% * var(--look-y)))
+    color-mix(in srgb,#687b78,#c8fff0 calc(-55% * var(--look-x)))
+}
+.tg-shell.is-looking:before{translate:calc(-3px * var(--look-x)) calc(-1.5px * var(--look-y))}
+.tg-shell.is-looking .tg-still{translate:calc(-11px * var(--look-x)) calc(-5px * var(--look-y));scale:var(--look-scale)}
+.tg-glass,.tg-app,.tg-lock,.tg-still{position:absolute;inset:0;width:100%;height:100%}
+.tg-glass{position:relative;border-radius:calc(var(--corner) - var(--rim));overflow:hidden;isolation:isolate;background:#081917;container:telegram / size}
+.tg-home{position:absolute;bottom:6px;left:42%;width:16%;height:4px;border-radius:4px;background:#dce6e1aa;z-index:2;pointer-events:none}
+.tg-live{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.tg-shell :focus-visible{outline:2px solid #ffda99;outline-offset:-3px}
+.tg-lock{isolation:isolate;background:#051713;display:flex;align-items:center;flex-direction:column;justify-content:center;padding:0 3% 3%;gap:1.1%}
+.tg-still{z-index:-1;object-fit:cover;object-position:62% 54%;opacity:.42}
+.tg-date{font-size:clamp(16px,1.36vw,24px);font-weight:495;letter-spacing:-.024em}
+.tg-hour{display:block;flex:none;font-size:clamp(78px,min(8.55vw,15svh),168px)}
+.tg-banner{
+  display:flex;align-items:center;text-align:left;gap:.95em;min-height:4.8em;margin-top:9%;
+  width:min(86%,29em);border-radius:1.08em;padding:.8em 1em;
+  color:var(--ink);background:#f2f5efee;transition:transform .48s var(--ease),background .35s
+}
+.tg-banner b,.tg-bar b{display:block;font-weight:645;letter-spacing:-.025em;line-height:1.25}
+.tg-banner small,.tg-status{font-size:var(--small);line-height:1.25;display:block;margin-top:.19em;color:#314e47}
+.tg-banner svg{margin-left:auto;width:1.25em;height:1.25em}
+.tg-banner:hover,.tg-banner:focus-visible{transform:translateY(-3px);background:#f8fff8}
+.tg-avatar{width:2.65em;height:2.65em;display:grid;place-items:center;border-radius:50%;flex-shrink:0;background:#fff}
+.tg-avatar img{width:69%;height:auto}
+.tg-tools,.tg-transport,.tg-sectors{display:flex;align-items:center}
+.tg-tools{gap:.35em .82em;justify-content:space-between;flex-wrap:wrap;margin-top:clamp(16px,2.2svh,32px);font-size:var(--sm)}
+.tg-transport{gap:.16em}
+.tg-tools button{min-width:44px;min-height:44px;display:inline-flex;gap:.48em;align-items:center;justify-content:center;line-height:1.1;color:var(--soft);font-weight:500;white-space:nowrap}
+.tg-tools button:hover,.tg-tools button:focus-visible{color:var(--mint)}
+.tg-tools button svg{width:1.27em;height:1.27em}
+.tg-tools .tg-play{min-width:9.87em;background:var(--mint);color:var(--ink);border-radius:3em;padding-inline:1em;transition:background-color .26s}
+.tg-tools .tg-play:hover,.tg-tools .tg-play:focus-visible{background:#e4fae7;color:var(--ink)}
+.tg-play[data-mode=play] svg:first-child{fill:currentColor;stroke:none}
+.tg-play[data-mode=pause] svg:first-child,.tg-play[data-mode=play] svg:nth-child(2){display:none}
+.tg-reset,.tg-next{padding:0 .58em}
+.tg-sectors{gap:.52em}
+.tg-sectors button{padding:.44em .58em;position:relative}
+.tg-sectors button[aria-pressed=true]{color:var(--mint)}
+.tg-sectors button:after{content:"";position:absolute;bottom:2px;left:.58em;right:.58em;height:2px;background:currentColor;transform:scaleX(0);transition:transform .42s var(--ease)}
+.tg-sectors button[aria-pressed=true]:after{transform:scaleX(1)}
+
+/* The demonstration is real HTML. Only its message pane scrolls when the
+   user's font size or a detailed answer exceeds the space on the glass. */
+.tg-app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;background:#122831;--panel:#203941}
+.tg-bar,.tg-compose{display:flex;align-items:center;gap:.86em;background:#1a3039;padding:.62em 1.02em .62em .26em}
+.tg-bar button,.tg-compose button{width:44px;height:44px;display:grid;place-items:center;flex:none;color:var(--teal)}
+.tg-bar .tg-avatar{width:2.46em;height:2.46em;margin-left:-.66em}
+.tg-minute{margin-left:auto;font-variant-numeric:tabular-nums;font-size:var(--small)}
+.tg-status{color:#a8dfd5}
+.tg-chat{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#7abaaa50 transparent;min-height:0;padding:1.35em max(1.35em,6%) 1em;touch-action:pan-y pinch-zoom}
+.tg-reply{width:min(100%,33em);margin:0 auto 0 0}
+.tg-me{margin:0 0 .68em auto;border-radius:1.12em 1.12em .28em 1.12em;max-width:86%;width:fit-content;padding:.63em .92em;background:#116f62;overflow-wrap:anywhere}
+.tg-bubble{background:var(--panel);padding:1.08em 1.25em;border-radius:1.15em 1.15em 1.15em .28em}
+.tg-bubble h3{font-size:1.16em;line-height:1.2;font-weight:590;letter-spacing:-.03em;color:var(--teal);text-wrap:pretty;margin:0 0 .5em}
+.tg-bubble .tg-focus{font-size:var(--focus);font-weight:510;letter-spacing:-.05em;line-height:1.12;font-variant-numeric:tabular-nums;margin:.2em 0 .11em}
+.tg-bubble p:not(.tg-focus){margin:.45em 0}
+.tg-bubble .tg-focus+p{margin:.1em 0 .63em}
+.tg-bubble p:last-child{margin-bottom:0}
+.tg-bubble b,.tg-bubble strong{font-weight:585}
+.tg-line{display:flex;justify-content:space-between;gap:.4em;align-items:baseline;padding:.19em 0;font-variant-numeric:tabular-nums}
+.tg-line b{white-space:nowrap}
+.tg-line span,.tg-matrix>div,.tg-detail small{color:#cee0e5}
+.tg-warn{color:#ffd095}
+.tg-choices{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tg-action{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:var(--action);background:#23464c;border-radius:.55em;padding:.58em .85em;color:#ccfff4;line-height:1.25;font-size:var(--small);font-weight:550;text-align:center;transition:background .23s}
+.tg-action:is(:hover,:focus-visible),.tg-matrix button:is(:hover,:focus-visible),.tg-detail:is(:hover,:focus-visible){background:#325760}
+.tg-matrix>*{display:grid;grid-template-columns:14% 29% 23% 34%;align-items:center;min-height:var(--action);width:100%;font-variant-numeric:tabular-nums;text-align:right}
+.tg-matrix>div{min-height:1.9em;font-size:var(--small)}
+.tg-matrix>button{border-radius:.32em;transition:background .23s}
+.tg-matrix>*>:first-child{text-align:left}
+.tg-detail{display:flex;align-items:center;justify-content:space-between;gap:.5em;width:100%;padding:.65em 0;min-height:var(--action);border-radius:.32em;text-align:left}
+.tg-detail small{display:block;line-height:1.2;margin-top:.18em;font-size:var(--small)}
+.tg-detail strong{flex:none;font-variant-numeric:tabular-nums}
+.tg-invoices .tg-detail{padding:.5em .66em;margin-inline:-.66em;width:calc(100% + 1.32em);transition:background .22s}
+.tg-meter{margin-top:.78em}
+.tg-meter>div:first-child{height:6px;position:relative;background:#416068}
+.tg-meter i{display:block;position:absolute;inset:0;background:var(--teal);transform:scaleX(var(--sum));transform-origin:left;transition:transform .36s var(--ease)}
+.tg-meter i:nth-child(2){background:#85b7b8;transform:scaleX(var(--used))}
+.tg-meter i:nth-child(3){left:var(--cut);background:#ffbe74;transform:scaleX(var(--extra))}
+.tg-meter>div:first-child:after{content:"";position:absolute;left:var(--cut);top:-4px;height:14px;width:2px;background:#f4fffc}
+.tg-meter-caption{display:flex;align-items:baseline;justify-content:space-between;gap:.1em .5em;margin-top:.6em;font-size:var(--small);font-variant-numeric:tabular-nums;color:var(--soft);flex-wrap:wrap}
+.tg-meter-caption b{white-space:nowrap;color:var(--teal)}
+.tg-meter-caption b.tg-warn{color:#ffd095}
+.tg-invoices+.tg-meter{display:none}
+@media(hover:hover) and (pointer:fine) and (min-width:951px){
+ .tg-invoices+.tg-meter{display:block}
+ .tg-invoices .tg-detail.is-inspected{background:#2b4b53}
+ .tg-invoices .tg-excess{display:none}
+}
+.tg-plot{position:relative;display:flex;height:clamp(70px,9svh,109px);gap:1.22%;margin:.86em 0 .54em;align-items:flex-end}
+.tg-plot:after{content:"";position:absolute;bottom:var(--zero);width:100%;left:0;background:#dafffba1;height:1px;pointer-events:none} /* taste-skill-ignore: zero axis separates a cash deficit from a surplus */
+.tg-plot i{position:relative;flex:1;background:#65bfa9;transform-origin:center bottom;transition:background .2s}
+.tg-plot i.below{background:#e4a269;transform-origin:center top}
+.tg-plot i.picked{background:#fff}
+#tgDay{position:absolute;display:block;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;background:none;opacity:0;touch-action:pan-y pinch-zoom}
+.tg-plot:has(:focus-visible){outline:2px solid #ffdb93;outline-offset:3px}
+.tg-caption .tg-line{color:var(--teal);padding:0}
+.tg-compose{gap:.25em;padding:.32em .65em .86em .4em}
+.tg-compose #botInput{background:transparent;border:0;color:#fff;font-size:max(16px,var(--body));padding:.44em .28em;line-height:1.25;height:44px;min-width:0}
+#botInput::placeholder{color:#c2d4da;opacity:1}
+.tg-compose button[type=submit]{background:var(--teal);color:#10302f;border-radius:50%}
+.tg-compose button[type=submit] svg{transform:translate(-1px,1px)}
+.tg-compose button:hover,.tg-back:hover{color:white}
+.tg-compose button[type=submit]:hover{background:white;color:#10302f}
+
+/* The last chapter leaves the messenger for an actual three-sheet ledger. */
+.tg-shell[data-screen=desk]{--teal:var(--accent);--accent:#006453}
+[data-screen=desk] .tg-app{background:#f5f6f1;color:var(--ink);--panel:transparent;--muted:#405d55;padding-bottom:14px}
+[data-screen=desk] .tg-bar{background:#dfece4}
+[data-screen=desk] .tg-status,[data-screen=desk] .tg-line span{color:#345b52}
+[data-screen=desk] .tg-back:hover{color:var(--ink)}
+[data-screen=desk] .tg-home{background:#2f524c9e}
+[data-screen=desk] .tg-chat{padding:0 max(1.35em,7%) .5em;scrollbar-color:#00645355 transparent}
+[data-screen=desk] .tg-reply{margin:0;width:100%}
+.tg-views{display:flex;justify-content:space-between;gap:1em}
+.tg-views button.tg-action{border-radius:0;color:#3d5a54;background:none;font-size:var(--body);padding-inline:.1em}
+.tg-views button.tg-action[aria-pressed=true]{color:var(--accent);border-bottom:2px solid;font-weight:620}
+.tg-views button.tg-action:hover{background:#e2ede5}
+[data-screen=desk] .tg-bubble{padding:1em 0 .65em}
+[data-screen=desk] .tg-bubble h3{color:var(--ink)}
+[data-screen=desk] .tg-line{padding-block:.25em}
+[data-screen=desk] .tg-line:last-child b{font-weight:650}
+[data-screen=desk] .tg-warn{color:#a03e24}
+[data-screen=desk] .tg-plot:after{background:#2b5247a8}
+[data-screen=desk] .tg-plot i{background:#409581}
+[data-screen=desk] .tg-plot i.below{background:#cd6444}
+[data-screen=desk] .tg-plot i.picked{background:#11342c}
+[data-screen=desk] .tg-plot i.below.picked{background:#873418}
+[data-screen=desk] .tg-choices button{background:var(--accent);color:white;border-radius:.32em}
+[data-screen=desk] .tg-choices [data-tg=export]{color:var(--accent);background:#d9ebe3}
+[data-screen=desk] .tg-choices button:hover{color:white;background:var(--ink)}
+[data-screen=desk] :focus-visible,[data-screen=desk] .tg-plot:has(:focus-visible){outline-color:#935522}
+.tg-pnl{width:100%;border-collapse:collapse;text-align:right;font-size:var(--body);font-variant-numeric:tabular-nums}
+.tg-pnl th,.tg-pnl td{padding:.42em 0;white-space:nowrap;font-weight:440}
+.tg-pnl th:first-child{text-align:left}
+.tg-pnl thead th{font-size:var(--small);color:var(--muted)}
+.tg-pnl tbody tr:last-child>*{font-weight:655;color:var(--accent)}
+.tg-pnl tbody tr:nth-child(odd):not(:last-child){background:#e6eee7}
+@media(max-height:780px),(max-width:1200px){
+ [data-screen=desk] .tg-bubble{padding:.65em 0 .26em}
+ .tg-pnl th,.tg-pnl td{padding:.32em 0}
+}
+
+@media(min-width:951px) and (max-height:780px),(min-width:951px) and (min-aspect-ratio:19/10){
+ .tg-layout{padding-block:calc(10px + .5svh) 10px;row-gap:1.6svh}
+ .tg-step{padding:.41em 0;font-size:clamp(15px,2.12svh,18px)}
+ .tg-step b{font-size:clamp(17px,2.56svh,23px)}
+ .tg-step small{font-size:clamp(14px,1.85svh,17px)}
+ .tg-shell{--body:clamp(15px,2svh,18px);--focus:clamp(27px,4svh,40px)}
+ .tg-chat{padding-block:.8em}
+ .day-actions{margin-top:1.62em}
+}
+@media(max-width:1200px) and (min-width:951px){
+ .tg-layout{column-gap:3%;grid-template-columns:36% minmax(0,1fr)}
+ .tg-step{grid-template-columns:1.4em 1fr;gap:.72em;padding-block:.6em}
+ .tg-step svg:last-child,.tg-reset span{display:none}
+ .tg-shell{height:clamp(465px,min(48.4vw,75svh),540px)}
+ .tg-foot{align-items:start}
+ .tg-tools{column-gap:.3em}
+ .tg-sectors{gap:.08em}
+ .tg-chat{padding:1em}
+ #tgTitle{font-size:min(var(--title),6vw)}
+ .tg-guide{gap:.48em}
+}
+@media(min-width:951px) and (max-width:1040px){
+ .tg-guide svg{display:none}
+}
+@media(min-width:951px) and (max-width:1200px) and (max-height:780px){
+ .tg-step{padding-block:.36em}
+ .tg-index{gap:.32svh}
+}
+@media(max-width:1100px),(max-height:690px){
+ .tg-bar{padding-block:.34em}
+ .tg-chat{padding-block:.76em}
+ .tg-bubble{padding:.86em 1em}
+ .tg-compose{padding-top:.22em;padding-bottom:.75em}
+}
+@media(max-width:950px){
+ .tg-layout{
+   padding-block:clamp(34px,5.2svh,58px) clamp(30px,4svh,48px);min-height:0;
+   grid-template-columns:minmax(0,1fr) auto;max-width:690px;column-gap:1em;row-gap:18px;
+   grid-template-areas:"title title" "index index" "device device" "more foot" "note note"
+ }
+ #tgTitle{font-size:min(var(--title),9.8vw);letter-spacing:-.058em;line-height:1.09;white-space:nowrap}
+ #tgTitle br{display:none}
+ .tg-guide{display:none}
+ .tg-index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 .38em}
+ .tg-step{display:flex;min-height:44px;padding:.68em .16em;justify-content:center;gap:.35em;line-height:1.13;letter-spacing:-.02em}
+ .tg-step b,.tg-step small,.tg-step svg:last-child{display:none}
+ .tg-step em{display:block;font-weight:515;font-size:clamp(14px,3.7vw,17px)}
+ .tg-step svg:first-child{display:block;width:1.12em;height:1.12em;align-self:center;margin:0}
+ .tg-step[aria-pressed=true]{background:#1c4139;color:var(--mint);border-radius:.35em}
+ .tg-console{width:100%}
+ .tg-shell{height:clamp(452px,55svh,555px)}
+ .tg-foot{display:contents}
+ .tg-foot small{grid-area:note;max-width:33em;line-height:1.35}
+ .tg-more,.tg-skip{font-size:var(--base)}
+ .tg-skip{grid-area:foot;justify-self:end}
+ .tg-tools{margin-top:13px;font-size:15px}
+ .tg-sectors{gap:0}
+ .tg-tools .tg-play{min-width:9.66em}
+ .tg-chat{padding-inline:1em}
+ .tg-hour{font-size:clamp(76px,15vw,117px)}
+ .tg-still{object-position:81% 50%}
+}
+@media(max-width:760px),(max-width:950px) and (orientation:portrait){
+ .day-actions{margin:1.65em 0 0;align-items:start;flex-direction:column;gap:.72em}
+ .day-actions .button{margin:0}
+ .morning .wrap:has(#brief[hidden]){padding-bottom:2.45em}
+ .morning>.pause-film{bottom:2.5em}
+ .to-messenger{font-size:16px}
+ .brief-foot{gap:.32em}
+ .brief-foot .line{gap:.32em}
+ .in-chat{padding-inline:.36em}
+}
+@media(max-width:710px){
+ .tg-reset span{display:none}
+ .tg-sectors button{padding-inline:.45em}
+}
+/* Fit every branch and the next action above the composer, including on a
+   short laptop. Scale the free space with the real screen, never the type. */
+@media(min-width:571px){
+ .tg-shell{min-height:calc(321px + 9.5em + 2 * var(--rim))}
+ @container telegram (height < calc(357px + 11em)){
+  .tg-bar{padding-block:.34em}
+  .tg-compose{padding-block:.18em .8em}
+  .tg-chat{padding-block:.49em}
+  .tg-me{padding-block:.5em;margin-bottom:.42em}
+  .tg-bubble{padding-block:.74em}
+  [data-screen=points] .tg-bubble{padding-block:.58em .16em}
+  [data-screen=points] h3{margin-bottom:.23em}
+  .tg-matrix>div{min-height:1.56em}
+  .tg-invoices .tg-detail{padding-block:.41em}
+  .tg-meter{margin-top:.64em}
+ }
+}
+@media(max-width:570px){
+ .tg-layout{row-gap:9px;column-gap:.38em;padding-block:2.9svh 2.3svh}
+ .tg-shell{--rim:11px;--corner:29px;--body:14px;--small:14px;--focus:28px;height:clamp(478px,53.8svh,510px)}
+ .tg-shell:before{width:4px;height:4px;border-width:1px}
+ .tg-bar{gap:.32em;padding:.27em .78em .27em 0}
+ .tg-bar .tg-avatar{width:2.16em;height:2.16em;margin-left:-.72em;margin-right:.16em}
+ [data-screen=desk] .tg-chat{padding:0 .88em .36em}
+ .tg-views{gap:.4em}
+ .tg-pnl thead th{font-size:13px}
+ .tg-status{margin-top:0}
+ .tg-chat{padding:.56em .6em}
+ .tg-bubble{padding:.78em .88em}
+ .tg-bubble h3{font-size:1.09em}
+ .tg-action{padding:.5em .65em}
+ .tg-matrix>div{font-size:13px;letter-spacing:-.03em;min-height:1.58em}
+ [data-screen=points] .tg-chat{padding-block:.4em}
+ [data-screen=points] h3{margin-bottom:.26em}
+ [data-screen=points] .tg-bubble{padding-block:.58em .2em}
+ [data-screen=why] .tg-me{padding-block:.49em;margin-bottom:.41em}
+ .tg-detail{padding-block:.7em}
+ .tg-detail b,.tg-detail strong{font-size:14px}
+ .tg-detail small{font-size:13px}
+ .tg-compose{padding-inline:.14em .5em;gap:0}
+ .tg-compose #botInput{font-size:16px;padding:.25em}
+ .tg-date{font-size:16px}
+ .tg-lock{gap:2%;padding:0 1.8% 4%}
+ .tg-banner{width:93%;padding:.8em .7em;gap:.58em;margin-top:18%}
+ .tg-banner .tg-avatar{width:2.43em;height:2.43em}
+ .tg-banner small{font-size:13px}
+ .tg-tools{margin-top:10px;gap:2px}
+ .tg-reset span{display:inline}
+ .tg-transport,.tg-sectors{width:100%;justify-content:space-between}
+ .tg-transport .tg-reset{padding-right:.46em}
+ .tg-transport .tg-play{min-height:46px;min-width:9.8em}
+ .tg-sectors button{flex:1;padding:.4em}
+ .tg-step svg:first-child{display:none}
+ .tg-sectors button:after{bottom:3px}
+ .tg-skip,.tg-more{font-size:14px}
+ .tg-skip,.tg-more .line{gap:.36em}
+ .tg-foot small{font-size:14px}
+}
+@media(max-width:379px){
+ .tg-shell{--rim:9px;--corner:24px}
+ [data-screen=desk] .tg-chat{padding-inline:.64em}
+ .tg-pnl{font-size:13px}
+ .tg-pnl thead th{font-size:12px}
+ .tg-chat{padding-inline:.42em}
+ .tg-bubble{padding-inline:.7em}
+ .tg-matrix>div{font-size:12px}
+ .tg-choices:has(>:nth-child(2):last-child){display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr)}
+ .tg-choices:has(>:nth-child(2):last-child) button{padding-inline:.32em}
+ .tg-reset span,.tg-banner svg,.brief-foot .in-chat svg,.tg-minute{display:none}
+ .tg-transport .tg-play{flex:1}
+ .tg-transport{gap:.3em}
+ .tg-skip svg,.tg-more svg{display:none}
+ .tg-skip,.tg-more a{text-decoration:underline;text-underline-offset:4px;text-align:right}
+ .tg-more a{text-align:left}
+ .tg-hour{font-size:68px}
+}
+@media(max-width:350px){
+ #brief .brief-foot .arr{display:none}
+ .tg-matrix>div{line-height:1.1}
+ .tg-matrix>*{grid-template-columns:14% 28% 24% 34%}
+}

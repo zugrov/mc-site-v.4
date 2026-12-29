@@ -187,6 +187,9 @@
       ? 'Аналитика — после согласия. '
       : 'Яндекс Метрика и рекламные пиксели включаются только после '
         + 'согласия. Выбор запоминается на этом устройстве. ';
+    if (document.body.hasAttribute('data-cutaway')) {
+      consentText = 'Метрика и рекламные пиксели работают только с вашего согласия. ';
+    }
     banner.innerHTML = ''
       + '<p>' + consentText
       + '<a href="/privacy">Политика обработки персональных данных</a>.</p>'
@@ -195,6 +198,17 @@
       + '<button type="button" data-consent="declined">Отклонить</button>'
       + '</div>';
 
+    // On a small screen the lower edge of the opening scene is interactive.
+    // Leave the business selector free without implying consent on scroll.
+    function positionNotice() {
+      banner.classList.toggle('on-cover', window.scrollY < window.innerHeight * 0.85);
+    }
+    if (document.body.matches('.front[data-cutaway]')) {
+      positionNotice();
+      window.addEventListener('scroll', positionNotice, { passive: true });
+      window.addEventListener('resize', positionNotice);
+    }
+
     banner.addEventListener('click', function (event) {
       var button = event.target.closest('[data-consent]');
       if (!button) {
@@ -202,6 +216,8 @@
       }
       var value = button.getAttribute('data-consent');
       writeConsent(value);
+      window.removeEventListener('scroll', positionNotice);
+      window.removeEventListener('resize', positionNotice);
       banner.remove();
       if (value === 'accepted') {
         enableTrackers();

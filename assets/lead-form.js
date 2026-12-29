@@ -390,12 +390,13 @@
       '<h3 class="lead-thankyou__title">' + title + '</h3>' +
       '<p class="lead-thankyou__text">' + text + '</p>' +
       digestNote +
-      '<p class="lead-thankyou__id">Номер вашей заявки: <strong>' + leadId + '</strong></p>' +
+      '<p class="lead-thankyou__id">Номер вашей заявки: <strong></strong></p>' +
       (isPremium ? '' : '<p class="lead-thankyou__text">Пока ждёте звонка, вы можете:</p>') +
       '<ul class="lead-thankyou__list">' + extra + '</ul>' +
       '<div class="lead-step2" data-step2></div>' +
       '</div>';
 
+    container.querySelector('.lead-thankyou__id strong').textContent = leadId;
     renderStep2(container.querySelector('[data-step2]'), leadId);
   }
 
@@ -446,6 +447,13 @@
       '</form>';
 
     var enrichForm = container.querySelector('[data-enrich-form]');
+    enrichForm.method = 'post';
+    enrichForm.classList.add('ym-hide-content');
+    enrichForm.querySelectorAll('.form-group').forEach(function (group) {
+      var field = group.querySelector('select');
+      field.id = 'enrich-' + field.name;
+      group.querySelector('label').htmlFor = field.id;
+    });
     var enrichSubmit = enrichForm.querySelector('[type="submit"]');
     var enrichStatus = container.querySelector('[data-enrich-status]');
 
@@ -497,9 +505,52 @@
     });
   }
 
+  // The single-page form and the three-step interview have different
+  // navigation, but share attribution, delivery, goals and enrichment.
+  function submitLead(form, overrides) {
+    var payload = Object.assign(collectFormData(form), overrides);
+    TRACKING_KEYS.forEach(function (key) {
+      var limit = key === 'landing_url' || key === 'referrer' ? 2000 : key === 'utm_term' ? 500 : 200;
+      if (typeof payload[key] === 'string') payload[key] = payload[key].slice(0, limit);
+    });
+    if (!payload.client_id) payload.client_id_missing = true;
+
+    return fetch(API_LEAD, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+      .then(function (response) {
+        return response.json().then(function (data) {
+          if (!response.ok || data.status !== 'ok' || !data.lead_id) {
+            throw new Error(data.message || ERROR_MESSAGES.server);
+          }
+          return data.lead_id;
+        });
+      })
+      .then(function (leadId) {
+        var isPremium = form.dataset.product === 'premium';
+        var wrap = form.closest('.cta-form__form-wrap') || form.parentElement;
+        renderThankYou(wrap, leadId, isPremium);
+        reachGoal('lead_submit');
+        reachVkGoal('lead_submit');
+        if (isPremium) reachGoal('premium_lead_submit');
+        return wrap;
+      });
+  }
+
   function bindForm(form) {
     form.dataset.loadedAt = String(Date.now());
     initTracking(form);
+
+    if (form.dataset.stepped !== undefined) {
+      // site.js owns the intermediate steps. Do not bind a second submit
+      // handler or the first "Далее" could send a partial lead.
+      form.addEventListener('focusin', function () { reachGoal('form_start'); }, { once: true });
+      form.addEventListener('mc:form-error', function () { reachGoal('form_error'); });
+      form.submitLead = function (fields) { return submitLead(form, fields); };
+      return;
+    }
 
     var contactField = qs(form, '[name="contact"]');
     if (contactField) {
@@ -554,30 +605,7 @@
         submitBtn.textContent = 'Отправляем...';
       }
 
-      var payload = collectFormData(form);
-
-      fetch(API_LEAD, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-        .then(function (response) {
-          return response.json().then(function (data) {
-            return { ok: response.ok, data: data };
-          });
-        })
-        .then(function (result) {
-          if (!result.ok || result.data.status !== 'ok') {
-            throw new Error(result.data.message || ERROR_MESSAGES.server);
-          }
-
-          reachGoal('lead_submit');
-          reachVkGoal('lead_submit');
-          var isPremium = form.dataset.product === 'premium';
-          if (isPremium) reachGoal('premium_lead_submit');
-          var wrap = form.closest('.cta-form__form-wrap') || form.parentElement;
-          renderThankYou(wrap, result.data.lead_id, isPremium);
-        })
+      submitLead(form)
         .catch(function (error) {
           reachGoal('form_error');
           var message = error.message || ERROR_MESSAGES.server;

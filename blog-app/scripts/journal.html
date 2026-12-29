@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico?v=20261130" sizes="48x48">
+<link rel="icon" href="/assets/favicon-32.png?v=20261130" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-16.png?v=20261130" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=20261130">
+<!--journal-head-->
+<link rel="preload" as="font" type="font/woff2" crossorigin="" href="/assets/cutaway/onest.woff2">
+<link rel="stylesheet" href="/assets/cutaway/site.css?v=5fd8e7b8dd15">
+
+<link rel="stylesheet" href="/assets/cutaway/production.css?v=f0d45065c756">
+<script defer="" src="/assets/cookie-consent.js?v=3b08624cb03b"></script>
+<script defer="" src="/assets/lead-form.js?v=13f3dac9cd08"></script>
+<script defer="" src="/assets/cutaway/gsap.min.js?v=a54d1eac0991"></script>
+<script defer="" src="/assets/cutaway/ScrollTrigger.min.js?v=a3c80b659767"></script>
+<script defer="" src="/assets/cutaway/lenis.min.js?v=6cda2b1ace4a"></script>
+<script defer="" src="/assets/cutaway/site.js?v=82a55d560169"></script>
+
+</head>
+<body id="top" class="inner {{journal-class}}" data-cutaway=""><a class="skip" href="#main">К содержанию</a>
+ <header class="sitehead" id="siteHeader"><div class="wrap nav"><a class="brand" href="/#top" aria-label="Maxima Consulting, главная"><img src="/assets/cutaway/sign.png" width="48" height="48" alt=""><span><b>maxima</b> consulting</span></a>
+<nav id="menu" aria-label="Главное меню">
+<a href="/#services">Услуги и цены</a><a href="/#simulator">А если у меня?</a><a class="extra" href="/#case">Кейс</a><a href="/#about">Обо мне</a><a href="/#journal" class="nav-journal">Журнал</a><a href="/#premium">Premium</a><a class="extra" href="/premium/">Maxima Premium</a><a class="extra" href="/blog/">Статьи</a><a class="extra" href="/gajdy">Гайды</a>
+<a class="extra" href="/#process">Как работаем</a><a class="extra" href="#contact">Связаться <svg class="arr" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20 20 4M4 4h16v16"></path></svg></a>
+</nav><a class="connect" href="#contact">Связаться <svg class="arr" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20 20 4M4 4h16v16"></path></svg></a>
+<button id="menuButton" type="button" aria-label="Открыть меню" aria-controls="menu" aria-expanded="false"><i></i><i></i></button></div></header>
+<main id="main"><!--journal-content-->
+<section id="contact" class="contact dark"><div class="wrap split pad" id="request">
+ <div><h2>Разберём ваш бизнес?</h2><p class="lead">На первой встрече обсудим задачу и решим, с каких цифр начать. 30 минут, бесплатно.</p><div class="direct"><a href="tel:+79808488480">+7 980 848-84-80</a><a href="https://t.me/maxima_com" target="_blank" rel="noopener" data-tg-source="blog">@maxima_com <svg class="arr" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20 20 4M4 4h16v16"></path></svg></a></div><p data-legal="requisites_line" class="requisites">Зугров Максим Евгеньевич, плательщик НПД, ИНН 690808516657</p></div>
+ <div class="dialogue" data-ui=""><form id="lead" data-topic="" novalidate="" method="post" action="/api/lead" data-lead-form="" data-stepped="" class="ym-hide-content">
+ <input type="text" name="middle_name" autocomplete="off" tabindex="-1" hidden="">
+<input type="hidden" name="utm_source">
+<input type="hidden" name="utm_medium">
+<input type="hidden" name="utm_campaign">
+<input type="hidden" name="utm_content">
+<input type="hidden" name="utm_term">
+<input type="hidden" name="utm_campaign_name">
+<input type="hidden" name="yclid">
+<input type="hidden" name="client_id">
+<input type="hidden" name="landing_url">
+<input type="hidden" name="referrer">
+<input type="hidden" name="client_id_missing">
+ <div class="stepnote"><span id="counter" aria-live="polite">Шаг 1 из 3</span><div class="meter" aria-hidden="true"><i></i></div></div>
+ <fieldset><legend>Что хотите выяснить?</legend><textarea aria-label="Главный вопрос" name="question" required="" minlength="10" maxlength="500" rows="3" placeholder="Например, можно ли открыть вторую точку без кредита?"></textarea>
+ <div class="suggest"><button type="button"> <svg class="arr" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20 20 4M4 4h16v16"></path></svg><span>Куда уходит прибыль?</span></button><button type="button"> <svg class="arr" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20 20 4M4 4h16v16"></path></svg><span>Хватит ли денег на рост?</span></button><button type="button"> <svg class="arr" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20 20 4M4 4h16v16"></path></svg><span>Сколько можно вывести?</span></button></div></fieldset>
+ <fieldset hidden=""><legend>О вашем бизнесе</legend><div class="fields"><label>Роль в компании
+                  <select id="role" name="role" required="">
+                    <option value="">Выберите</option>
+                    <option value="owner">Собственник</option>
+                    <option value="ceo">Генеральный директор</option>
+                    <option value="cfo">Финансовый директор</option>
+                    <option value="coo">Операционный директор</option>
+                    <option value="other">Другое</option>
+                  </select>
+                </label><label>Отрасль
+                  <select id="industry" name="industry" required="">
+                    <option value="">Выберите</option>
+                    <option value="trade">Торговля/опт-розница</option>
+                    <option value="ecommerce">E-commerce/маркетплейсы</option>
+                    <option value="production">Производство</option>
+                    <option value="services">Услуги</option><option value="clinic">Медицинская клиника</option><option value="dentistry">Стоматология</option>
+                    <option value="local_services">Локальные сервисы</option>
+                    <option value="construction">Строительство</option>
+                    <option value="other">Другое</option>
+                  </select>
+                </label><label>Диапазон выручки
+                  <select id="revenue" name="revenue" required="">
+                    <option value="">Выберите</option>
+                    <option value="under_20">до 20 млн ₽</option>
+                    <option value="20_60">20–60 млн ₽</option>
+                    <option value="60_150">60–150 млн ₽</option>
+                    <option value="150_500">150–500 млн ₽</option>
+                    <option value="over_500">свыше 500 млн ₽</option>
+                    <option value="unknown">затрудняюсь ответить</option>
+                  </select>
+                </label><label>Срочность
+                  <select id="urgency" name="urgency" required="">
+                    <option value="">Выберите</option>
+                    <option value="urgent">Срочно (нужно решение на этой неделе)</option>
+                    <option value="month">В течение месяца</option>
+                    <option value="not_urgent">Не срочно</option>
+                    <option value="researching">Изучаю рынок</option>
+                  </select>
+                </label></div></fieldset>
+ <fieldset hidden=""><legend>Как с вами связаться?</legend><div class="fields"><label>Ваше имя<input name="name" required="" autocomplete="given-name" placeholder="Имя" maxlength="60"></label><label>Телефон или Telegram<input name="contact" required="" placeholder="+7 или @username" maxlength="60" autocomplete="tel"></label></div>
+ <label class="checkbox-label"><input type="checkbox" name="consent_pdn" required=""><span>Согласен(на) на обработку персональных данных в соответствии с <a href="/privacy" target="_blank" rel="noopener">Политикой обработки персональных данных</a> *</span></label><label class="checkbox-label"><input type="checkbox" name="consent_marketing"> <span>Согласен(на) получать информационные и рекламные сообщения об услугах maxima consulting. Необязательно, на отправку заявки не влияет.</span></label>
+ </fieldset>
+ <p class="error" role="alert"></p><div class="actions"><button type="button" data-back="" hidden="">Назад</button><button class="button" id="next" type="submit" disabled=""><span>Далее</span> <svg class="arr" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20 20 4M4 4h16v16"></path></svg></button></div></form><noscript><p>Чтобы отправить заявку, включите JavaScript или свяжитесь с нами по телефону или в Telegram.</p></noscript>
+
+ </div></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-top"><a class="brand" href="/#top" aria-label="Maxima Consulting, главная"><img src="/assets/cutaway/sign.png" width="48" height="48" alt=""><span><b>maxima</b> consulting</span></a><div><a href="/uslugi">Все услуги</a><a href="/#case">Кейс</a><a href="/#about">Обо мне</a><a href="/#process">Как работаем</a></div><div><a href="/premium/">Maxima Premium</a><a href="/gajdy">Гайды</a><a href="/blog/">Статьи</a><a href="/#faq">Вопросы</a></div><div><a href="https://t.me/maxima_cfo">Telegram-канал</a><a href="https://vk.com/maxima_consulting">ВКонтакте</a><a href="https://tenchat.ru/maxima_CFO">TenChat</a><a href="https://max.ru/se14042176_biz">MAX</a></div><a href="#top" class="up" aria-label="Наверх"> <svg class="arr" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20 20 4M4 4h16v16"></path></svg></a></div>
+<div class="fine"><span>© 2026 Maxima Consulting</span><span>Цены указаны для ознакомления и не являются офертой.</span><a href="/nda.html" target="_blank" rel="noopener">NDA</a><a href="/privacy" target="_blank" rel="noopener">Политика обработки данных</a></div>
+</div></footer>
+</body>
+</html>

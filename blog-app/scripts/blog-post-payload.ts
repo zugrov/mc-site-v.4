@@ -1,6 +1,6 @@
 import React from "react";
 import { renderToString } from "react-dom/server";
-import { mdxComponents } from "../src/lib/mdx-components";
+import { mdxComponents, scorecardComponents } from "../src/lib/mdx-components";
 import type { TocItem } from "../src/components/blog/TableOfContents";
 import type { BlogPostPayload } from "../src/types/global";
 import type { PostSummary } from "../shared/blog-types";
@@ -50,8 +50,10 @@ export async function buildBlogPostPayload(
 
   const toc = extractToc(post.content);
   const Content = post.mdxModule;
+  const components = slug === "10-priznakov-narisovannye-cifry-v-otchetah"
+    ? scorecardComponents : mdxComponents;
   let bodyHtml = renderToString(
-    React.createElement(Content, { components: mdxComponents }),
+    React.createElement(Content, { components }),
   );
   bodyHtml = addHeadingIds(bodyHtml, toc);
 

@@ -8,84 +8,85 @@ const contentDir = path.join(repoRoot, "content", "blog");
 
 type UrlEntry = { loc: string; lastmod: string; priority: string; changefreq: string };
 
+const cutawayRelease = "2026-12-29";
 const staticPages: UrlEntry[] = [
-  { loc: "https://maxima-consulting.ru/", lastmod: "2026-09-16", changefreq: "monthly", priority: "1.0" },
+  { loc: "https://maxima-consulting.ru/", lastmod: cutawayRelease, changefreq: "monthly", priority: "1.0" },
   {
     loc: "https://maxima-consulting.ru/financial-diagnostics",
-    lastmod: "2026-09-26",
+    lastmod: cutawayRelease,
     changefreq: "monthly",
     priority: "0.9",
   },
   {
     loc: "https://maxima-consulting.ru/nds-2026",
-    lastmod: "2026-09-26",
+    lastmod: cutawayRelease,
     changefreq: "monthly",
     priority: "0.9",
   },
   {
     loc: "https://maxima-consulting.ru/uslugi",
-    lastmod: "2026-09-26",
+    lastmod: cutawayRelease,
     changefreq: "monthly",
     priority: "0.9",
   },
   {
     loc: "https://maxima-consulting.ru/upravlenchesky-uchet",
-    lastmod: "2026-09-26",
+    lastmod: cutawayRelease,
     changefreq: "monthly",
     priority: "0.85",
   },
   {
     loc: "https://maxima-consulting.ru/finansovaya-model",
-    lastmod: "2026-09-26",
+    lastmod: cutawayRelease,
     changefreq: "monthly",
     priority: "0.85",
   },
   {
     loc: "https://maxima-consulting.ru/nalogovaya-optimizatsiya",
-    lastmod: "2026-09-26",
+    lastmod: cutawayRelease,
     changefreq: "monthly",
     priority: "0.85",
   },
   {
     loc: "https://maxima-consulting.ru/cfo-light",
-    lastmod: "2026-09-26",
+    lastmod: cutawayRelease,
     changefreq: "monthly",
     priority: "0.85",
   },
   {
     loc: "https://maxima-consulting.ru/advisory-dlya-sobstvennika",
-    lastmod: "2026-09-26",
+    lastmod: cutawayRelease,
     changefreq: "monthly",
     priority: "0.85",
   },
   {
     loc: "https://maxima-consulting.ru/gajdy",
-    lastmod: "2026-10-05",
+    lastmod: cutawayRelease,
     changefreq: "monthly",
     priority: "0.85",
   },
   {
     loc: "https://maxima-consulting.ru/blog/",
-    lastmod: "2026-09-16",
+    lastmod: cutawayRelease,
     changefreq: "weekly",
     priority: "0.85",
   },
   {
     loc: "https://maxima-consulting.ru/gde-biznes-teryaet-dengi",
-    lastmod: "2026-12-16",
+    lastmod: cutawayRelease,
     changefreq: "monthly",
     priority: "0.85",
   },
   {
     loc: "https://maxima-consulting.ru/nds-2026-podgotovka",
-    lastmod: "2026-12-16",
+    lastmod: cutawayRelease,
     changefreq: "monthly",
     priority: "0.85",
   },
   {
     // Решение владельца 16.12.2026: страница индексируется, noindex снят.
     loc: "https://maxima-consulting.ru/premium/",
-    lastmod: "2026-12-16",
+    lastmod: cutawayRelease,
     changefreq: "monthly",
     priority: "0.8",
   },

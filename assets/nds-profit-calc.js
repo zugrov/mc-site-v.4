@@ -38,6 +38,7 @@
         return v[id] > 100;
       });
       $("error").hidden = !invalid;
+      $("csv").disabled = invalid;
       if (invalid) {
         $("error").textContent = "Проверьте ввод: суммы должны быть неотрицательными, "
           + "ставки и доля вычета — от 0 до 100%.";
