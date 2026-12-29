@@ -853,11 +853,13 @@ h1 em, h2 em, blockquote em {
 .pay-card .warn { color: var(--warn); }
 .b-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .b-actions button, .kb button, .q-chips button {
-  padding: 7px 10px;
+  /* Экран iPad масштабируется (~0.66), поэтому 18 px дают ~12 px на экране — вровень с текстом сообщений. */
+  padding: 10px 16px;
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--accent-light);
-  font-size: 12px;
+  font-size: 18px;
+  font-weight: 500;
 }
 .kb, .q-chips, .input-bar { padding: 6px 8px; border-top: 1px solid var(--line-soft); }
 .kb { display: grid; grid-template-columns: 1fr 1fr; }
@@ -1397,7 +1399,7 @@ blockquote p { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spac
   .b-actions button, .kb button, .q-chips button {
     min-height: calc(24px / var(--k));
     padding: calc(7px / var(--k)) calc(10px / var(--k));
-    font-size: calc(12px * var(--dyn));
+    font-size: calc(13.5px * var(--dyn));
   }
   .kb, .q-chips, .input-bar { padding: calc(6px / var(--k)) calc(8px / var(--k)); }
   .input-bar input { min-height: calc(44px / var(--k)); padding: calc(8px / var(--k)) calc(10px / var(--k)); }
@@ -1482,4 +1484,17 @@ body.premium.has-sticky #mc-cookie-banner {
 }
 @media (prefers-reduced-motion: reduce) {
   .feat p { transition: none; }
+}
+
+/* 29.12 (2): ритм секций, FAQ, футер. */
+.compare-state.is-mid { color: #8a6a1f; }
+/* Соседние секции одного фона: 140 + 140 px давали «дыру» ~280 px. */
+#case + #pricing, #faq + #founder { padding-top: clamp(40px, 4vw, 64px); }
+#case, #faq { padding-bottom: clamp(64px, 7vw, 104px); }
+/* Крупный h2 FAQ упирался в первый вопрос. */
+#faq .faq-list { margin-top: clamp(28px, 3vw, 48px); }
+/* Футер: на мыши тап-цель 44 px не нужна, ссылки стоят плотнее; на тач-экранах 44 px остаются. */
+@media (hover: hover) and (pointer: fine) {
+  .footer-grid > div { gap: 2px; }
+  .footer-grid a { min-height: 32px; }
 }

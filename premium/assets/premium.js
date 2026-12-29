@@ -231,21 +231,28 @@
       var next = Math.min(0.92, Math.max(0.08, ratio));
       root.style.setProperty('--split', (next * 100) + '%');
       handle.setAttribute('aria-valuenow', String(Math.round(next * 100)));
-      var line = root.getBoundingClientRect().left + root.getBoundingClientRect().width * next;
-      var mostlyAfter = next >= 0.5;
-      rows.forEach(function (row) {
-        var box = row.getBoundingClientRect();
-        var after = box.left + box.width / 2 < line;
+      // Строки переключаются по очереди сверху вниз, а не все разом на середине:
+      // порог i-й строки — от 18 % до 78 % хода ручки.
+      var count = rows.length;
+      var afterCount = 0;
+      rows.forEach(function (row, index) {
+        var threshold = count > 1 ? 0.18 + (0.6 * index) / (count - 1) : 0.5;
+        var after = next >= threshold;
+        if (after) afterCount += 1;
         row.classList.toggle('is-after', after);
         var value = row.querySelector('.compare-val');
         if (!value) return;
         value.textContent = row.getAttribute(after ? 'data-after' : 'data-before');
       });
+      var mostlyAfter = afterCount * 2 >= count;
       var state = root.querySelector('.compare-state');
       if (state) {
-        var label = mostlyAfter ? 'После: первый месяц' : 'До подключения';
+        var label = afterCount === 0 ? 'До подключения'
+          : afterCount === count ? 'После: первый месяц'
+          : 'Подключаем: ' + afterCount + ' из ' + count;
         if (state.textContent !== label) state.textContent = label;
-        state.classList.toggle('is-after', mostlyAfter);
+        state.classList.toggle('is-after', afterCount === count);
+        state.classList.toggle('is-mid', afterCount > 0 && afterCount < count);
       }
       var switcher = document.querySelector('.compare-switch');
       if (!switcher) return;
