@@ -231,16 +231,29 @@
       var next = Math.min(0.92, Math.max(0.08, ratio));
       root.style.setProperty('--split', (next * 100) + '%');
       handle.setAttribute('aria-valuenow', String(Math.round(next * 100)));
-      var line = root.getBoundingClientRect().left + root.getBoundingClientRect().width * next;
-      var mostlyAfter = next >= 0.5;
-      rows.forEach(function (row) {
-        var box = row.getBoundingClientRect();
-        var after = box.left + box.width / 2 < line;
+      // Строки переключаются по очереди сверху вниз, а не все разом на середине:
+      // порог i-й строки — от 18 % до 78 % хода ручки.
+      var count = rows.length;
+      var afterCount = 0;
+      rows.forEach(function (row, index) {
+        var threshold = count > 1 ? 0.18 + (0.6 * index) / (count - 1) : 0.5;
+        var after = next >= threshold;
+        if (after) afterCount += 1;
         row.classList.toggle('is-after', after);
         var value = row.querySelector('.compare-val');
         if (!value) return;
         value.textContent = row.getAttribute(after ? 'data-after' : 'data-before');
       });
+      var mostlyAfter = afterCount * 2 >= count;
+      var state = root.querySelector('.compare-state');
+      if (state) {
+        var label = afterCount === 0 ? 'До подключения'
+          : afterCount === count ? 'После: первый месяц'
+          : 'Подключаем: ' + afterCount + ' из ' + count;
+        if (state.textContent !== label) state.textContent = label;
+        state.classList.toggle('is-after', afterCount === count);
+        state.classList.toggle('is-mid', afterCount > 0 && afterCount < count);
+      }
       var switcher = document.querySelector('.compare-switch');
       if (!switcher) return;
       switcher.querySelectorAll('[data-side]').forEach(function (item) {
@@ -472,11 +485,14 @@
       var aria = node.tagName === 'P' ? false : 'auto';
       var split = new window.SplitText(node, { type: 'words', mask: 'words', aria: aria });
       // Проявление маской, а не прозрачностью: цвет текста остаётся контрастным (WCAG 1.4.3).
+      // Абзац проявляется целиком по входу в кадр, а не по скраббингу: иначе текст
+      // остаётся наполовину скрытым, пока человек его читает.
       window.gsap.fromTo(split.words, { yPercent: 105 }, {
         yPercent: 0,
-        stagger: 0.02,
-        ease: 'none',
-        scrollTrigger: { trigger: node, start: 'top 80%', end: 'top 35%', scrub: true },
+        duration: 0.7,
+        stagger: 0.012,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: node, start: 'top 88%', once: true },
       });
     });
   }
@@ -1259,6 +1275,25 @@
     demo.busy = false;
     release(0);
   }
+
+  // Узкий экран: главы — аккордеон по тапу (демо-сцены тут не привязаны к главам).
+  function initFeatAccordion() {
+    var list = document.querySelector('.feat-list');
+    if (!list || !window.matchMedia) return;
+    var narrow = window.matchMedia('(max-width: 900px)');
+    list.addEventListener('click', function (event) {
+      if (!narrow.matches) return;
+      var feat = event.target.closest('.feat');
+      if (!feat || !list.contains(feat)) return;
+      var open = !feat.classList.contains('is-open');
+      list.querySelectorAll('.feat').forEach(function (item) {
+        item.classList.toggle('is-open', item === feat && open);
+        item.setAttribute('aria-expanded', item === feat && open ? 'true' : 'false');
+      });
+      list.classList.toggle('has-open', open);
+    });
+  }
+  initFeatAccordion();
 
   window.PremiumTour = startTour;
   window.PremiumDemo = { freeFromClick: freeFromClick, start: startTour };
