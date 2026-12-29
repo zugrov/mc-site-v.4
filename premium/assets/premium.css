@@ -503,7 +503,7 @@ h1 em, h2 em, blockquote em {
   align-items: center;
   justify-content: center;
 }
-.device-mini .hero-lock { font-size: 72px; }
+.device-mini .hero-lock { font-size: 72px; margin-top: calc(var(--device-w) * .13); }
 .device-mini .hero-note img { width: 28px; height: 28px; }
 .device-mini .hero-note b { font-size: 15px; }
 .device-mini .hero-note span { font-size: 12px; }
@@ -1014,8 +1014,10 @@ h1 em, h2 em, blockquote em {
 .copy { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--accent-light); font-size: 12px; }
 .check-list li { display: flex; gap: 8px; }
 .check-list li::before { content: ""; width: 8px; height: 5px; margin-top: 8px; border-left: 2px solid var(--accent-light); border-bottom: 2px solid var(--accent-light); transform: rotate(-45deg); flex: none; }
-.sec-card .check-list li { display: block; position: relative; padding-left: 18px; }
-.sec-card .check-list li::before { position: absolute; left: 0; top: 8px; margin-top: 0; }
+.sec-card .check-list li,
+.it-fold-extra .check-list li { display: block; position: relative; padding-left: 18px; }
+.sec-card .check-list li::before,
+.it-fold-extra .check-list li::before { position: absolute; left: 0; top: 8px; margin-top: 0; }
 .sec-card .check-list li b { display: block; }
 .mis-note { margin-top: 12px; padding: 14px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 13px; }
 
@@ -1063,6 +1065,8 @@ h1 em, h2 em, blockquote em {
 .compare-row > span,
 .compare-val { display: block; min-width: 0; }
 .compare-head { color: #626860; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.compare-state { color: #9a3d2f; font-weight: 700; transition: color .3s ease; }
+.compare-state.is-after { color: var(--btn); }
 .compare-row { border-top: 1px solid rgba(10, 11, 11, .1); }
 .compare-row span { color: #3c403c; font-size: 13px; font-weight: 700; }
 .compare-val { color: var(--ink); font-weight: 500; }
@@ -1456,4 +1460,26 @@ body.premium.has-sticky #mc-cookie-banner {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* 29.12: список глав без внутреннего скролла — описание раскрыто только у активной главы */
+@media (min-width: 1200px), (max-width: 900px) {
+  .feat-list { max-height: none; overflow: visible; }
+  .feat p {
+    max-height: 0;
+    margin-top: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height .45s ease, opacity .3s ease, margin-top .3s ease;
+  }
+  .feat.active p,
+  .feat.is-open p,
+  .feat-list:not(:has(.feat.active)):not(.has-open) .feat:first-child p {
+    max-height: 9em;
+    margin-top: 4px;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feat p { transition: none; }
 }
