@@ -43,5 +43,12 @@ describe("Журнал без клиентского роутера", () => {
     expect(edited).toContain(socialImage(plate));
     expect(edited).toContain("Scot Nelson");
     expect(edited).toContain("creativecommons.org/publicdomain/zero/");
+    const furniture = posts.find((p) => p.slug === "kak-mebelnyi-ceh-chut-ne-obankrotilsya")!;
+    const furnitureHtml = renderToStaticMarkup(
+      React.createElement(JournalPost, { post: furniture }),
+    );
+    expect(furnitureHtml).toContain(furniture.coverCredit!);
+    expect(furnitureHtml).toContain(furniture.coverLicenseUrl!);
+    expect(furnitureHtml).toContain("https://creativecommons.org/licenses/by-sa/3.0/");
   });
 });

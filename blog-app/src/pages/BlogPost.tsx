@@ -27,9 +27,11 @@ function CoverCredit({ post }: { post: BlogPostPayload }) {
   const sourceLabel = "Wikimedia Commons";
   const licenseLabel = credit.includes("CC BY-SA 4.0")
     ? "CC BY-SA 4.0"
-    : credit.includes("CC BY 4.0")
-      ? "CC BY 4.0"
-      : "";
+    : credit.includes("CC BY-SA 3.0")
+      ? "CC BY-SA 3.0"
+      : credit.includes("CC BY 4.0")
+        ? "CC BY 4.0"
+        : "";
   const sourceIndex = credit.indexOf(sourceLabel);
   const licenseIndex = licenseLabel ? credit.indexOf(licenseLabel) : -1;
 
